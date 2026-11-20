@@ -154,7 +154,11 @@ class LaunchChecklistView extends GetView<OnboardingCompletionController> {
                                 : 'Add a minimum of 5 products',
                               isCompleted: controller.productsAdded.value >= 5,
                               isRequired: controller.productsAdded.value < 5,
-                              onTap: () => Get.toNamed(Routes.ADD_PRODUCT),
+                              onTap: () async {
+                                await Get.toNamed(Routes.ADD_PRODUCT);
+                                // Re-sync count after returning from add product
+                                controller.refreshStatus();
+                              },
                               showDivider: true,
                             )),
                             

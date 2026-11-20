@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import '../../../services/api_service.dart';
+import '../../../store/products_store.dart';
 import '../../../utils/app_logger.dart';
 
 class OnboardingCompletionController extends GetxController {
@@ -33,7 +34,7 @@ class OnboardingCompletionController extends GetxController {
     try {
       isLoading.value = true;
       
-      // Fetch business profile to check contract status
+      // Fetch business profile to check contract + hours status
       final response = await _apiService.get('/business');
       if (response.statusCode == 200) {
         final data = response.data;
@@ -43,20 +44,11 @@ class OnboardingCompletionController extends GetxController {
           
           // Check contract
           final contract = business['contract'];
-          if (contract != null && contract['signed'] == true) {
-            agreementSigned.value = true;
-          } else {
-            agreementSigned.value = false;
-          }
-          
-          // Check products count
-          final products = business['productsCount'] ?? 0;
-          productsAdded.value = products;
+          agreementSigned.value = contract != null && contract['signed'] == true;
           
           // Check operating hours
           final hours = business['operatingHours'];
           if (hours != null && hours is Map && hours.isNotEmpty) {
-            // Check if at least one day is configured and open
             bool hasConfiguredDay = false;
             for (var entry in hours.entries) {
               if (entry.value is Map && entry.value['isOpen'] == true) {
@@ -68,15 +60,29 @@ class OnboardingCompletionController extends GetxController {
           } else {
             hoursConfigured.value = false;
           }
-          
-          appLog('OnboardingCompletionController: Status loaded - Agreement: ${agreementSigned.value}, Products: ${productsAdded.value}, Hours: ${hoursConfigured.value}');
         }
       }
+
+      // Get product count from ProductsStore — it fetches from the real endpoint
+      await _syncProductCount();
       
-      isLoading.value = false;
+      appLog('OnboardingCompletionController: Status loaded - Agreement: ${agreementSigned.value}, Products: ${productsAdded.value}, Hours: ${hoursConfigured.value}');
     } catch (e) {
-      isLoading.value = false;
       appLog('OnboardingCompletionController: Error checking status: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> _syncProductCount() async {
+    try {
+      final store = ProductsStore.to;
+      // Load products if not already loaded
+      await store.loadProducts();
+      productsAdded.value = store.allProductsCount.value;
+      appLog('OnboardingCompletionController: Product count from store: ${productsAdded.value}');
+    } catch (e) {
+      appLog('OnboardingCompletionController: Could not read ProductsStore: $e');
     }
   }
   
