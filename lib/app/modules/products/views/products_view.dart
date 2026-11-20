@@ -97,27 +97,31 @@ class ProductsView extends GetView<ProductsController> {
   }
 
   Widget _buildStatsCards() {
-    return Row(
+    return Obx(() => Row(
       children: [
         Expanded(
           child: _buildStatCard(
             title: 'Revenue (7d)',
-            value: controller.revenue.value,
+            value: controller.isStatsLoading.value
+                ? '...'
+                : controller.revenue.value,
             change: controller.revenueChange.value,
-            isPositive: true,
+            isPositive: controller.revenue7dChange.value >= 0,
           ),
         ),
         SizedBox(width: 16.w),
         Expanded(
           child: _buildStatCard(
             title: 'Orders (7d)',
-            value: controller.ordersCount.value,
+            value: controller.isStatsLoading.value
+                ? '...'
+                : controller.ordersCount.value,
             change: controller.ordersChange.value,
             isPositive: true,
           ),
         ),
       ],
-    );
+    ));
   }
 
   Widget _buildStatCard({
@@ -126,6 +130,7 @@ class ProductsView extends GetView<ProductsController> {
     required String change,
     required bool isPositive,
   }) {
+    final isLoading = value == '...';
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
@@ -151,23 +156,33 @@ class ProductsView extends GetView<ProductsController> {
             ),
           ),
           SizedBox(height: 8.h),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 20.sp,
-              fontWeight: FontWeight.w700,
-              color: ColorConstant.blackGrey,
-            ),
-          ),
+          isLoading
+              ? Container(
+                  height: 24.h,
+                  width: 80.w,
+                  decoration: BoxDecoration(
+                    color: ColorConstant.lightestGrey,
+                    borderRadius: BorderRadius.circular(4.r),
+                  ),
+                )
+              : Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w700,
+                    color: ColorConstant.blackGrey,
+                  ),
+                ),
           SizedBox(height: 4.h),
-          Text(
-            change,
-            style: TextStyle(
-              fontSize: 10.sp,
-              fontWeight: FontWeight.w600,
-              color: isPositive ? ColorConstant.deepGreen : ColorConstant.red,
+          if (change.isNotEmpty)
+            Text(
+              change,
+              style: TextStyle(
+                fontSize: 10.sp,
+                fontWeight: FontWeight.w600,
+                color: isPositive ? ColorConstant.deepGreen : ColorConstant.red,
+              ),
             ),
-          ),
         ],
       ),
     );

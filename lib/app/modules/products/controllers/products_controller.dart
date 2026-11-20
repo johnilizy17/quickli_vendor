@@ -62,18 +62,26 @@ class ProductsController extends GetxController {
   RxInt get allProductsCount => _productsStore.allProductsCount;
   RxBool get isStoreLoading => _productsStore.isLoading;
   
-  // Stats (TODO: Get from analytics API)
-  final revenue = 'N2732k'.obs;
-  final revenueChange = '↑ 12% vs last week'.obs;
-  final ordersCount = '1,018'.obs;
-  final ordersChange = '↑ 8% vs last week'.obs;
+  // Stats — fetched from analytics API (week period)
+  final revenue7d = RxDouble(0.0);
+  final orders7d = RxInt(0);
+  final revenue7dChange = RxDouble(0.0);
+  final orders7dChange = RxInt(0);
+  final isStatsLoading = false.obs;
+
+  // Legacy obs kept for view compatibility
+  final revenue = 'N0'.obs;
+  final revenueChange = ''.obs;
+  final ordersCount = '0'.obs;
+  final ordersChange = '↑ 0% vs last week'.obs;
 
   @override
   void onInit() {
     super.onInit();
-    loadProducts(); // Load from store (uses cache if available)
-    prepTimeController.text = '15'; // Default prep time
-    quantityController.text = '0'; // Default quantity
+    loadProducts();
+    fetchProductStats();
+    prepTimeController.text = '15';
+    quantityController.text = '0';
     // Pre-select all branches by default
     for (var branch in branches) {
       selectedBranches.add(branch['id']);
@@ -106,6 +114,90 @@ class ProductsController extends GetxController {
           .replaceAll(RegExp(r'(^-|-$)'), '');
       slugController.text = slug;
     }
+  }
+
+  Future<void> fetchProductStats() async {
+    try {
+      isStatsLoading.value = true;
+
+      final businessId = VendorUser.businessId.value;
+      final outletId = VendorUser.outletId.value;
+
+      if (businessId.isEmpty || outletId.isEmpty) return;
+
+      // Fetch week analytics: /business/{id}/outlets/{id}/analytics?period=week
+      final apiService = ApiService.to;
+      final response = await apiService.get(
+        '/business/$businessId/outlets/$outletId/analytics',
+        queryParameters: {'period': 'week'},
+      );
+
+      if (response.statusCode == 200 && response.data != null) {
+        final data = response.data['data'] ?? response.data;
+        final metrics = data['metrics'];
+
+        if (metrics != null) {
+          final totalSales = _parseDouble(metrics['totalSales'] ?? metrics['totalRevenue']);
+          final totalOrders = _parseInt(metrics['totalOrders'] ?? metrics['canceledOrders']);
+
+          revenue7d.value = totalSales;
+          orders7d.value = totalOrders;
+
+          // Format for view
+          revenue.value = '₦${_formatAmount(totalSales)}';
+          ordersCount.value = _formatCount(totalOrders);
+        }
+
+        // Compute change vs previous period from salesBreakdown if available
+        final salesBreakdown = data['salesBreakdown'];
+        if (salesBreakdown != null) {
+          final breakdownData = salesBreakdown['data'] as List? ?? [];
+          if (breakdownData.length >= 2) {
+            final lastAmount = _parseDouble(breakdownData.last['amount']);
+            final prevAmount = _parseDouble(breakdownData[breakdownData.length - 2]['amount']);
+            if (prevAmount > 0) {
+              revenue7dChange.value = ((lastAmount - prevAmount) / prevAmount) * 100;
+            }
+          }
+        }
+
+        // Build change label
+        final revSign = revenue7dChange.value >= 0 ? '↑' : '↓';
+        revenueChange.value = '$revSign ${revenue7dChange.value.abs().toStringAsFixed(1)}% vs last week';
+        ordersChange.value = ''; // orders period-over-period not in API response
+      }
+    } catch (e) {
+      print('[ProductsController] Error fetching product stats: $e');
+    } finally {
+      isStatsLoading.value = false;
+    }
+  }
+
+  double _parseDouble(dynamic v) {
+    if (v == null) return 0.0;
+    if (v is double) return v;
+    if (v is int) return v.toDouble();
+    if (v is String) return double.tryParse(v) ?? 0.0;
+    return 0.0;
+  }
+
+  int _parseInt(dynamic v) {
+    if (v == null) return 0;
+    if (v is int) return v;
+    if (v is double) return v.toInt();
+    if (v is String) return int.tryParse(v) ?? 0;
+    return 0;
+  }
+
+  String _formatAmount(double amount) {
+    if (amount >= 1000000) return '${(amount / 1000000).toStringAsFixed(1)}M';
+    if (amount >= 1000) return '${(amount / 1000).toStringAsFixed(1)}K';
+    return amount.toStringAsFixed(0);
+  }
+
+  String _formatCount(int count) {
+    if (count >= 1000) return '${(count / 1000).toStringAsFixed(1)}K';
+    return count.toString();
   }
 
   Future<void> loadProducts() async {
