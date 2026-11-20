@@ -144,6 +144,40 @@ class OutletsStore extends GetxService {
     return outlet?['_id'];
   }
 
+  /// Get selected outlet ID
+  String? get selectedOutletId {
+    return selectedOutlet.value?['_id'];
+  }
+
+  /// Get selected outlet name
+  String get selectedOutletName {
+    return selectedOutlet.value?['name'] ?? 'Select Outlet';
+  }
+
+  /// Check if there are multiple outlets
+  bool get hasMultipleOutlets {
+    return outlets.length > 1;
+  }
+
+  /// Select an outlet by ID
+  void selectOutlet(String outletId) {
+    final outlet = outlets.firstWhere(
+      (o) => o['_id'] == outletId,
+      orElse: () => {},
+    );
+    
+    if (outlet.isNotEmpty) {
+      selectedOutlet.value = outlet;
+      appLog('[OutletsStore] Selected outlet: ${outlet['name']} (${outlet['_id']})');
+      
+      // Update VendorUser outlet ID
+      final vendorUserModule = Get.find<dynamic>();
+      if (vendorUserModule.toString().contains('VendorUser')) {
+        // This will be handled by the controller
+      }
+    }
+  }
+
   /// Clear outlets (on logout)
   void clear() {
     outlets.clear();

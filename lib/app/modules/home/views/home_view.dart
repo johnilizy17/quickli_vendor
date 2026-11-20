@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../constants/color_constant.dart';
 import '../../../routes/app_pages.dart';
+import '../../../store/outlets_store.dart';
 import '../controllers/home_controller.dart';
 
 class HomeView extends GetView<HomeController> {
@@ -127,18 +128,72 @@ class HomeView extends GetView<HomeController> {
                                 ),
                               ),
                               SizedBox(height: 2.h),
-                              Obx(() => Text(
-                                controller.businessName.value.isEmpty 
-                                  ? 'Welcome back'
-                                  : controller.businessName.value,
-                                style: TextStyle(
-                                  fontSize: 18.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color: ColorConstant.samantic,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              )),
+                              // Outlet Selector Dropdown (if multiple outlets)
+                              Obx(() {
+                                final outletsStore = OutletsStore.to;
+                                final hasMultiple = outletsStore.hasMultipleOutlets;
+                                final selectedName = outletsStore.selectedOutletName;
+                                
+                                if (hasMultiple) {
+                                  return GestureDetector(
+                                    onTap: () => _showOutletSelector(context),
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                                      decoration: BoxDecoration(
+                                        color: ColorConstant.fadedPurpleAccent,
+                                        borderRadius: BorderRadius.circular(8.r),
+                                        border: Border.all(
+                                          color: ColorConstant.brandColor.withOpacity(0.3),
+                                          width: 1,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.store_outlined,
+                                            size: 16.sp,
+                                            color: ColorConstant.brandColor,
+                                          ),
+                                          SizedBox(width: 6.w),
+                                          Flexible(
+                                            child: Text(
+                                              selectedName,
+                                              style: TextStyle(
+                                                fontSize: 15.sp,
+                                                fontWeight: FontWeight.w600,
+                                                color: ColorConstant.samantic,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          SizedBox(width: 4.w),
+                                          Icon(
+                                            Icons.keyboard_arrow_down,
+                                            size: 18.sp,
+                                            color: ColorConstant.brandColor,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                } else {
+                                  // Single outlet - just show name
+                                  return Text(
+                                    controller.businessName.value.isEmpty 
+                                      ? 'Welcome back'
+                                      : controller.businessName.value,
+                                    style: TextStyle(
+                                      fontSize: 18.sp,
+                                      fontWeight: FontWeight.w700,
+                                      color: ColorConstant.samantic,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  );
+                                }
+                              }),
                             ],
                           ),
                         ),
@@ -1109,5 +1164,170 @@ class _ActivityItem extends StatelessWidget {
     } catch (e) {
       return 'Just now';
     }
+  }
+}
+
+  // Helper method to show outlet selector bottom sheet
+  void _showOutletSelector(BuildContext context) {
+    final outletsStore = OutletsStore.to;
+    
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) => Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+        ),
+        padding: EdgeInsets.symmetric(vertical: 20.h),
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Header
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Select Outlet',
+                      style: TextStyle(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w700,
+                        color: ColorConstant.samantic,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: Icon(Icons.close, color: ColorConstant.darkGrey),
+                      padding: EdgeInsets.zero,
+                      constraints: BoxConstraints(),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 16.h),
+              Divider(height: 1, color: ColorConstant.borderColor),
+              
+              // Outlets List
+              Obx(() => ListView.builder(
+                shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
+                itemCount: outletsStore.outlets.length,
+                itemBuilder: (context, index) {
+                  final outlet = outletsStore.outlets[index];
+                  final outletId = outlet['_id'];
+                  final outletName = outlet['name'] ?? 'Outlet ${index + 1}';
+                  final isHq = outlet['isHq'] == true;
+                  final isSelected = outletsStore.selectedOutletId == outletId;
+                  
+                  return InkWell(
+                    onTap: () {
+                      outletsStore.selectOutlet(outletId);
+                      controller.onOutletChanged(outletId);
+                      Navigator.pop(context);
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+                      decoration: BoxDecoration(
+                        color: isSelected 
+                          ? ColorConstant.fadedPurpleAccent 
+                          : Colors.transparent,
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 40.w,
+                            height: 40.w,
+                            decoration: BoxDecoration(
+                              color: isSelected 
+                                ? ColorConstant.brandColor.withOpacity(0.2)
+                                : ColorConstant.lightGrey.withOpacity(0.3),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.store_outlined,
+                              size: 20.sp,
+                              color: isSelected 
+                                ? ColorConstant.brandColor 
+                                : ColorConstant.darkGrey,
+                            ),
+                          ),
+                          SizedBox(width: 12.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        outletName,
+                                        style: TextStyle(
+                                          fontSize: 15.sp,
+                                          fontWeight: FontWeight.w600,
+                                          color: ColorConstant.samantic,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    if (isHq) ...[
+                                      SizedBox(width: 8.w),
+                                      Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 8.w,
+                                          vertical: 2.h,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: ColorConstant.brandColor.withOpacity(0.1),
+                                          borderRadius: BorderRadius.circular(4.r),
+                                        ),
+                                        child: Text(
+                                          'HQ',
+                                          style: TextStyle(
+                                            fontSize: 10.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: ColorConstant.brandColor,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                if (outlet['address'] != null) ...[
+                                  SizedBox(height: 4.h),
+                                  Text(
+                                    outlet['address']['city'] ?? '',
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      color: ColorConstant.darkGrey,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          if (isSelected)
+                            Icon(
+                              Icons.check_circle,
+                              color: ColorConstant.brandColor,
+                              size: 24.sp,
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              )),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

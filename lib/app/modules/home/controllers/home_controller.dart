@@ -453,4 +453,37 @@ class HomeController extends GetxController {
   void goToBusinessProfile() {
     Get.toNamed('/business-profile');
   }
+  
+  /// Handle outlet change - refresh data for new outlet
+  Future<void> onOutletChanged(String newOutletId) async {
+    try {
+      appLog('HomeController: Outlet changed to: $newOutletId');
+      
+      // Update outletId
+      outletId.value = newOutletId;
+      VendorUser.outletId.value = newOutletId;
+      
+      // Reinitialize OrdersStore with new outlet
+      final ordersStore = OrdersStore.to;
+      if (businessId.value.isNotEmpty) {
+        ordersStore.initialize(businessId.value, newOutletId);
+        
+        // Refresh orders for new outlet
+        await ordersStore.fetchOrders(silentFetch: false);
+        
+        // Refresh dashboard metrics for new outlet
+        await _fetchMetrics();
+        
+        Get.snackbar(
+          'Success',
+          'Switched to ${OutletsStore.to.selectedOutletName}',
+          snackPosition: SnackPosition.BOTTOM,
+          duration: Duration(seconds: 2),
+        );
+      }
+    } catch (e) {
+      appLog('HomeController: Error handling outlet change: $e');
+      Get.snackbar('Error', 'Failed to switch outlet');
+    }
+  }
 }
