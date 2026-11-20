@@ -12,24 +12,31 @@ class ProductsView extends GetView<ProductsController> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 20.h),
-                _buildHeader(),
-                SizedBox(height: 24.h),
-                _buildStatsCards(),
-                SizedBox(height: 24.h),
-                _buildProductStatusSection(),
-                SizedBox(height: 24.h),
-                _buildActionButtons(),
-                SizedBox(height: 24.h),
-                _buildTopProductsSection(),
-                SizedBox(height: 32.h),
-              ],
+        child: RefreshIndicator(
+          color: ColorConstant.brandColor,
+          onRefresh: () async {
+            await controller.loadProducts();
+          },
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 20.h),
+                  _buildHeader(),
+                  SizedBox(height: 24.h),
+                  _buildStatsCards(),
+                  SizedBox(height: 24.h),
+                  _buildProductStatusSection(),
+                  SizedBox(height: 24.h),
+                  _buildActionButtons(),
+                  SizedBox(height: 24.h),
+                  _buildTopProductsSection(),
+                  SizedBox(height: 32.h),
+                ],
+              ),
             ),
           ),
         ),
@@ -39,23 +46,19 @@ class ProductsView extends GetView<ProductsController> {
 
   Widget _buildHeader() {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         GestureDetector(
-          onTap: () => Get.back(),
+          onTap: () => Get.offAllNamed('/wrapper'),
           child: Container(
             width: 40.w,
             height: 40.h,
-            decoration: BoxDecoration(
-              color: ColorConstant.lightestGrey,
-              borderRadius: BorderRadius.circular(12.r),
-            ),
             child: const Icon(
               Icons.arrow_back_ios_new,
               size: 20,
             ),
           ),
         ),
+        SizedBox(width: 12.w),
         Text(
           'Products',
           style: TextStyle(
@@ -64,12 +67,13 @@ class ProductsView extends GetView<ProductsController> {
             color: ColorConstant.black,
           ),
         ),
+        const Spacer(),
         GestureDetector(
           onTap: controller.addNewProduct,
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
             decoration: BoxDecoration(
-              color: ColorConstant.brandColor,
+              color: ColorConstant.gradientStart,
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: Row(
@@ -80,7 +84,7 @@ class ProductsView extends GetView<ProductsController> {
                   'Add Product',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 14.sp,
+                    fontSize: 12.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -141,27 +145,27 @@ class ProductsView extends GetView<ProductsController> {
           Text(
             title,
             style: TextStyle(
-              fontSize: 12.sp,
-              fontWeight: FontWeight.w500,
-              color: ColorConstant.darkGrey,
+              fontSize: 11.sp,
+              fontWeight: FontWeight.w400,
+              color: ColorConstant.lighengrey,
             ),
           ),
           SizedBox(height: 8.h),
           Text(
             value,
             style: TextStyle(
-              fontSize: 24.sp,
+              fontSize: 20.sp,
               fontWeight: FontWeight.w700,
-              color: ColorConstant.black,
+              color: ColorConstant.blackGrey,
             ),
           ),
           SizedBox(height: 4.h),
           Text(
             change,
             style: TextStyle(
-              fontSize: 12.sp,
-              fontWeight: FontWeight.w500,
-              color: isPositive ? ColorConstant.green : ColorConstant.red,
+              fontSize: 10.sp,
+              fontWeight: FontWeight.w600,
+              color: isPositive ? ColorConstant.deepGreen : ColorConstant.red,
             ),
           ),
         ],
@@ -170,7 +174,7 @@ class ProductsView extends GetView<ProductsController> {
   }
 
   Widget _buildProductStatusSection() {
-    return Container(
+    return Obx(() => Container(
       padding: EdgeInsets.all(20.w),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -189,9 +193,9 @@ class ProductsView extends GetView<ProductsController> {
           Text(
             'PRODUCT STATUS',
             style: TextStyle(
-              fontSize: 11.sp,
-              fontWeight: FontWeight.w600,
-              color: ColorConstant.darkGrey,
+              fontSize: 10.sp,
+              fontWeight: FontWeight.w700,
+              color: ColorConstant.lighengrey,
               letterSpacing: 0.5,
             ),
           ),
@@ -202,28 +206,28 @@ class ProductsView extends GetView<ProductsController> {
               _buildStatusItem(
                 count: controller.activeProductsCount.value.toString(),
                 label: 'Active',
-                color: ColorConstant.green,
+                color: ColorConstant.deepGreen,
               ),
               _buildStatusItem(
                 count: controller.inactiveProductsCount.value.toString(),
                 label: 'Inactive',
-                color: ColorConstant.darkGrey,
+                color: ColorConstant.grey,
               ),
               _buildStatusItem(
                 count: controller.outOfStockCount.value.toString(),
                 label: 'Out of stock',
-                color: ColorConstant.red,
+                color: ColorConstant.redWine,
               ),
               _buildStatusItem(
                 count: controller.allProductsCount.value.toString(),
                 label: 'All',
-                color: ColorConstant.brandColor,
+                color: ColorConstant.gradientStart,
               ),
             ],
           ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildStatusItem({
@@ -236,7 +240,7 @@ class ProductsView extends GetView<ProductsController> {
         Text(
           count,
           style: TextStyle(
-            fontSize: 24.sp,
+            fontSize: 16.sp,
             fontWeight: FontWeight.w700,
             color: color,
           ),
@@ -245,9 +249,9 @@ class ProductsView extends GetView<ProductsController> {
         Text(
           label,
           style: TextStyle(
-            fontSize: 12.sp,
-            fontWeight: FontWeight.w500,
-            color: ColorConstant.darkGrey,
+            fontSize: 8.sp,
+            fontWeight: FontWeight.w400,
+            color: ColorConstant.grey,
           ),
         ),
       ],
@@ -260,7 +264,7 @@ class ProductsView extends GetView<ProductsController> {
       children: [
         Expanded(
           child: _buildActionButton(
-            icon: Icons.category_outlined,
+            emoji: '🏷️',
             label: 'Manage Category',
             onTap: controller.manageCategory,
             color: ColorConstant.orange,
@@ -269,7 +273,7 @@ class ProductsView extends GetView<ProductsController> {
         SizedBox(width: 12.w),
         Expanded(
           child: _buildActionButton(
-            icon: Icons.add_box_outlined,
+            emoji: '➕',
             label: 'Add New Product',
             onTap: controller.addNewProduct,
             color: ColorConstant.brandColor,
@@ -278,7 +282,7 @@ class ProductsView extends GetView<ProductsController> {
         SizedBox(width: 12.w),
         Expanded(
           child: _buildActionButton(
-            icon: Icons.inventory_2_outlined,
+            emoji: '📋',
             label: 'View All Products',
             onTap: controller.viewAllProducts,
             color: ColorConstant.green,
@@ -289,7 +293,7 @@ class ProductsView extends GetView<ProductsController> {
   }
 
   Widget _buildActionButton({
-    required IconData icon,
+    required String emoji,
     required String label,
     required VoidCallback onTap,
     required Color color,
@@ -300,9 +304,9 @@ class ProductsView extends GetView<ProductsController> {
         padding: EdgeInsets.symmetric(vertical: 16.h),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12.r),
+          borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
-            color: ColorConstant.lightestGrey,
+            color: ColorConstant.borderColor,
             width: 1,
           ),
         ),
@@ -311,14 +315,11 @@ class ProductsView extends GetView<ProductsController> {
             Container(
               width: 48.w,
               height: 48.w,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-              child: Icon(
-                icon,
-                color: color,
-                size: 24.sp,
+              child: Center(
+                child: Text(
+                  emoji,
+                  style: TextStyle(fontSize: 24.sp),
+                ),
               ),
             ),
             SizedBox(height: 8.h),
@@ -347,9 +348,9 @@ class ProductsView extends GetView<ProductsController> {
             Text(
               'TOP PRODUCTS THIS WEEK',
               style: TextStyle(
-                fontSize: 11.sp,
-                fontWeight: FontWeight.w600,
-                color: ColorConstant.darkGrey,
+                fontSize: 10.sp,
+                fontWeight: FontWeight.w700,
+                color: ColorConstant.lighengrey,
                 letterSpacing: 0.5,
               ),
             ),
@@ -358,17 +359,61 @@ class ProductsView extends GetView<ProductsController> {
               child: Text(
                 'View all',
                 style: TextStyle(
-                  fontSize: 13.sp,
+                  fontSize: 11.sp,
                   fontWeight: FontWeight.w600,
-                  color: ColorConstant.brandColor,
+                  color: ColorConstant.gradientStart,
                 ),
               ),
             ),
           ],
         ),
         SizedBox(height: 16.h),
-        Obx(
-          () => ListView.separated(
+        Obx(() {
+          if (controller.isStoreLoading.value && controller.topProducts.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: EdgeInsets.all(40.h),
+                child: CircularProgressIndicator(
+                  color: ColorConstant.brandColor,
+                ),
+              ),
+            );
+          }
+          
+          if (controller.topProducts.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: EdgeInsets.all(40.h),
+                child: Column(
+                  children: [
+                    Text(
+                      '📦',
+                      style: TextStyle(fontSize: 48.sp),
+                    ),
+                    SizedBox(height: 12.h),
+                    Text(
+                      'No products yet',
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w600,
+                        color: ColorConstant.grey,
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+                    Text(
+                      'Add your first product to get started',
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        color: ColorConstant.lighengrey,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+          
+          return ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: controller.topProducts.length,
@@ -380,8 +425,8 @@ class ProductsView extends GetView<ProductsController> {
                 product: product,
               );
             },
-          ),
-        ),
+          );
+        }),
       ],
     );
   }
@@ -390,103 +435,102 @@ class ProductsView extends GetView<ProductsController> {
     required int rank,
     required Map<String, dynamic> product,
   }) {
-    return Container(
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: ColorConstant.lightestGrey,
-          width: 1,
+    return GestureDetector(
+      onTap: () => Get.toNamed('/products/detail', arguments: product),
+      child: Container(
+        padding: EdgeInsets.all(12.w),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(
+            color: ColorConstant.lightestGrey,
+            width: 1,
+          ),
         ),
-      ),
-      child: Row(
-        children: [
-          // Rank
-          Container(
-            width: 28.w,
-            height: 28.w,
-            decoration: BoxDecoration(
-              color: ColorConstant.lightestGrey,
-              borderRadius: BorderRadius.circular(8.r),
-            ),
-            child: Center(
-              child: Text(
-                rank.toString(),
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: ColorConstant.darkGrey,
+        child: Row(
+          children: [
+            // Rank
+            Container(
+              width: 28.w,
+              height: 28.w,
+              child: Center(
+                child: Text(
+                  rank.toString(),
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w700,
+                    color: ColorConstant.greyTick,
+                  ),
                 ),
               ),
             ),
-          ),
-          SizedBox(width: 12.w),
-          // Product image placeholder
-          Container(
-            width: 48.w,
-            height: 48.w,
-            decoration: BoxDecoration(
-              color: ColorConstant.lightestGrey,
-              borderRadius: BorderRadius.circular(8.r),
-            ),
-            child: product['image'] != null && product['image'].isNotEmpty
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(8.r),
-                    child: Image.network(
-                      product['image'],
-                      fit: BoxFit.cover,
+            SizedBox(width: 12.w),
+            // Product image placeholder
+            Container(
+              width: 48.w,
+              height: 48.w,
+              decoration: BoxDecoration(
+                color: ColorConstant.lightestGrey,
+                borderRadius: BorderRadius.circular(8.r),
+              ),
+              child: product['image'] != null && product['image'].isNotEmpty
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(8.r),
+                      child: Image.network(
+                        product['image'],
+                        fit: BoxFit.cover,
+                      ),
+                    )
+                  : Icon(
+                      Icons.fastfood,
+                      color: ColorConstant.darkGrey,
+                      size: 24.sp,
                     ),
-                  )
-                : Icon(
-                    Icons.fastfood,
-                    color: ColorConstant.darkGrey,
-                    size: 24.sp,
-                  ),
-          ),
-          SizedBox(width: 12.w),
-          // Product details
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  product['name'],
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w600,
-                    color: ColorConstant.black,
-                  ),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  '${product['orders']} · ${product['revenue']}',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w500,
-                    color: ColorConstant.darkGrey,
-                  ),
-                ),
-              ],
             ),
-          ),
-          // Status badge
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-            decoration: BoxDecoration(
-              color: ColorConstant.green.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8.r),
-            ),
-            child: Text(
-              product['status'],
-              style: TextStyle(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w600,
-                color: ColorConstant.green,
+            SizedBox(width: 12.w),
+            // Product details
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product['name'],
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                      color: ColorConstant.blackBold,
+                    ),
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    '${product['orders']} · ${product['revenue']}',
+                    style: TextStyle(
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.w400,
+                      color: ColorConstant.lighengrey,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
+            // Status badge
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+              decoration: BoxDecoration(
+                color: ColorConstant.greenCard,
+                borderRadius: BorderRadius.circular(26823.r),
+              ),
+              child: Text(
+                product['status'],
+                style: TextStyle(
+                  fontSize: 10.sp,
+                  fontWeight: FontWeight.w700,
+                  color: ColorConstant.deepGreen,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

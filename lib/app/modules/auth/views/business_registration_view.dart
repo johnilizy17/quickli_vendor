@@ -485,9 +485,9 @@ class _ReviewSection extends StatelessWidget {
                   child: Text(
                     title,
                     style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600,
-                      color: ColorConstant.samantic,
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w700,
+                      color: ColorConstant.blackGrey,
                     ),
                   ),
                 ),
@@ -539,16 +539,17 @@ class _ReviewItem extends StatelessWidget {
             width: 100.w,
             child: Text(
               label,
-              style: TextStyle(fontSize: 14.sp, color: ColorConstant.darkGrey),
+              style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w500,
+                color: ColorConstant.lighengrey),
             ),
           ),
           Expanded(
             child: Text(
               value,
               style: TextStyle(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w500,
-                color: valueColor ?? ColorConstant.samantic,
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w600,
+                color: valueColor ?? ColorConstant.blackBold,
               ),
               textAlign: TextAlign.right,
             ),

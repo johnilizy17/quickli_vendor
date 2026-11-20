@@ -22,6 +22,7 @@ class ImageConstant {
   static const referrals   = 'asset/svg/referrals.png';
   static const badge       = 'asset/svg/badge.png';
   static const badgeIcon   = 'asset/svg/badge_icon.svg';
+  static const payoutIcon  = 'asset/svg/payout_icon.svg';
   static const star        = 'asset/svg/star.png';
   static const notification = 'asset/svg/notification.png';
   static const support     = 'asset/svg/support.png';

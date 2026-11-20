@@ -6,11 +6,13 @@ class ColorConstant {
   static Color purpleAccent      = fromHex('#5A5ED8');
   static Color fadedPurpleAccent = fromHex('#F4F4FF');
   static Color lightPurpleAccent = fromHex('#F1F1FE');
+  static Color lightPurple       = fromHex('#EEF0FF');
   static Color darkPurpleAccent  = fromHex('#5A5DD4');
   static Color PurpleLught = fromHex("#C4C5F9");
   // Gradient colors (from brand design)
   static Color gradientStart     = fromHex('#7679EC');
   static Color gradientEnd       = fromHex('#5154CB');
+  static Color gradientEndPay = fromHex("#434586");
   
   // Accent colors
   static Color quickliYellow     = fromHex('#F5B700');
@@ -20,6 +22,7 @@ class ColorConstant {
   static Color white        = fromHex('#FFFFFF');
   static Color whiteCard    = fromHex('#FAFAFC');
   static Color whiteSnow    = fromHex('#E6E6EE');
+  static Color blue = fromHex("#EEF4FF");
   static Color softwhite = fromHex("#EDF2FA");
   static Color whiteSlick   = fromHex('#F3F3F7');
   static Color qBlack       = fromHex('#000000');
@@ -29,7 +32,9 @@ class ColorConstant {
   static Color blackBold = fromHex("#1E2939");
   static Color blackGrey        = fromHex('#101828');
   static Color darkGrey     = fromHex('#808080');
+  static Color greyDark     = fromHex('#9FA0B0');
   static Color grey     = fromHex('#6A7282');
+  static Color greyTick = fromHex("#D1D5DC");  
   static Color greyLighter = fromHex("E2E8F0");
   static Color greyCard = fromHex("#F9FAFB");
   static Color greyLight = fromHex("#E5E7EB");
@@ -44,12 +49,15 @@ class ColorConstant {
   // Status
   static Color red       = fromHex('#FF6900');
   static Color redOrange = fromHex('#F35B00');
+  static Color redWine = fromHex("#C01048");
   static Color orange    = fromHex('#F18700');
   static Color amber     = fromHex('#9E5600');
   static Color lightAmber= fromHex('#FFE8A3');
   static Color green     = fromHex('#16A34A');
   static Color lightGreen= fromHex('#F0FDF4');
   static Color lighterGreen = fromHex("#DCFCE7");
+  static Color deepGreen = fromHex("#027A48");
+  static Color greenCard = fromHex("#ECFDF3");
   // Utility
   static Color darkColor     = fromHex('#364153');
   static Color ashColor      = fromHex('#FAFAFA');

@@ -7,6 +7,7 @@ class VendorUser {
   static RxString userPhone    = ''.obs;
   static RxString userFullname = ''.obs;
   static RxString userRole     = ''.obs;
+  static RxString businessId   = ''.obs;
   static RxString outletId     = ''.obs;
   static RxString outletName   = ''.obs;
   static RxBool   isOnline     = false.obs;
@@ -28,6 +29,13 @@ class VendorUser {
     accessToken.value  = data['accessToken']?.toString() ?? '';
     refreshToken.value = data['refreshToken']?.toString()?? '';
     isOnline.value     = data['online']  as bool? ?? false;
+
+    // Try to get businessId if available
+    if (data['businessId'] != null) {
+      businessId.value = data['businessId'].toString();
+    } else if (data['business'] != null && data['business'] is Map) {
+      businessId.value = (data['business'] as Map)['_id']?.toString() ?? '';
+    }
 
     final outlet = data['outlet'];
     if (outlet is Map) {
@@ -56,7 +64,7 @@ class VendorUser {
   static void clear() {
     userId.value = userEmail.value = userPhone.value =
         userFullname.value = userRole.value =
-        outletId.value = outletName.value =
+        businessId.value = outletId.value = outletName.value =
         accessToken.value = refreshToken.value = '';
     isOnline.value    = false;
     walletBalance.value = 0.0;

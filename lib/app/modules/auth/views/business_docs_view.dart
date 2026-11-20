@@ -318,7 +318,7 @@ class BusinessDocsView extends GetView<BusinessDocsController> {
               ),
               alignment: Alignment.center,
               child: Text(
-                'Continue',
+                'Submit Application',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 16.sp,

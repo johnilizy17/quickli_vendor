@@ -35,8 +35,7 @@ class VendorMenuController extends GetxController {
   }
 
   void goToBranchSettings() {
-    // TODO: Navigate to branch settings
-    Get.snackbar('Info', 'Branch Settings - Coming soon');
+    Get.toNamed(Routes.BRANCH);
   }
 
   void goToReports() {

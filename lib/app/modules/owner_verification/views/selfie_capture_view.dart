@@ -191,249 +191,268 @@ class _SelfCaptureViewState extends State<SelfCaptureView> with WidgetsBindingOb
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            // Camera Preview or Error
-            if (_isCameraInitialized && _cameraController != null)
-              Positioned.fill(
-                child: CameraPreview(_cameraController!),
-              )
-            else
-              Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (_errorMessage == null)
-                      CircularProgressIndicator(color: Colors.white)
-                    else
-                      Icon(Icons.error_outline, size: 64.sp, color: Colors.red),
-                    SizedBox(height: 20.h),
-                    Text(
-                      _instructionText,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                    if (_errorMessage != null) ...[
-                      SizedBox(height: 12.h),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 32.w),
-                        child: Text(
-                          _errorMessage!,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            color: Colors.red.shade300,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 24.h),
-                      ElevatedButton.icon(
-                        onPressed: _initializeCamera,
-                        icon: Icon(Icons.refresh),
-                        label: Text('Retry'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: ColorConstant.brandColor,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 32.w,
-                            vertical: 12.h,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 12.h),
-                      TextButton(
-                        onPressed: () => Get.back(),
-                        child: Text(
-                          'Go Back',
-                          style: TextStyle(color: Colors.white),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-
-            // Face oval overlay
-            if (_isCameraInitialized)
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: FaceOvalPainter(),
-                ),
-              ),
-
-            // Header
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                padding: EdgeInsets.all(20.w),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withOpacity(0.7),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Get.back(),
-                      child: Icon(
-                        Icons.arrow_back_ios,
-                        size: 20.sp,
-                        color: Colors.white,
-                      ),
-                    ),
-                    SizedBox(width: 16.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Owner information',
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                          SizedBox(height: 2.h),
-                          Text(
-                            'Your personal details as the business owner',
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              color: Colors.white70,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // Instruction Text - Positioned below oval with 20px spacing
-            if (_isCameraInitialized)
-              Positioned(
-                top: (MediaQuery.of(context).size.height * 0.32) + 
-                     (MediaQuery.of(context).size.height * 0.36 / 2) + 20,
-                left: 0,
-                right: 0,
-                child: Text(
-                  _instructionText,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                    shadows: [
-                      Shadow(
-                        color: Colors.black.withOpacity(0.8),
-                        blurRadius: 8,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-            // Bottom controls
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
+      backgroundColor: Colors.white,
+      body: Column(
+        children: [
+          // White header section
+          Container(
+            color: Colors.white,
+            child: SafeArea(
+              bottom: false,
               child: Column(
-                mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Capture Button
-                  if (_isCameraInitialized)
-                    Container(
-                      padding: EdgeInsets.only(bottom: 20.h),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: [
-                            Colors.black.withOpacity(0.6),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
-                      child: GestureDetector(
-                        onTap: !_isCapturing ? _captureSelfie : null,
-                        child: Container(
-                          width: 80.w,
-                          height: 80.w,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 4,
-                            ),
-                          ),
-                          child: Center(
-                            child: _isCapturing
-                                ? CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2,
-                                  )
-                                : Container(
-                                    width: 64.w,
-                                    height: 64.w,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                          ),
-                        ),
-                      ),
-                    ),
-
-                  // Photo tips with pure white background
-                  Container(
-                    width: double.infinity,
+                  // Top bar with back button and title
+                  Padding(
                     padding: EdgeInsets.all(20.w),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(24.r),
-                        topRight: Radius.circular(24.r),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Row(
                       children: [
-                        Text(
-                          'Photo tips:',
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w600,
+                        GestureDetector(
+                          onTap: () => Get.back(),
+                          child: Icon(
+                            Icons.arrow_back_ios,
+                            size: 20.sp,
                             color: ColorConstant.samantic,
                           ),
                         ),
-                        SizedBox(height: 12.h),
-                        _PhotoTip(text: 'Good lighting — face a window or bright room'),
-                        _PhotoTip(text: 'Look directly at the camera'),
-                        _PhotoTip(text: 'No sunglasses, hat, or face covering'),
-                        _PhotoTip(text: 'Center your face in the oval frame'),
+                        SizedBox(width: 16.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Owner information',
+                                style: TextStyle(
+                                  fontSize: 18.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: ColorConstant.samantic,
+                                ),
+                              ),
+                              SizedBox(height: 2.h),
+                              Text(
+                                'Your personal details as the business owner',
+                                style: TextStyle(
+                                  fontSize: 13.sp,
+                                  color: ColorConstant.darkGrey,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  
+                  // "Take a selfie" text
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 16.h),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Take a selfie to verify your identity',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w600,
+                          color: ColorConstant.samantic,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          
+          // Camera section
+          Expanded(
+            child: Container(
+              color: Colors.black,
+              child: Stack(
+                children: [
+                  // Camera Preview or Error
+                  if (_isCameraInitialized && _cameraController != null)
+                    Positioned.fill(
+                      child: CameraPreview(_cameraController!),
+                    )
+                  else
+                    Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (_errorMessage == null)
+                            CircularProgressIndicator(color: Colors.white)
+                          else
+                            Icon(Icons.error_outline, size: 64.sp, color: Colors.red),
+                          Text(
+                            _instructionText,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white,
+                            ),
+                          ),
+                          if (_errorMessage != null) ...[
+                            SizedBox(height: 12.h),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 32.w),
+                              child: Text(
+                                _errorMessage!,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 13.sp,
+                                  color: Colors.red.shade300,
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: 24.h),
+                            ElevatedButton.icon(
+                              onPressed: _initializeCamera,
+                              icon: Icon(Icons.refresh),
+                              label: Text('Retry'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: ColorConstant.brandColor,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 32.w,
+                                  vertical: 12.h,
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: 12.h),
+                            TextButton(
+                              onPressed: () => Get.back(),
+                              child: Text(
+                                'Go Back',
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+
+                  // Face oval overlay
+                  if (_isCameraInitialized)
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: FaceOvalPainter(),
+                      ),
+                    ),
+
+                  // Instruction Text - Positioned below oval with 20px spacing
+                  if (_isCameraInitialized)
+                    Positioned(
+                      top: (MediaQuery.of(context).size.height * 0.35) + 
+                           (MediaQuery.of(context).size.height * 0.38 / 2) + 20,
+                      left: 0,
+                      right: 0,
+                      child: Text(
+                        _instructionText,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white,
+                          shadows: [
+                            Shadow(
+                              color: Colors.black.withOpacity(0.8),
+                              blurRadius: 8,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                  // Bottom controls
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Capture Button
+                        if (_isCameraInitialized)
+                          Container(
+                            padding: EdgeInsets.only(bottom: 20.h),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.bottomCenter,
+                                end: Alignment.topCenter,
+                                colors: [
+                                  Colors.black.withOpacity(0.6),
+                                  Colors.transparent,
+                                ],
+                              ),
+                            ),
+                            child: GestureDetector(
+                              onTap: !_isCapturing ? _captureSelfie : null,
+                              child: Container(
+                                width: 80.w,
+                                height: 80.w,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 4,
+                                  ),
+                                ),
+                                child: Center(
+                                  child: _isCapturing
+                                      ? CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 2,
+                                        )
+                                      : Container(
+                                          width: 64.w,
+                                          height: 64.w,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                ),
+                              ),
+                            ),
+                          ),
+
+                        // Photo tips with pure white background
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.all(20.w),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(24.r),
+                              topRight: Radius.circular(24.r),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Photo tips:',
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: ColorConstant.samantic,
+                                ),
+                              ),
+                              SizedBox(height: 12.h),
+                              _PhotoTip(text: 'Good lighting — face a window or bright room'),
+                              _PhotoTip(text: 'Look directly at the camera'),
+                              _PhotoTip(text: 'No sunglasses, hat, or face covering'),
+                              _PhotoTip(text: 'Center your face in the oval frame'),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

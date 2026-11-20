@@ -48,31 +48,13 @@ class ApplicationStatusView extends GetView<ApplicationStatusController> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Status Icon - Single Circle based on status
-                  Container(
+                  // Status Icon - Using custom assets
+                  Image.asset(
+                    controller.status.value == 'rejected'
+                        ? 'asset/img/cancel.png'
+                        : 'asset/img/success.png',
                     width: 80.w,
                     height: 80.w,
-                    decoration: BoxDecoration(
-                      color: controller.status.value == 'rejected'
-                          ? Colors.red.withOpacity(0.1)
-                          : ColorConstant.lightGreen.withOpacity(0.2),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: controller.status.value == 'rejected'
-                            ? Colors.red
-                            : ColorConstant.green,
-                        width: 2,
-                      ),
-                    ),
-                    child: Icon(
-                      controller.status.value == 'rejected' 
-                          ? Icons.close 
-                          : Icons.check,
-                      size: 40.sp,
-                      color: controller.status.value == 'rejected'
-                          ? Colors.red
-                          : ColorConstant.green,
-                    ),
                   ),
                   SizedBox(height: 24.h),
 
@@ -239,15 +221,11 @@ class ApplicationStatusView extends GetView<ApplicationStatusController> {
                   children: [
                     SizedBox(height: 40.h),
 
-                    // Error Icon
-                    Container(
+                    // Error Icon - Using custom asset
+                    Image.asset(
+                      'asset/img/cancel.png',
                       width: 80.w,
                       height: 80.w,
-                      decoration: BoxDecoration(
-                        color: Colors.red.withOpacity(0.1),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(Icons.close, size: 40.sp, color: Colors.red),
                     ),
                     SizedBox(height: 24.h),
 
@@ -436,19 +414,11 @@ class ApplicationStatusView extends GetView<ApplicationStatusController> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Success Icon
-                  Container(
+                  // Success Icon - Using custom asset
+                  Image.asset(
+                    'asset/img/success.png',
                     width: 80.w,
                     height: 80.w,
-                    decoration: BoxDecoration(
-                      color: ColorConstant.lightGreen.withOpacity(0.2),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.check,
-                      size: 40.sp,
-                      color: ColorConstant.green,
-                    ),
                   ),
                   SizedBox(height: 24.h),
 

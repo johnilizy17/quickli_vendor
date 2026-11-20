@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import '../../../constants/color_constant.dart';
 import '../controllers/orders_controller.dart';
@@ -19,9 +20,7 @@ class OrdersView extends GetView<OrdersController> {
             SizedBox(height: 24.h),
             _buildTabBar(),
             SizedBox(height: 16.h),
-            Expanded(
-              child: _buildOrderList(),
-            ),
+            Expanded(child: _buildOrderList()),
           ],
         ),
       ),
@@ -31,87 +30,134 @@ class OrdersView extends GetView<OrdersController> {
   Widget _buildHeader() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          GestureDetector(
-            onTap: () => Get.back(),
-            child: Container(
-              width: 40.w,
-              height: 40.h,
-              decoration: BoxDecoration(
-                color: ColorConstant.lightestGrey,
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-              child: const Icon(
-                Icons.arrow_back_ios_new,
-                size: 20,
-              ),
-            ),
-          ),
-          Text(
-            'Orders',
-            style: TextStyle(
-              fontSize: 20.sp,
-              fontWeight: FontWeight.w700,
-              color: ColorConstant.black,
-            ),
-          ),
-          Row(
+      child: Obx(() {
+        if (controller.isSearching.value) {
+          // Search mode - show search field
+          return Row(
             children: [
-              GestureDetector(
-                onTap: () {
-                  // Search functionality
-                },
+              Expanded(
                 child: Container(
-                  width: 40.w,
-                  height: 40.h,
+                  height: 44.h,
                   decoration: BoxDecoration(
-                    color: ColorConstant.lightestGrey,
-                    borderRadius: BorderRadius.circular(12.r),
+                    color: ColorConstant.greyCard,
+                    borderRadius: BorderRadius.circular(16.r),
                   ),
-                  child: const Icon(
-                    Icons.search,
-                    size: 20,
+                  child: TextField(
+                    controller: controller.searchController,
+                    autofocus: true,
+                    onChanged: controller.updateSearch,
+                    decoration: InputDecoration(
+                      hintText: 'Search orders...',
+                      hintStyle: TextStyle(
+                        fontSize: 14.sp,
+                        color: ColorConstant.darkGrey,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.search,
+                        size: 20.sp,
+                        color: ColorConstant.darkGrey,
+                      ),
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 12.h,
+                      ),
+                    ),
                   ),
                 ),
               ),
-              SizedBox(width: 8.w),
+              SizedBox(width: 12.w),
               GestureDetector(
-                onTap: () {
-                  // Filter functionality
-                },
+                onTap: controller.toggleSearch,
                 child: Container(
-                  width: 40.w,
-                  height: 40.h,
+                  width: 44.w,
+                  height: 44.h,
                   decoration: BoxDecoration(
-                    color: ColorConstant.lightestGrey,
-                    borderRadius: BorderRadius.circular(12.r),
+                    color: ColorConstant.greyCard,
+                    borderRadius: BorderRadius.circular(16.r),
                   ),
-                  child: const Icon(
-                    Icons.tune,
-                    size: 20,
+                  child: const Center(
+                    child: Icon(Icons.close, size: 20),
                   ),
                 ),
               ),
             ],
-          ),
-        ],
-      ),
+          );
+        }
+        
+        // Normal mode - show title and search button
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            // Back button and title grouped together
+            Row(
+              children: [
+                GestureDetector(
+                  onTap: () {
+                    // Navigate to home (wrapper with index 0)
+                    Get.offAllNamed('/wrapper');
+                  },
+                  child: Container(
+                    width: 40.w,
+                    height: 40.h,
+                    child: const Icon(Icons.arrow_back_ios_new, size: 24),
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                Text(
+                  'Orders',
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w600,
+                    color: ColorConstant.samantic,
+                  ),
+                ),
+              ],
+            ),
+            // Search button
+            GestureDetector(
+              onTap: controller.toggleSearch,
+              child: Container(
+                width: 40.w,
+                height: 40.h,
+                decoration: BoxDecoration(
+                  color: ColorConstant.greyCard,
+                  borderRadius: BorderRadius.circular(16.r),
+                ),
+                child: Center(
+                  child: SvgPicture.asset(
+                    'asset/svg/search.svg',
+                    width: 20.w,
+                    height: 20.h,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      }),
     );
   }
 
   Widget _buildTabBar() {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w),
+    return SizedBox(
+      height: 44.h,
       child: Obx(
-        () => Row(
+        () => ListView(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: 20.w),
           children: [
-            _buildTab('Picked Up', controller.getTabCount('Picked Up')),
+            _buildTab('All', controller.getTabCount('All')),
             SizedBox(width: 8.w),
-            _buildTab('Completed', controller.getTabCount('Completed')),
+            _buildTab('awaiting', controller.getTabCount('awaiting')),
             SizedBox(width: 8.w),
-            _buildTab('Cancelled', controller.getTabCount('Cancelled')),
+            _buildTab('accepted', controller.getTabCount('accepted')),
+            SizedBox(width: 8.w),
+            _buildTab('ready', controller.getTabCount('ready')),
+            SizedBox(width: 8.w),
+            _buildTab('completed', controller.getTabCount('completed')),
+            SizedBox(width: 8.w),
+            _buildTab('cancelled', controller.getTabCount('cancelled')),
           ],
         ),
       ),
@@ -120,84 +166,98 @@ class OrdersView extends GetView<OrdersController> {
 
   Widget _buildTab(String label, int count) {
     final isSelected = controller.selectedTab.value == label;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => controller.selectedTab.value = label,
-        child: Container(
-          padding: EdgeInsets.symmetric(vertical: 12.h),
-          decoration: BoxDecoration(
-            color: isSelected ? ColorConstant.brandColor : ColorConstant.lightestGrey,
-            borderRadius: BorderRadius.circular(12.r),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                label,
+    // Capitalize first letter for display
+    final displayLabel = label == 'All' ? label : label[0].toUpperCase() + label.substring(1);
+    
+    return GestureDetector(
+      onTap: () => controller.selectedTab.value = label,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? ColorConstant.brandColor
+              : ColorConstant.whiteCard,
+          borderRadius: BorderRadius.circular(44.r),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              displayLabel,
+              style: TextStyle(
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w600,
+                color: isSelected ? Colors.white : ColorConstant.black,
+              ),
+            ),
+            SizedBox(width: 6.w),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? Colors.white.withValues(alpha: 0.2)
+                    : ColorConstant.darkGrey.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8.r),
+              ),
+              child: Text(
+                count.toString(),
                 style: TextStyle(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w600,
-                  color: isSelected ? Colors.white : ColorConstant.black,
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w700,
+                  color: isSelected ? Colors.white : ColorConstant.darkGrey,
                 ),
               ),
-              SizedBox(width: 6.w),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? Colors.white.withValues(alpha: 0.2)
-                      : ColorConstant.darkGrey.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: Text(
-                  count.toString(),
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w700,
-                    color: isSelected ? Colors.white : ColorConstant.darkGrey,
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildOrderList() {
-    return Obx(
-      () {
-        if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
-        }
+    return Obx(() {
+      if (controller.isLoading) {
+        return const Center(child: CircularProgressIndicator());
+      }
 
-        final orders = controller.filteredOrders;
-        if (orders.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.receipt_long_outlined,
-                  size: 64.sp,
-                  color: ColorConstant.lightGrey,
+      final orders = controller.filteredOrders;
+      if (orders.isEmpty) {
+        return RefreshIndicator(
+          onRefresh: controller.refreshOrders,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: SizedBox(
+              height: Get.height * 0.5,
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.receipt_long_outlined,
+                      size: 64.sp,
+                      color: ColorConstant.lightGrey,
+                    ),
+                    SizedBox(height: 16.h),
+                    Text(
+                      'No orders yet',
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w600,
+                        color: ColorConstant.darkGrey,
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(height: 16.h),
-                Text(
-                  'No orders yet',
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
-                    color: ColorConstant.darkGrey,
-                  ),
-                ),
-              ],
+              ),
             ),
-          );
-        }
+          ),
+        );
+      }
 
-        return ListView.separated(
+      return RefreshIndicator(
+        onRefresh: controller.refreshOrders,
+        child: ListView.separated(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.symmetric(horizontal: 20.w),
           itemCount: orders.length,
           separatorBuilder: (context, index) => SizedBox(height: 12.h),
@@ -205,33 +265,45 @@ class OrdersView extends GetView<OrdersController> {
             final order = orders[index];
             return _buildOrderCard(order);
           },
-        );
-      },
-    );
+        ),
+      );
+    });
   }
 
   Widget _buildOrderCard(Map<String, dynamic> order) {
-    final isCancelled = order['status'] == 'Cancelled' || order['status'] == 'Rejected';
-    final isPickedUp = order['status'] == 'Picked Up';
+    // Safely extract values with fallbacks
+    final orderId = order['_id'] ?? order['id'] ?? order['orderId'] ?? 'N/A';
+    final status = order['status'] ?? 'unknown';
+    final location = order['deliveryAddress']?['address'] ?? 
+                     order['location'] ?? 
+                     order['address'] ?? 
+                     'No address';
 
-    Color statusColor = ColorConstant.green;
-    if (isCancelled) statusColor = ColorConstant.red;
-    if (isPickedUp) statusColor = ColorConstant.brandColor;
+    // Define status colors for backend statuses: awaiting, accepted, ready, completed, cancelled
+    Color statusColor = ColorConstant.brandColor;
+    if (status == 'awaiting') {
+      statusColor = ColorConstant.orange;
+    } else if (status == 'accepted') {
+      statusColor = ColorConstant.brandColor;
+    } else if (status == 'ready') {
+      statusColor = ColorConstant.green;
+    } else if (status == 'completed') {
+      statusColor = ColorConstant.darkGrey;
+    } else if (status == 'cancelled') {
+      statusColor = ColorConstant.red;
+    }
 
     return GestureDetector(
       onTap: () {
         // Navigate to order details
-        Get.toNamed('/order-details', arguments: order);
+        Get.toNamed('/orders/detail', arguments: order);
       },
       child: Container(
         padding: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(
-            color: ColorConstant.lightestGrey,
-            width: 1,
-          ),
+          border: Border.all(color: ColorConstant.borderColor, width: 1),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -241,19 +313,31 @@ class OrdersView extends GetView<OrdersController> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  order['id'],
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w700,
-                    color: ColorConstant.black,
-                  ),
-                ),
-                Text(
-                  order['status'],
+                  orderId.toString(),
                   style: TextStyle(
                     fontSize: 13.sp,
-                    fontWeight: FontWeight.w600,
-                    color: statusColor,
+                    fontWeight: FontWeight.bold,
+                    color: ColorConstant.blackGrey,
+                  ),
+                ),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 4.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(16.r),
+                  ),
+                  child: Center(
+                    child: Text(
+                      status.toString().toUpperCase(),
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w600,
+                        color: statusColor,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -262,18 +346,18 @@ class OrdersView extends GetView<OrdersController> {
             // Location
             Row(
               children: [
-                Icon(
-                  Icons.location_on,
-                  size: 16.sp,
-                  color: ColorConstant.red,
-                ),
+                Icon(Icons.location_on, size: 16.sp, color: ColorConstant.red),
                 SizedBox(width: 4.w),
-                Text(
-                  order['location'],
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w500,
-                    color: ColorConstant.darkGrey,
+                Expanded(
+                  child: Text(
+                    location.toString(),
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w500,
+                      color: ColorConstant.darkGrey,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -294,7 +378,10 @@ class OrdersView extends GetView<OrdersController> {
                       ),
                       child: Center(
                         child: Text(
-                          order['customerInitial'],
+                          (order['customer']?['name'] ?? order['customer'] ?? order['customerName'] ?? 'N')
+                              .toString()
+                              .substring(0, 1)
+                              .toUpperCase(),
                           style: TextStyle(
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w600,
@@ -305,7 +392,7 @@ class OrdersView extends GetView<OrdersController> {
                     ),
                     SizedBox(width: 8.w),
                     Text(
-                      order['customer'],
+                      (order['customer']?['name'] ?? order['customer'] ?? order['customerName'] ?? 'Guest').toString(),
                       style: TextStyle(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w600,
@@ -315,17 +402,12 @@ class OrdersView extends GetView<OrdersController> {
                   ],
                 ),
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                  decoration: BoxDecoration(
-                    color: ColorConstant.lightestGrey,
-                    borderRadius: BorderRadius.circular(6.r),
-                  ),
                   child: Text(
-                    order['type'],
+                    (order['orderType'] ?? order['type'] ?? 'Delivery').toString().toUpperCase(),
                     style: TextStyle(
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w500,
-                      color: ColorConstant.darkGrey,
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.w400,
+                      color: ColorConstant.grey,
                     ),
                   ),
                 ),
@@ -338,6 +420,63 @@ class OrdersView extends GetView<OrdersController> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
+                Text(
+                  '${(order['items']?.length ?? order['itemsCount'] ?? order['totalItems'] ?? 0)} items',
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w500,
+                    color: ColorConstant.darkGrey,
+                  ),
+                ),
+                Row(
+                  children: [
+                    Text(
+                      '₦${(order['totalAmount'] ?? order['total'] ?? order['amount'] ?? 0).toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w700,
+                        color: ColorConstant.black,
+                      ),
+                    ),
+                    SizedBox(width: 6.w),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 4.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: order['paid'] == true
+                            ? ColorConstant.green.withValues(alpha: 0.1)
+                            : order['refunded'] == true
+                            ? ColorConstant.brandColor.withValues(alpha: 0.1)
+                            : ColorConstant.orange.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(6.r),
+                      ),
+                      child: Text(
+                        order['paid'] == true
+                            ? 'Paid'
+                            : order['refunded'] == true
+                            ? 'Refunded'
+                            : 'Pending',
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w600,
+                          color: order['paid'] == true
+                              ? ColorConstant.green
+                              : order['refunded'] == true
+                              ? ColorConstant.brandColor
+                              : ColorConstant.orange,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            SizedBox(height: 8.h),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
                 Row(
                   children: [
                     Icon(
@@ -347,16 +486,16 @@ class OrdersView extends GetView<OrdersController> {
                     ),
                     SizedBox(width: 4.w),
                     Text(
-                      'Prep ${order['prepTime']}',
+                      'Prep ${order['prepTime'] ?? order['preparationTime'] ?? '20 min'}',
                       style: TextStyle(
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w500,
                         color: ColorConstant.darkGrey,
                       ),
                     ),
-                    if (order['elapsed'] != null) ...[
+                    if ((order['elapsed'] ?? order['elapsedTime']) != null) ...[
                       Text(
-                        ' · ${order['elapsed']}',
+                        ' · ${order['elapsed'] ?? order['elapsedTime']}',
                         style: TextStyle(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w500,
@@ -367,66 +506,12 @@ class OrdersView extends GetView<OrdersController> {
                   ],
                 ),
                 Text(
-                  order['time'],
+                  controller.formatTime(order['createdAt'] ?? order['time'] ?? order['orderTime']),
                   style: TextStyle(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w500,
                     color: ColorConstant.darkGrey,
                   ),
-                ),
-              ],
-            ),
-            SizedBox(height: 8.h),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '${order['items']} items',
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w500,
-                    color: ColorConstant.darkGrey,
-                  ),
-                ),
-                Row(
-                  children: [
-                    Text(
-                      '₦${order['total'].toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w700,
-                        color: ColorConstant.black,
-                      ),
-                    ),
-                    SizedBox(width: 6.w),
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                      decoration: BoxDecoration(
-                        color: order['paid'] == true
-                            ? ColorConstant.green.withValues(alpha: 0.1)
-                            : order['refunded'] == true
-                                ? ColorConstant.brandColor.withValues(alpha: 0.1)
-                                : ColorConstant.orange.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(6.r),
-                      ),
-                      child: Text(
-                        order['paid'] == true
-                            ? 'Paid'
-                            : order['refunded'] == true
-                                ? 'Refunded'
-                                : 'Pending',
-                        style: TextStyle(
-                          fontSize: 11.sp,
-                          fontWeight: FontWeight.w600,
-                          color: order['paid'] == true
-                              ? ColorConstant.green
-                              : order['refunded'] == true
-                                  ? ColorConstant.brandColor
-                                  : ColorConstant.orange,
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),

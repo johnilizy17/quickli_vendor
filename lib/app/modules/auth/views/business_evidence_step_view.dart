@@ -34,10 +34,10 @@ class BusinessEvidenceStepView extends GetView<BusinessInfoController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Business information',
+                          'Business2 information',
                           style: TextStyle(
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
                             color: ColorConstant.samantic,
                           ),
                         ),
@@ -45,8 +45,8 @@ class BusinessEvidenceStepView extends GetView<BusinessInfoController> {
                         Text(
                           'Tell customers about your business',
                           style: TextStyle(
-                            fontSize: 13.sp,
-                            color: ColorConstant.darkGrey,
+                            fontSize: 12.sp,
+                            color: ColorConstant.black,
                           ),
                         ),
                       ],

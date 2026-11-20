@@ -4,6 +4,7 @@ import '../../../services/api_service.dart';
 import '../../../constants/api_route.dart';
 import '../../../utils/app_logger.dart';
 import '../../../models/vendor_user.dart';
+import '../../../store/outlets_store.dart';
 import '../../onboarding_completion/controllers/onboarding_completion_controller.dart';
 import '../../home/controllers/home_controller.dart';
 
@@ -35,7 +36,7 @@ class OperatingHoursController extends GetxController {
       };
     }
     
-    // Load saved hours (this will also get businessId and outletId)
+    // Load saved hours (this will get businessId and outletId from API)
     loadOperatingHours();
   }
 
@@ -48,73 +49,76 @@ class OperatingHoursController extends GetxController {
 
   Future<void> loadOperatingHours() async {
     try {
-      appLog('[HOURS] Loading operating hours...');
+      isLoading.value = true;
+      appLog('[HOURS] ========== Loading operating hours ==========');
       
-      final response = await _apiService.get(ApiRoute.getVendorBusiness);
-      
-      if (response.statusCode == 200) {
-        final data = response.data;
-        
-        if (data['status'] == 'success' && data['data'] != null) {
-          final businessData = data['data'];
-          
-          // Store business ID
-          if (businessData['_id'] != null) {
-            businessId.value = businessData['_id'];
-            appLog('[HOURS] Business ID: ${businessId.value}');
-          }
-
-          // Load operating hours from outlets array (HQ outlet)
-          if (businessData['outlets'] != null && businessData['outlets'] is List) {
-            final outlets = businessData['outlets'] as List;
-            if (outlets.isNotEmpty) {
-              // Find HQ outlet or use first outlet
-              final hqOutlet = outlets.firstWhere(
-                (outlet) => outlet['isHq'] == true,
-                orElse: () => outlets.first,
-              );
-              
-              // Store outlet ID
-              if (hqOutlet['_id'] != null) {
-                outletId.value = hqOutlet['_id'];
-                appLog('[HOURS] Outlet ID: ${outletId.value}');
-              }
-              
-              // Load openingHours if available
-              if (hqOutlet['openingHours'] != null && hqOutlet['openingHours'] is List) {
-                final hours = hqOutlet['openingHours'] as List;
-                
-                appLog('[HOURS] Found opening hours data: $hours');
-                
-                // Convert from array format to map format
-                for (var hourEntry in hours) {
-                  final day = hourEntry['day'];
-                  final dayShort = _getDayShortForm(day);
-                  
-                  if (dayShort != null && days.contains(dayShort)) {
-                    operatingHours[dayShort] = {
-                      'isOpen': hourEntry['isOpen'] ?? true,
-                      'openTime': hourEntry['open'] ?? '08:00 AM',
-                      'closeTime': hourEntry['close'] ?? '10:00 PM',
-                    };
-                  }
-                }
-                
-                operatingHours.refresh();
-                appLog('[HOURS] ✅ Operating hours loaded successfully');
-              } else {
-                appLog('[HOURS] ℹ️ No operating hours found, using defaults');
-              }
-            } else {
-              appLog('[HOURS] ⚠️ No outlets found in business data');
-            }
-          } else {
-            appLog('[HOURS] ⚠️ No outlets array in business data');
-          }
-        }
+      // Get businessId from OutletsStore or VendorUser
+      if (OutletsStore.to.businessId.value.isNotEmpty) {
+        businessId.value = OutletsStore.to.businessId.value;
+      } else if (VendorUser.businessId.value.isNotEmpty) {
+        businessId.value = VendorUser.businessId.value;
       }
+      
+      appLog('[HOURS] Business ID: ${businessId.value}');
+      
+      // Refresh outlets if data is stale or empty
+      if (OutletsStore.to.outlets.isEmpty || OutletsStore.to.isDataStale) {
+        appLog('[HOURS] Fetching fresh outlets data...');
+        await OutletsStore.to.refreshOutlets();
+      }
+      
+      // Get HQ outlet from OutletsStore
+      final hqOutlet = OutletsStore.to.hqOutlet;
+      
+      if (hqOutlet != null && hqOutlet.isNotEmpty) {
+        appLog('[HOURS] Selected outlet: ${hqOutlet['name']} (isHq: ${hqOutlet['isHq']})');
+        
+        // Store outlet ID
+        if (hqOutlet['_id'] != null) {
+          outletId.value = hqOutlet['_id'];
+          appLog('[HOURS] ✅ Outlet ID extracted: ${outletId.value}');
+          
+          // Store in VendorUser for future use
+          VendorUser.outletId.value = outletId.value;
+        } else {
+          appLog('[HOURS] ❌ No _id in outlet data');
+        }
+        
+        // Load openingHours if available
+        if (hqOutlet['openingHours'] != null && hqOutlet['openingHours'] is List) {
+          final hours = hqOutlet['openingHours'] as List;
+          
+          appLog('[HOURS] Found ${hours.length} opening hours entries');
+          
+          // Convert from array format to map format
+          for (var hourEntry in hours) {
+            final day = hourEntry['day'];
+            final dayShort = _getDayShortForm(day);
+            
+            if (dayShort != null && days.contains(dayShort)) {
+              operatingHours[dayShort] = {
+                'isOpen': hourEntry['isOpen'] ?? true,
+                'openTime': hourEntry['open'] ?? '08:00 AM',
+                'closeTime': hourEntry['close'] ?? '10:00 PM',
+              };
+            }
+          }
+          
+          operatingHours.refresh();
+          appLog('[HOURS] ✅ Operating hours loaded successfully');
+        } else {
+          appLog('[HOURS] ℹ️ No operating hours found, using defaults');
+        }
+      } else {
+        appLog('[HOURS] ⚠️ No HQ outlet found in OutletsStore');
+      }
+      
+      appLog('[HOURS] Final IDs - Business: ${businessId.value}, Outlet: ${outletId.value}');
     } catch (e) {
       appLog('[HOURS] ❌ Error loading hours: $e');
+    } finally {
+      isLoading.value = false;
+      appLog('[HOURS] ========== Load complete ==========');
     }
   }
   
@@ -228,19 +232,51 @@ class OperatingHoursController extends GetxController {
   }
 
   Future<void> saveOperatingHours() async {
-    if (businessId.value.isEmpty || outletId.value.isEmpty) {
-      Get.snackbar(
-        'Error',
-        'Business or Outlet not found',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-      return;
-    }
-
     try {
       isLoading.value = true;
+
+      appLog('[HOURS] ========== Saving operating hours ==========');
+      appLog('[HOURS] Current IDs - Business: ${businessId.value}, Outlet: ${outletId.value}');
+      
+      // Try OutletsStore first, then VendorUser if IDs are missing
+      if (businessId.value.isEmpty && OutletsStore.to.businessId.value.isNotEmpty) {
+        businessId.value = OutletsStore.to.businessId.value;
+        appLog('[HOURS] Got businessId from OutletsStore: ${businessId.value}');
+      } else if (businessId.value.isEmpty && VendorUser.businessId.value.isNotEmpty) {
+        businessId.value = VendorUser.businessId.value;
+        appLog('[HOURS] Got businessId from VendorUser: ${businessId.value}');
+      }
+      
+      if (outletId.value.isEmpty && OutletsStore.to.hqOutletId != null) {
+        outletId.value = OutletsStore.to.hqOutletId!;
+        appLog('[HOURS] Got outletId from OutletsStore: ${outletId.value}');
+      } else if (outletId.value.isEmpty && VendorUser.outletId.value.isNotEmpty) {
+        outletId.value = VendorUser.outletId.value;
+        appLog('[HOURS] Got outletId from VendorUser: ${outletId.value}');
+      }
+
+      // Ensure we have both IDs
+      if (businessId.value.isEmpty || outletId.value.isEmpty) {
+        appLog('[HOURS] Missing IDs - businessId: ${businessId.value}, outletId: ${outletId.value}');
+        appLog('[HOURS] Attempting to reload data...');
+        
+        // Try to reload the data
+        await loadOperatingHours();
+        
+        appLog('[HOURS] After reload - Business: ${businessId.value}, Outlet: ${outletId.value}');
+        
+        if (businessId.value.isEmpty || outletId.value.isEmpty) {
+          Get.snackbar(
+            'Error',
+            'Business or Outlet not found. Please try refreshing the page.',
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+          );
+          isLoading.value = false;
+          return;
+        }
+      }
 
       // Convert to API format (array of day objects)
       final hoursArray = <Map<String, dynamic>>[];
@@ -254,19 +290,26 @@ class OperatingHoursController extends GetxController {
         });
       }
 
-      appLog('[HOURS] Saving operating hours for outlet: ${outletId.value}');
+      final url = '/business/${businessId.value}/outlets/${outletId.value}';
+      appLog('[HOURS] Saving to URL: $url');
       appLog('[HOURS] Hours data: $hoursArray');
       
       final response = await _apiService.put(
-        '/business/${businessId.value}/outlets/${outletId.value}',
+        url,
         data: {
           'openingHours': hoursArray,
         },
       );
 
+      appLog('[HOURS] Response status: ${response.statusCode}');
+      appLog('[HOURS] Response data: ${response.data}');
+
       if (response.statusCode == 200) {
         appLog('[HOURS] ✅ Operating hours saved successfully');
-        appLog('[HOURS] Response: ${response.data}');
+
+        // Refresh OutletsStore to get updated data
+        await OutletsStore.to.refreshOutlets();
+        appLog('[HOURS] Refreshed OutletsStore');
 
         // Refresh the onboarding completion controller if it exists
         try {
@@ -303,13 +346,14 @@ class OperatingHoursController extends GetxController {
       appLog('[HOURS] ❌ Error saving hours: $e');
       Get.snackbar(
         'Error',
-        'Failed to save operating hours: ${e.toString()}',
+        'Failed to save operating hours. Please try again.',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red,
         colorText: Colors.white,
       );
     } finally {
       isLoading.value = false;
+      appLog('[HOURS] ========== Save complete ==========');
     }
   }
 }

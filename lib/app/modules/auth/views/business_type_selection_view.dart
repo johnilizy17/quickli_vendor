@@ -36,8 +36,8 @@ class BusinessTypeSelectionView extends GetView<BusinessInfoController> {
                         Text(
                           'Business information',
                           style: TextStyle(
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
                             color: ColorConstant.samantic,
                           ),
                         ),
@@ -45,8 +45,8 @@ class BusinessTypeSelectionView extends GetView<BusinessInfoController> {
                         Text(
                           'Tell customers about your business',
                           style: TextStyle(
-                            fontSize: 13.sp,
-                            color: ColorConstant.darkGrey,
+                            fontSize: 12.sp,
+                            color: ColorConstant.black,
                           ),
                         ),
                       ],
@@ -66,7 +66,7 @@ class BusinessTypeSelectionView extends GetView<BusinessInfoController> {
                   Text(
                     'What type of business?',
                     style: TextStyle(
-                      fontSize: 16.sp,
+                      fontSize: 14.sp,
                       fontWeight: FontWeight.w600,
                       color: ColorConstant.samantic,
                     ),
@@ -179,13 +179,13 @@ class _BusinessTypeCard extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12.r),
+          color:!isSelected? Colors.white: ColorConstant.lightPurpleAccent,
+          borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
             color: isSelected
                 ? ColorConstant.brandColor
                 : Colors.grey.shade200,
-            width: isSelected ? 2 : 1,
+            width:  1,
           ),
         ),
         child: Row(

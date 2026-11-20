@@ -28,11 +28,22 @@ import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
 import '../modules/orders/bindings/orders_binding.dart';
 import '../modules/orders/views/orders_view.dart';
+import '../modules/orders/bindings/order_details_binding.dart';
+import '../modules/orders/views/order_details_view.dart';
 import '../modules/orders/views/order_detail_view.dart';
 import '../modules/products/bindings/products_binding.dart';
 import '../modules/products/views/products_view.dart';
+import '../modules/products/views/all_products_view.dart';
+import '../modules/products/bindings/all_products_binding.dart';
 import '../modules/products/views/add_product_view.dart';
+import '../modules/products/views/product_details_view.dart';
+import '../modules/products/bindings/product_details_binding.dart';
 import '../modules/products/views/edit_product_view.dart';
+import '../modules/products/bindings/edit_product_binding.dart';
+import '../modules/category/views/category_view.dart';
+import '../modules/category/bindings/category_binding.dart';
+import '../modules/branch/views/branch_view.dart';
+import '../modules/branch/bindings/branch_binding.dart';
 import '../modules/menu/bindings/menu_binding.dart';
 import '../modules/menu/views/menu_view.dart';
 import '../modules/profile/bindings/profile_binding.dart';
@@ -41,6 +52,16 @@ import '../modules/notifications/bindings/notifications_binding.dart';
 import '../modules/notifications/views/notifications_view.dart';
 import '../modules/earnings/bindings/earnings_binding.dart';
 import '../modules/earnings/views/earnings_view.dart';
+import '../modules/earnings/bindings/payout_detail_binding.dart';
+import '../modules/earnings/views/payout_detail_view.dart';
+import '../modules/earnings/bindings/transaction_history_binding.dart';
+import '../modules/earnings/views/transaction_history_view.dart';
+import '../modules/earnings/bindings/transaction_detail_binding.dart';
+import '../modules/earnings/views/transaction_detail_view.dart';
+import '../modules/earnings/bindings/bank_account_binding.dart';
+import '../modules/earnings/views/bank_account_detail_view.dart';
+import '../modules/earnings/bindings/change_bank_binding.dart';
+import '../modules/earnings/views/change_bank_view.dart';
 import '../modules/settings/bindings/settings_binding.dart';
 import '../modules/settings/views/settings_view.dart';
 import '../modules/business_profile/bindings/business_profile_binding.dart';
@@ -207,8 +228,8 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.ORDER_DETAIL,
-      page: () => const OrderDetailView(),
-      binding: OrdersBinding(),
+      page: () => const OrderDetailsView(),
+      binding: OrderDetailsBinding(),
     ),
     GetPage(
       name: _Paths.PRODUCTS,
@@ -216,14 +237,34 @@ class AppPages {
       binding: ProductsBinding(),
     ),
     GetPage(
+      name: _Paths.ALL_PRODUCTS,
+      page: () => const AllProductsView(),
+      binding: AllProductsBinding(),
+    ),
+    GetPage(
       name: _Paths.ADD_PRODUCT,
       page: () => const AddProductView(),
       binding: ProductsBinding(),
     ),
     GetPage(
+      name: _Paths.PRODUCT_DETAILS,
+      page: () => const ProductDetailsView(),
+      binding: ProductDetailsBinding(),
+    ),
+    GetPage(
       name: _Paths.EDIT_PRODUCT,
       page: () => const EditProductView(),
-      binding: ProductsBinding(),
+      binding: EditProductBinding(),
+    ),
+    GetPage(
+      name: _Paths.CATEGORY,
+      page: () => const CategoryView(),
+      binding: CategoryBinding(),
+    ),
+    GetPage(
+      name: _Paths.BRANCH,
+      page: () => const BranchView(),
+      binding: BranchBinding(),
     ),
     GetPage(
       name: _Paths.MENU,
@@ -244,6 +285,31 @@ class AppPages {
       name: _Paths.EARNINGS,
       page: () => const EarningsView(),
       binding: EarningsBinding(),
+    ),
+    GetPage(
+      name: _Paths.PAYOUT_DETAIL,
+      page: () => const PayoutDetailView(),
+      binding: PayoutDetailBinding(),
+    ),
+    GetPage(
+      name: _Paths.TRANSACTION_HISTORY,
+      page: () => const TransactionHistoryView(),
+      binding: TransactionHistoryBinding(),
+    ),
+    GetPage(
+      name: _Paths.TRANSACTION_DETAIL,
+      page: () => const TransactionDetailView(),
+      binding: TransactionDetailBinding(),
+    ),
+    GetPage(
+      name: _Paths.BANK_ACCOUNT_DETAIL,
+      page: () => const BankAccountDetailView(),
+      binding: EarningsBankAccountBinding(),
+    ),
+    GetPage(
+      name: _Paths.CHANGE_BANK_DETAILS,
+      page: () => const ChangeBankView(),
+      binding: ChangeBankBinding(),
     ),
     GetPage(
       name: _Paths.SETTINGS,

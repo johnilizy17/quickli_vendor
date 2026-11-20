@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import '../../../constants/color_constant.dart';
 import '../../home/views/home_view.dart';
@@ -34,30 +35,94 @@ class WrapperView extends GetView<WrapperController> {
             unselectedLabelStyle: TextStyle(fontSize: 11.sp),
             backgroundColor: Colors.white,
             elevation: 8,
-            items: const [
+            items: [
               BottomNavigationBarItem(
-                icon: Icon(Icons.home_outlined),
-                activeIcon: Icon(Icons.home),
+                icon: SvgPicture.asset(
+                  'asset/svg/home.svg',
+                  width: 24.w,
+                  height: 24.h,
+                  colorFilter: ColorFilter.mode(
+                    Colors.grey.shade400,
+                    BlendMode.srcIn,
+                  ),
+                ),
+                activeIcon: SvgPicture.asset(
+                  'asset/svg/fill_home.svg',
+                  width: 24.w,
+                  height: 24.h,
+                  colorFilter: ColorFilter.mode(
+                    ColorConstant.brandColor,
+                    BlendMode.srcIn,
+                  ),
+                ),
                 label: 'Home',
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.receipt_long_outlined),
-                activeIcon: Icon(Icons.receipt_long),
+                icon: SvgPicture.asset(
+                  'asset/svg/orders.svg',
+                  width: 24.w,
+                  height: 24.h,
+                  colorFilter: ColorFilter.mode(
+                    Colors.grey.shade400,
+                    BlendMode.srcIn,
+                  ),
+                ),
+                activeIcon: SvgPicture.asset(
+                  'asset/svg/fill_order.svg',
+                  width: 24.w,
+                  height: 24.h,
+                  colorFilter: ColorFilter.mode(
+                    ColorConstant.brandColor,
+                    BlendMode.srcIn,
+                  ),
+                ),
                 label: 'Orders',
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.shopping_bag_outlined),
-                activeIcon: Icon(Icons.shopping_bag),
+                icon: SvgPicture.asset(
+                  'asset/svg/product.svg',
+                  width: 24.w,
+                  height: 24.h,
+                  colorFilter: ColorFilter.mode(
+                    Colors.grey.shade400,
+                    BlendMode.srcIn,
+                  ),
+                ),
+                activeIcon: SvgPicture.asset(
+                  'asset/svg/fill_product.svg',
+                  width: 24.w,
+                  height: 24.h,
+                  colorFilter: ColorFilter.mode(
+                    ColorConstant.brandColor,
+                    BlendMode.srcIn,
+                  ),
+                ),
                 label: 'Products',
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.account_balance_wallet_outlined),
-                activeIcon: Icon(Icons.account_balance_wallet),
+                icon: SvgPicture.asset(
+                  'asset/svg/earning.svg',
+                  width: 24.w,
+                  height: 24.h,
+                  colorFilter: ColorFilter.mode(
+                    Colors.grey.shade400,
+                    BlendMode.srcIn,
+                  ),
+                ),
+                activeIcon: SvgPicture.asset(
+                  'asset/svg/fill_earning.svg',
+                  width: 24.w,
+                  height: 24.h,
+                  colorFilter: ColorFilter.mode(
+                    ColorConstant.brandColor,
+                    BlendMode.srcIn,
+                  ),
+                ),
                 label: 'Earnings',
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.more_horiz),
-                activeIcon: Icon(Icons.more_horiz),
+                icon: Icon(Icons.more_horiz, size: 24.sp),
+                activeIcon: Icon(Icons.more_horiz, size: 24.sp),
                 label: 'More',
               ),
             ],

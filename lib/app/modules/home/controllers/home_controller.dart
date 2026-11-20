@@ -1,7 +1,10 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../constants/api_route.dart';
 import '../../../models/vendor_user.dart';
 import '../../../services/api_service.dart';
+import '../../../store/orders_store.dart';
+import '../../../store/outlets_store.dart';
 import '../../../utils/app_logger.dart';
 
 class HomeController extends GetxController {
@@ -106,9 +109,41 @@ class HomeController extends GetxController {
       // Fetch profile and business data
       await _fetchProfileData();
       
-      // Fetch metrics if we have businessId
+      // Initialize/refresh outlets and orders stores if data is stale
+      final outletsStore = OutletsStore.to;
+      final ordersStore = OrdersStore.to;
+      
       if (businessId.value.isNotEmpty) {
-        await _fetchMetrics();
+        // Initialize outlets store if needed
+        if (outletsStore.businessId.value.isEmpty) {
+          outletsStore.initialize(businessId.value);
+        }
+        
+        // Refresh outlets if stale
+        if (outletsStore.isDataStale) {
+          await outletsStore.refreshOutlets();
+        }
+        
+        // Get outletId from outlets store
+        final outletId = outletsStore.hqOutletId;
+        
+        if (outletId != null && outletId.isNotEmpty) {
+          this.outletId.value = outletId;
+          VendorUser.outletId.value = outletId;
+          
+          // Initialize orders store if needed
+          if (ordersStore.businessId.value.isEmpty || ordersStore.outletId.value.isEmpty) {
+            ordersStore.initialize(businessId.value, outletId);
+          }
+          
+          // Fetch orders if stale or empty
+          if (ordersStore.isDataStale || ordersStore.orders.isEmpty) {
+            await ordersStore.fetchOrders(silentFetch: true);
+          }
+          
+          // Fetch metrics
+          await _fetchMetrics();
+        }
       }
       
       isLoading.value = false;
@@ -186,7 +221,16 @@ class HomeController extends GetxController {
   
   Future<void> _fetchMetrics() async {
     try {
-      final url = ApiRoute.businessOutletsMetrics(businessId.value);
+      // Get businessId for API call
+      if (businessId.value.isEmpty) {
+        appLog('HomeController: No businessId available for metrics');
+        return;
+      }
+      
+      // Use the correct API endpoint: /business/{businessId}/outlets/all/metrics
+      final url = '/business/${businessId.value}/outlets/all/metrics';
+      appLog('HomeController: Fetching metrics from: $url');
+      
       final response = await _apiService.get(url);
       
       if (response.statusCode == 200) {
@@ -195,34 +239,54 @@ class HomeController extends GetxController {
           final metrics = data['data'];
           
           // Parse stats with safe casting
-          todayRevenue.value = _parseDouble(metrics['todayRevenue']);
-          revenueChangePercent.value = _parseDouble(metrics['revenueChange']);
-          ordersToday.value = _parseInt(metrics['ordersToday']);
-          orderChange.value = _parseInt(metrics['orderChange']);
-          avgRating.value = _parseDouble(metrics['avgRating']);
-          ratingChange.value = _parseDouble(metrics['ratingChange']);
+          todayRevenue.value = _parseDouble(metrics['todayRevenue'] ?? metrics['revenue']);
+          revenueChangePercent.value = _parseDouble(metrics['revenueChange'] ?? metrics['revenueGrowth']);
+          ordersToday.value = _parseInt(metrics['ordersToday'] ?? metrics['totalOrders']);
+          orderChange.value = _parseInt(metrics['orderChange'] ?? metrics['orderGrowth']);
+          avgRating.value = _parseDouble(metrics['avgRating'] ?? metrics['rating']);
+          ratingChange.value = _parseDouble(metrics['ratingChange'] ?? metrics['ratingGrowth']);
           completionRate.value = _parseDouble(metrics['completionRate']);
           completionRateChange.value = _parseDouble(metrics['completionRateChange']);
           
-          // Parse recent activities
+          // Parse recent activities if provided by API
           if (metrics['recentActivity'] is List) {
             recentActivities.value = List<Map<String, dynamic>>.from(
               (metrics['recentActivity'] as List).map((item) => Map<String, dynamic>.from(item))
             );
           }
           
-          // Parse new orders (pending orders)
-          if (metrics['pendingOrders'] is List) {
-            newOrders.value = List<Map<String, dynamic>>.from(
-              (metrics['pendingOrders'] as List).map((item) => Map<String, dynamic>.from(item))
-            );
-          }
-          
-          appLog('HomeController: Metrics loaded successfully');
+          appLog('HomeController: Metrics loaded - Revenue: ${todayRevenue.value}, Orders: ${ordersToday.value}');
         }
+      } else {
+        appLog('HomeController: Metrics API returned ${response.statusCode}');
       }
+      
+      // Get awaiting orders from OrdersStore (first 3)
+      _fetchAwaitingOrders();
+      
     } catch (e) {
       appLog('HomeController: Error fetching metrics: $e');
+      // Still try to fetch awaiting orders even if metrics fail
+      _fetchAwaitingOrders();
+    }
+  }
+  
+  /// Get first 3 awaiting orders from OrdersStore
+  void _fetchAwaitingOrders() {
+    try {
+      final ordersStore = OrdersStore.to;
+      
+      // Filter awaiting orders and take first 3
+      final awaitingOrders = ordersStore.orders
+          .where((order) => order['status'] == 'awaiting')
+          .take(3)
+          .toList();
+      
+      newOrders.value = awaitingOrders;
+      
+      appLog('HomeController: Found ${awaitingOrders.length} awaiting orders for dashboard');
+    } catch (e) {
+      appLog('HomeController: Error fetching awaiting orders: $e');
     }
   }
   
@@ -284,8 +348,22 @@ class HomeController extends GetxController {
   
   void acceptOrder(String orderId) async {
     try {
-      await _apiService.post(ApiRoute.acceptOrder(orderId));
+      if (businessId.value.isEmpty || outletId.value.isEmpty) {
+        Get.snackbar('Error', 'Missing business or outlet ID');
+        return;
+      }
+      
+      // Use correct endpoint: PATCH /business/{businessId}/outlets/{outletId}/orders/{orderId}/status
+      final url = '/business/${businessId.value}/outlets/${outletId.value}/orders/$orderId/status';
+      appLog('HomeController: Accepting order - PATCH $url');
+      
+      await _apiService.patch(url, data: {'status': 'accepted'});
+      
       newOrders.removeWhere((order) => order['_id'] == orderId);
+      
+      // Refresh OrdersStore
+      OrdersStore.to.fetchOrders(silentFetch: true);
+      
       Get.snackbar('Success', 'Order accepted');
     } catch (e) {
       appLog('HomeController: Error accepting order: $e');
@@ -295,8 +373,64 @@ class HomeController extends GetxController {
   
   void rejectOrder(String orderId) async {
     try {
-      await _apiService.post(ApiRoute.rejectOrder(orderId));
+      if (businessId.value.isEmpty || outletId.value.isEmpty) {
+        Get.snackbar('Error', 'Missing business or outlet ID');
+        return;
+      }
+      
+      // Show dialog to get cancellation reason
+      final TextEditingController reasonController = TextEditingController();
+      
+      final confirmed = await Get.dialog<bool>(
+        AlertDialog(
+          title: const Text('Reject Order'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Please provide a reason for rejecting this order:'),
+              const SizedBox(height: 16),
+              TextField(
+                controller: reasonController,
+                decoration: const InputDecoration(
+                  hintText: 'e.g., Out of stock',
+                  border: OutlineInputBorder(),
+                ),
+                maxLines: 3,
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Get.back(result: false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                if (reasonController.text.trim().isEmpty) {
+                  Get.snackbar('Error', 'Please provide a reason');
+                  return;
+                }
+                Get.back(result: true);
+              },
+              child: const Text('Reject Order', style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        ),
+      );
+      
+      if (confirmed != true || reasonController.text.trim().isEmpty) return;
+      
+      // Use correct endpoint: PATCH /business/{businessId}/outlets/{outletId}/orders/{orderId}/cancel
+      final url = '/business/${businessId.value}/outlets/${outletId.value}/orders/$orderId/cancel';
+      appLog('HomeController: Rejecting order - PATCH $url');
+      
+      await _apiService.patch(url, data: {'cancelationReason': reasonController.text.trim()});
+      
       newOrders.removeWhere((order) => order['_id'] == orderId);
+      
+      // Refresh OrdersStore
+      OrdersStore.to.fetchOrders(silentFetch: true);
+      
       Get.snackbar('Success', 'Order rejected');
     } catch (e) {
       appLog('HomeController: Error rejecting order: $e');

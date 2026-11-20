@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:country_picker/country_picker.dart';
 import '../../../constants/color_constant.dart';
 import '../controllers/auth_controller.dart';
 
@@ -338,46 +339,114 @@ class SignupView extends GetView<AuthController> {
                       ),
                     ),
                     SizedBox(height: 8.h),
-                    TextFormField(
-                      controller: controller.phoneNumberController,
-                      keyboardType: TextInputType.phone,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9+]')),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Country picker dropdown
+                        Obx(() => GestureDetector(
+                          onTap: () {
+                            showCountryPicker(
+                              context: context,
+                              showPhoneCode: true,
+                              onSelect: (Country country) {
+                                controller.selectedCountry.value = country;
+                              },
+                              countryListTheme: CountryListThemeData(
+                                borderRadius: BorderRadius.circular(12.r),
+                                searchTextStyle: TextStyle(
+                                  fontSize: 14.sp,
+                                  color: ColorConstant.samantic,
+                                ),
+                                textStyle: TextStyle(
+                                  fontSize: 14.sp,
+                                  color: ColorConstant.samantic,
+                                ),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            height: 50.h,
+                            padding: EdgeInsets.symmetric(horizontal: 12.w),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12.r),
+                              border: Border.all(
+                                color: ColorConstant.lightGrey,
+                                width: 1,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  controller.selectedCountry.value.flagEmoji,
+                                  style: TextStyle(fontSize: 20.sp),
+                                ),
+                                SizedBox(width: 6.w),
+                                Text(
+                                  '+${controller.selectedCountry.value.phoneCode}',
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    color: ColorConstant.samantic,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                SizedBox(width: 4.w),
+                                Icon(
+                                  Icons.arrow_drop_down,
+                                  color: ColorConstant.samantic,
+                                  size: 20.sp,
+                                ),
+                              ],
+                            ),
+                          ),
+                        )),
+                        SizedBox(width: 8.w),
+                        // Phone number input
+                        Expanded(
+                          child: TextFormField(
+                            controller: controller.phoneNumberController,
+                            keyboardType: TextInputType.phone,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            decoration: InputDecoration(
+                              hintText: '8123456789',
+                              hintStyle: TextStyle(
+                                color: ColorConstant.darkGrey.withOpacity(0.5),
+                                fontSize: 14.sp,
+                              ),
+                              filled: true,
+                              fillColor: Colors.white,
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 16.w,
+                                vertical: 14.h,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12.r),
+                                borderSide: BorderSide(
+                                  color: ColorConstant.lightGrey,
+                                  width: 1,
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12.r),
+                                borderSide: BorderSide(
+                                  color: ColorConstant.lightGrey,
+                                  width: 1,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12.r),
+                                borderSide: BorderSide(
+                                  color: ColorConstant.brandColor,
+                                  width: 1.5,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
-                      decoration: InputDecoration(
-                        hintText: '+2348123456789',
-                        hintStyle: TextStyle(
-                          color: ColorConstant.darkGrey.withOpacity(0.5),
-                          fontSize: 14.sp,
-                        ),
-                        filled: true,
-                        fillColor: Colors.white,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 16.w,
-                          vertical: 14.h,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                          borderSide: BorderSide(
-                            color: ColorConstant.lightGrey,
-                            width: 1,
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                          borderSide: BorderSide(
-                            color: ColorConstant.lightGrey,
-                            width: 1,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                          borderSide: BorderSide(
-                            color: ColorConstant.brandColor,
-                            width: 1.5,
-                          ),
-                        ),
-                      ),
                     ),
                     SizedBox(height: 6.h),
                     Text(
