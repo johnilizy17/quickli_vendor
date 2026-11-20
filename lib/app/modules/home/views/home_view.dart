@@ -1167,27 +1167,28 @@ class _ActivityItem extends StatelessWidget {
   }
 }
 
-  // Helper method to show outlet selector bottom sheet
-  void _showOutletSelector(BuildContext context) {
-    final outletsStore = OutletsStore.to;
-    
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (context) => Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-        ),
-        padding: EdgeInsets.symmetric(vertical: 20.h),
-        child: SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Header
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
+// ── Helper function to show outlet selector ──────────────────────────────
+void _showOutletSelector(BuildContext context) {
+  final outletsStore = OutletsStore.to;
+  final controller = Get.find<HomeController>();
+  
+  showModalBottomSheet(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    builder: (context) => Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+      ),
+      padding: EdgeInsets.symmetric(vertical: 20.h),
+      child: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Header
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
