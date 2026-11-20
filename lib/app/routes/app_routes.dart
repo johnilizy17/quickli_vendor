@@ -18,6 +18,7 @@ abstract class Routes {
   static const TAX_INFO             = _Paths.TAX_INFO;
   static const REVIEW_APPLICATION   = _Paths.REVIEW_APPLICATION;
   static const APPLICATION_STATUS   = _Paths.APPLICATION_STATUS;
+  static const OUTLET_SELECTION     = _Paths.OUTLET_SELECTION;
   static const LAUNCH_CHECKLIST     = _Paths.LAUNCH_CHECKLIST;
   static const WRAPPER              = _Paths.WRAPPER;
   static const HOME                 = _Paths.HOME;
@@ -100,6 +101,7 @@ abstract class _Paths {
   static const TAX_INFO             = '/tax-info';
   static const REVIEW_APPLICATION   = '/review-application';
   static const APPLICATION_STATUS   = '/application-status';
+  static const OUTLET_SELECTION     = '/outlet-selection';
   static const LAUNCH_CHECKLIST     = '/launch-checklist';
   static const WRAPPER              = '/wrapper';
   static const HOME                 = '/home';

@@ -20,6 +20,8 @@ import '../modules/auth/views/tax_info_view.dart';
 import '../modules/application_status/controllers/application_status_controller.dart';
 import '../modules/application_status/views/review_application_view.dart';
 import '../modules/application_status/views/application_status_view.dart';
+import '../modules/outlet_selection/bindings/outlet_selection_binding.dart';
+import '../modules/outlet_selection/views/outlet_selection_view.dart';
 import '../modules/onboarding_completion/bindings/onboarding_completion_binding.dart';
 import '../modules/onboarding_completion/views/launch_checklist_view.dart';
 import '../modules/wrapper/bindings/wrapper_binding.dart';
@@ -205,6 +207,11 @@ class AppPages {
       binding: BindingsBuilder(() {
         Get.lazyPut<ApplicationStatusController>(() => ApplicationStatusController());
       }),
+    ),
+    GetPage(
+      name: _Paths.OUTLET_SELECTION,
+      page: () => const OutletSelectionView(),
+      binding: OutletSelectionBinding(),
     ),
     GetPage(
       name: _Paths.LAUNCH_CHECKLIST,

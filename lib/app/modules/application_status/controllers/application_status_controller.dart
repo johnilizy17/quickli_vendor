@@ -123,18 +123,18 @@ class ApplicationStatusController extends GetxController {
   }
 
   void goToHome() {
-    // Navigate to home/dashboard (wrapper with bottom nav)
-    print('[ApplicationStatus] Navigating to WRAPPER (home with bottom nav)');
-    print('[ApplicationStatus] Route: ${Routes.WRAPPER}');
-    Get.offAllNamed(Routes.WRAPPER);
+    // Navigate to outlet selection to choose business
+    print('[ApplicationStatus] Navigating to OUTLET_SELECTION');
+    print('[ApplicationStatus] Route: ${Routes.OUTLET_SELECTION}');
+    Get.offAllNamed(Routes.OUTLET_SELECTION);
     print('[ApplicationStatus] Navigation command executed');
   }
 
   void setupStore() {
-    // Navigate to store setup (wrapper with bottom nav)
-    print('[ApplicationStatus] Navigating to WRAPPER (setup store)');
-    print('[ApplicationStatus] Route: ${Routes.WRAPPER}');
-    Get.offAllNamed(Routes.WRAPPER);
+    // Navigate to outlet selection to choose business
+    print('[ApplicationStatus] Navigating to OUTLET_SELECTION (setup store)');
+    print('[ApplicationStatus] Route: ${Routes.OUTLET_SELECTION}');
+    Get.offAllNamed(Routes.OUTLET_SELECTION);
     print('[ApplicationStatus] Navigation command executed');
   }
 
