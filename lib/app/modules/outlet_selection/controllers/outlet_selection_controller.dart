@@ -4,6 +4,7 @@ import '../../../services/api_service.dart';
 import '../../../models/vendor_user.dart';
 import '../../../routes/app_pages.dart';
 import '../../../store/outlets_store.dart';
+import '../../../constants/api_route.dart';
 
 class OutletSelectionController extends GetxController {
   final ApiService _apiService = Get.find<ApiService>();
@@ -24,58 +25,54 @@ class OutletSelectionController extends GetxController {
       isLoading.value = true;
       print('[OutletSelection] Loading user businesses...');
 
-      // Get user businesses - this endpoint might not exist yet
-      // For now, we'll get the single business from the vendor profile
-      final response = await _apiService.get('/vendors/me');
+      // Use the same endpoints as splash controller
+      // Get business details using ApiRoute.getVendorBusiness
+      final businessResponse = await _apiService.get(ApiRoute.getVendorBusiness);
 
-      if (response.statusCode == 200 && response.data != null) {
-        final responseData = response.data;
+      if (businessResponse.statusCode == 200 && businessResponse.data != null) {
+        final businessData = businessResponse.data;
 
-        if (responseData['status'] == 'success' && responseData['data'] != null) {
-          final vendor = responseData['data'];
+        if (businessData['status'] == 'success' && businessData['data'] != null) {
+          final business = businessData['data'];
+          final businessId = business['_id'];
           
-          // Get the business from vendor profile
-          // Most vendors have a single business, so we'll treat it as a list with one item
-          final businessId = vendor['businessId'];
+          print('[OutletSelection] Business ID: $businessId');
           
-          if (businessId != null) {
-            // Fetch business details
-            final businessResponse = await _apiService.get('/business/$businessId');
-            
-            if (businessResponse.statusCode == 200) {
-              final businessData = businessResponse.data;
-              
-              if (businessData['status'] == 'success' && businessData['data'] != null) {
-                final business = businessData['data'];
-                final verification = business['verification'] ?? {};
-                final kycStatus = verification['kycStatus'] ?? 'pending';
-                
-                // Map status to display status
-                String displayStatus = 'Pending';
-                if (kycStatus == 'approved' || kycStatus == 'verified') {
-                  displayStatus = 'Active';
-                } else if (kycStatus == 'rejected' || kycStatus == 'declined') {
-                  displayStatus = 'Rejected';
-                }
-
-                businesses.value = [{
-                  '_id': business['_id'],
-                  'name': business['name'] ?? business['businessName'] ?? 'My Business',
-                  'businessType': business['businessType'] ?? 'Restaurant',
-                  'branchCount': business['outlets']?.length ?? 0,
-                  'logo': business['logo'] ?? business['logoUrl'] ?? '',
-                  'status': displayStatus,
-                  'kycStatus': kycStatus,
-                }];
-                
-                // Auto-select the only business
-                selectedBusinessId.value = business['_id'];
-                
-                print('[OutletSelection] Loaded business: ${business['name']}');
-              }
-            }
+          // Get verification status if available
+          final verification = business['verification'] ?? {};
+          final kycStatus = verification['kycStatus'] ?? 'pending';
+          
+          // Map status to display status
+          String displayStatus = 'Pending';
+          if (kycStatus == 'approved' || kycStatus == 'verified') {
+            displayStatus = 'Active';
+          } else if (kycStatus == 'rejected' || kycStatus == 'declined') {
+            displayStatus = 'Rejected';
           }
+
+          // Get outlets count
+          final outlets = business['outlets'] ?? [];
+          final branchCount = outlets is List ? outlets.length : 0;
+
+          businesses.value = [{
+            '_id': businessId,
+            'name': business['name'] ?? business['businessName'] ?? 'My Business',
+            'businessType': business['businessType'] ?? 'Restaurant',
+            'branchCount': branchCount,
+            'logo': business['logo'] ?? business['logoUrl'] ?? '',
+            'status': displayStatus,
+            'kycStatus': kycStatus,
+          }];
+          
+          // Auto-select the only business
+          selectedBusinessId.value = businessId;
+          
+          print('[OutletSelection] Loaded business: ${business['name']} with $branchCount outlets');
+        } else {
+          print('[OutletSelection] ❌ Invalid business response structure');
         }
+      } else {
+        print('[OutletSelection] ❌ Business API failed with status: ${businessResponse.statusCode}');
       }
     } catch (e, stackTrace) {
       print('[OutletSelection] ❌ Error loading businesses: $e');
@@ -151,20 +148,11 @@ class OutletSelectionController extends GetxController {
 
   Future<void> _loadOutletsForBusiness(String businessId) async {
     try {
-      final response = await _apiService.get('/business/$businessId/outlets');
-
-      if (response.statusCode == 200 && response.data != null) {
-        final responseData = response.data;
-        
-        if (responseData['status'] == 'success' && responseData['data'] != null) {
-          final List<dynamic> outlets = responseData['data'];
-          
-          // Store in outlets store by setting the outlets directly
-          _outletsStore.outlets.value = outlets.map((o) => Map<String, dynamic>.from(o)).toList();
-          
-          print('[OutletSelection] Loaded ${outlets.length} outlets for business');
-        }
-      }
+      // Use OutletsStore to fetch outlets (matching splash controller pattern)
+      _outletsStore.initialize(businessId);
+      await _outletsStore.fetchOutlets(silentFetch: true);
+      
+      print('[OutletSelection] Loaded ${_outletsStore.outlets.length} outlets for business via OutletsStore');
     } catch (e) {
       print('[OutletSelection] Error loading outlets: $e');
     }

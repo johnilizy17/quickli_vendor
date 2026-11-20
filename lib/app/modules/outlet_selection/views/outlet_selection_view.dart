@@ -28,7 +28,7 @@ class OutletSelectionView extends GetView<OutletSelectionController> {
             Text(
               'Select business',
               style: TextStyle(
-                fontSize: 18.sp,
+                fontSize: 16.sp,
                 fontWeight: FontWeight.w600,
                 color: ColorConstant.samantic,
               ),
@@ -38,7 +38,7 @@ class OutletSelectionView extends GetView<OutletSelectionController> {
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w400,
-                color: ColorConstant.darkGrey,
+                color: ColorConstant.black,
               ),
             ),
           ],
@@ -284,10 +284,10 @@ class _RegisterNewBusinessCard extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
-          color: ColorConstant.fadedPurpleAccent,
+          color: ColorConstant.greyCard,
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
-            color: ColorConstant.borderColor,
+            color: ColorConstant.greyLight,
             width: 1,
           ),
         ),
@@ -297,12 +297,12 @@ class _RegisterNewBusinessCard extends StatelessWidget {
               width: 56.w,
               height: 56.w,
               decoration: BoxDecoration(
-                color: ColorConstant.brandColor.withOpacity(0.1),
+                color: ColorConstant.borderColor,
                 borderRadius: BorderRadius.circular(12.r),
               ),
               child: Icon(
                 Icons.add,
-                color: ColorConstant.brandColor,
+                color: ColorConstant.greyIcon,
                 size: 28.sp,
               ),
             ),

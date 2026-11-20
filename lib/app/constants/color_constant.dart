@@ -34,6 +34,7 @@ class ColorConstant {
   static Color darkGrey     = fromHex('#808080');
   static Color greyDark     = fromHex('#9FA0B0');
   static Color grey     = fromHex('#6A7282');
+  static Color greyIcon = fromHex('#9CA3AF');
   static Color greyTick = fromHex("#D1D5DC");  
   static Color greyLighter = fromHex("E2E8F0");
   static Color greyCard = fromHex("#F9FAFB");
