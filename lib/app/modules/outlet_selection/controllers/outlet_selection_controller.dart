@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../services/api_service.dart';
 import '../../../models/vendor_user.dart';
 import '../../../routes/app_pages.dart';
+import '../../../store/orders_store.dart';
 import '../../../store/outlets_store.dart';
 import '../../../constants/api_route.dart';
 
@@ -159,17 +160,22 @@ class OutletSelectionController extends GetxController {
 
     try {
       final selected = outlets.firstWhere((o) => o['_id'] == selectedOutletId.value);
+      final businessId = _businessId.value;
+      final outletId = selectedOutletId.value!;
 
-      // Persist selection
-      VendorUser.businessId.value = _businessId.value;
-      VendorUser.outletId.value = selectedOutletId.value!;
+      // Persist to VendorUser
+      VendorUser.businessId.value = businessId;
+      VendorUser.outletId.value = outletId;
 
-      // Initialise OutletsStore and mark selection
-      _outletsStore.initialize(_businessId.value);
+      // Initialise OutletsStore with business and select the chosen outlet
+      _outletsStore.initialize(businessId);
       await _outletsStore.fetchOutlets(silentFetch: true);
+      _outletsStore.selectOutlet(outletId);
 
-      // Point the store to the chosen outlet
-      _outletsStore.selectOutlet(selectedOutletId.value!);
+      // Initialise OrdersStore with the chosen outlet and pre-fetch orders
+      final ordersStore = OrdersStore.to;
+      ordersStore.initialize(businessId, outletId);
+      ordersStore.fetchOrders(silentFetch: true);
 
       Get.offAllNamed(Routes.WRAPPER);
 
