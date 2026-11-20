@@ -340,7 +340,7 @@ class LaunchChecklistView extends GetView<OnboardingCompletionController> {
                 ),
               ),
             ),
-            // Sign button
+            // Sign button or already-signed state
             Container(
               padding: EdgeInsets.all(20.w),
               decoration: BoxDecoration(
@@ -349,45 +349,74 @@ class LaunchChecklistView extends GetView<OnboardingCompletionController> {
                   top: BorderSide(color: ColorConstant.lightGrey),
                 ),
               ),
-              child: Obx(() => GestureDetector(
-                onTap: controller.isSigning.value
-                    ? null
-                    : () async {
-                        await controller.signContract();
-                        if (controller.agreementSigned.value) {
-                          Get.back();
-                        }
-                      },
-                child: Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.symmetric(vertical: 16.h),
-                  decoration: BoxDecoration(
-                    color: controller.isSigning.value
-                        ? ColorConstant.lightGrey
-                        : ColorConstant.brandColor,
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  child: Center(
-                    child: controller.isSigning.value
-                        ? SizedBox(
-                            width: 20.w,
-                            height: 20.w,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          )
-                        : Text(
-                            'I Agree & Sign',
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
+              child: Obx(() {
+                if (controller.agreementSigned.value) {
+                  return Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(vertical: 16.h),
+                    decoration: BoxDecoration(
+                      color: Colors.green.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(color: Colors.green.withOpacity(0.3)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.verified, color: Colors.green, size: 20.sp),
+                        SizedBox(width: 8.w),
+                        Text(
+                          'Agreement Signed',
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.green,
                           ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                return GestureDetector(
+                  onTap: controller.isSigning.value
+                      ? null
+                      : () async {
+                          await controller.signContract();
+                          if (controller.agreementSigned.value) {
+                            Get.back();
+                          }
+                        },
+                  child: Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(vertical: 16.h),
+                    decoration: BoxDecoration(
+                      color: controller.isSigning.value
+                          ? ColorConstant.lightGrey
+                          : ColorConstant.brandColor,
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    child: Center(
+                      child: controller.isSigning.value
+                          ? SizedBox(
+                              width: 20.w,
+                              height: 20.w,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : Text(
+                              'I Agree & Sign',
+                              style: TextStyle(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                    ),
                   ),
-                ),
-              )),
+                );
+              }),
             ),
           ],
         ),
