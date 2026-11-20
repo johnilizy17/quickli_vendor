@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../constants/color_constant.dart';
+import '../../../routes/app_pages.dart';
 import '../controllers/business_docs_controller.dart';
 import '../controllers/business_info_controller.dart';
 import '../../owner_verification/controllers/owner_verification_controller.dart';
@@ -16,14 +17,21 @@ import 'bank_account_view.dart';
 class BusinessDocsView extends GetView<BusinessDocsController> {
   const BusinessDocsView({super.key});
 
+  String get _backRoute {
+    final args = Get.arguments;
+    if (args is Map && args['fromOutletSelection'] == true) {
+      return Routes.OUTLET_SELECTION;
+    }
+    return '/auth';
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) {
-          // Go back to login when hardware/gesture back is triggered
-          Get.offAllNamed('/auth');
+          Get.offAllNamed(_backRoute);
         }
       },
       child: Scaffold(
@@ -38,8 +46,7 @@ class BusinessDocsView extends GetView<BusinessDocsController> {
                 children: [
                   GestureDetector(
                     onTap: () {
-                      // Go back to login instead of previous screen
-                      Get.offAllNamed('/auth');
+                      Get.offAllNamed(_backRoute);
                     },
                     child: Icon(
                       Icons.arrow_back_ios,

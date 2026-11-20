@@ -19,21 +19,14 @@ String _formatDate(String dateStr) {
 class BusinessRegistrationView extends GetView<BusinessRegistrationController> {
   const BusinessRegistrationView({super.key});
 
-  String get _backRoute {
-    final args = Get.arguments;
-    if (args is Map && args['fromOutletSelection'] == true) {
-      return Routes.OUTLET_SELECTION;
-    }
-    return Routes.BUSINESS_DOCS;
-  }
-
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) {
-          Get.offNamed(_backRoute);
+          // Navigate back to business docs when back button is pressed
+          Get.offNamed(Routes.BUSINESS_DOCS);
         }
       },
       child: Scaffold(
@@ -43,7 +36,7 @@ class BusinessRegistrationView extends GetView<BusinessRegistrationController> {
           elevation: 0,
           leading: IconButton(
             icon: Icon(Icons.arrow_back_ios, color: ColorConstant.samantic),
-            onPressed: () => Get.offNamed(_backRoute),
+            onPressed: () => Get.offNamed(Routes.BUSINESS_DOCS),
           ),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
