@@ -327,8 +327,8 @@ class AuthController extends GetxController {
               // Navigate to business documents upload
               Get.off(() => const BusinessDocsView());
             } else {
-              // Fully verified - go to main app
-              Get.offAllNamed(Routes.WRAPPER);
+              // Fully verified - go to outlet selection
+              Get.offAllNamed(Routes.OUTLET_SELECTION);
             }
           }
         } else {

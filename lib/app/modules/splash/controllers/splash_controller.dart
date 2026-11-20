@@ -104,9 +104,9 @@ class SplashController extends GetxController {
           
           // Navigate based on verification status
           if (isFullyVerified || kycStatus == 'verified' || kycStatus == 'approved') {
-            // Fully verified/approved - go to main app (home)
-            appLog('SplashController: Vendor approved/verified - navigating to home');
-            Get.offAllNamed(Routes.WRAPPER);
+            // Fully verified/approved - go to outlet selection
+            appLog('SplashController: Vendor approved/verified - navigating to outlet selection');
+            Get.offAllNamed(Routes.OUTLET_SELECTION);
           } else if (kycStatus == 'requested' && allStepsCompleted) {
             // Pending verification - all steps done, waiting for admin approval
             appLog('SplashController: Verification pending - navigating to application status');
