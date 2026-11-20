@@ -890,10 +890,10 @@ class _OrderCard extends StatelessWidget {
     final orderId = order['orderNumber'] ?? order['_id'] ?? '';
     final orderType = order['orderType'] ?? order['type'] ?? 'Delivery';
     final items = order['items'] as List? ?? [];
-    final itemsText = items.isNotEmpty 
-      ? items.map((item) => '${item['name']} × ${item['quantity']}').join(', ')
+    final itemsText = items.isNotEmpty
+      ? items.map((item) => '${item['name'] ?? 'Item'} × ${item['quantity'] ?? 1}').join(', ')
       : order['itemsText'] ?? 'No items';
-    final price = order['totalAmount'] ?? order['price'] ?? 0;
+    final price = order['total'] ?? order['totalAmount'] ?? order['payment']?['amount'] ?? 0;
     final timeAgo = _getTimeAgo(order['createdAt']);
     
     return Container(
