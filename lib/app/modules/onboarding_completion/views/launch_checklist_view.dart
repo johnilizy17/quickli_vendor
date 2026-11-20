@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../constants/color_constant.dart';
+import '../../../constants/vendor_agreement_terms.dart';
 import '../../../routes/app_pages.dart';
 import '../controllers/onboarding_completion_controller.dart';
 
@@ -270,8 +271,19 @@ class LaunchChecklistView extends GetView<OnboardingCompletionController> {
         ),
         child: Column(
           children: [
+            // Handle bar
             Container(
-              padding: EdgeInsets.all(20.w),
+              margin: EdgeInsets.only(top: 12.h),
+              width: 40.w,
+              height: 4.h,
+              decoration: BoxDecoration(
+                color: ColorConstant.lightGrey,
+                borderRadius: BorderRadius.circular(2.r),
+              ),
+            ),
+            // Header
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(color: ColorConstant.lightGrey),
@@ -280,42 +292,55 @@ class LaunchChecklistView extends GetView<OnboardingCompletionController> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      'Vendor Agreement',
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w700,
-                        color: ColorConstant.samantic,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Vendor Agreement',
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w700,
+                            color: ColorConstant.samantic,
+                          ),
+                        ),
+                        SizedBox(height: 2.h),
+                        Text(
+                          'Please read and accept our terms to continue',
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: ColorConstant.darkGrey,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   IconButton(
-                    icon: Icon(Icons.close),
+                    icon: Icon(Icons.close, color: ColorConstant.samantic),
                     onPressed: () => Get.back(),
                   ),
                 ],
               ),
             ),
+            // Terms content
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.all(20.w),
-                child: Text(
-                  'Vendor Agreement Terms and Conditions\n\n'
-                  'Lorem ipsum dolor sit amet, consectetur adipiscing elit...\n\n'
-                  '1. Commission Structure\n'
-                  'Lorem ipsum dolor sit amet...\n\n'
-                  '2. Payment Terms\n'
-                  'Lorem ipsum dolor sit amet...\n\n'
-                  '3. Quality Standards\n'
-                  'Lorem ipsum dolor sit amet...',
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    color: ColorConstant.darkGrey,
-                    height: 1.5,
-                  ),
+                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: quickliVendorTerms.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final section = entry.value;
+                    final isLast = index == quickliVendorTerms.length - 1;
+                    return _TermsSectionWidget(
+                      index: index,
+                      section: section,
+                      isLast: isLast,
+                    );
+                  }).toList(),
                 ),
               ),
             ),
+            // Sign button
             Container(
               padding: EdgeInsets.all(20.w),
               decoration: BoxDecoration(
@@ -325,41 +350,41 @@ class LaunchChecklistView extends GetView<OnboardingCompletionController> {
                 ),
               ),
               child: Obx(() => GestureDetector(
-                onTap: controller.isSigning.value 
-                  ? null 
-                  : () async {
-                      await controller.signContract();
-                      if (controller.agreementSigned.value) {
-                        Get.back();
-                      }
-                    },
+                onTap: controller.isSigning.value
+                    ? null
+                    : () async {
+                        await controller.signContract();
+                        if (controller.agreementSigned.value) {
+                          Get.back();
+                        }
+                      },
                 child: Container(
                   width: double.infinity,
                   padding: EdgeInsets.symmetric(vertical: 16.h),
                   decoration: BoxDecoration(
                     color: controller.isSigning.value
-                      ? ColorConstant.lightGrey
-                      : ColorConstant.brandColor,
+                        ? ColorConstant.lightGrey
+                        : ColorConstant.brandColor,
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Center(
                     child: controller.isSigning.value
-                      ? SizedBox(
-                          width: 20.w,
-                          height: 20.w,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2,
+                        ? SizedBox(
+                            width: 20.w,
+                            height: 20.w,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : Text(
+                            'I Agree & Sign',
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
                           ),
-                        )
-                      : Text(
-                          'Sign Agreement',
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
                   ),
                 ),
               )),
@@ -645,5 +670,183 @@ class _ChecklistItem extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _TermsSectionWidget extends StatefulWidget {
+  final int index;
+  final TermsSection section;
+  final bool isLast;
+
+  const _TermsSectionWidget({
+    required this.index,
+    required this.section,
+    required this.isLast,
+  });
+
+  @override
+  State<_TermsSectionWidget> createState() => _TermsSectionWidgetState();
+}
+
+class _TermsSectionWidgetState extends State<_TermsSectionWidget> {
+  bool _expanded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Auto-expand first section
+    _expanded = widget.index == 0;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final section = widget.section;
+    final isLast = widget.isLast;
+    final number = isLast ? null : widget.index + 1;
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 8.h),
+      decoration: BoxDecoration(
+        color: ColorConstant.fadedPurpleAccent,
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header / trigger
+          GestureDetector(
+            onTap: () => setState(() => _expanded = !_expanded),
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      number != null
+                          ? '$number. ${section.title.toUpperCase()}'
+                          : section.title.toUpperCase(),
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w700,
+                        color: ColorConstant.samantic,
+                        height: 1.3,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    _expanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                    color: ColorConstant.darkGrey,
+                    size: 20.sp,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Expanded content
+          if (_expanded)
+            Padding(
+              padding: EdgeInsets.only(left: 16.w, right: 16.w, bottom: 16.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (section.description != null) ...[
+                    Text(
+                      section.description!,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        color: ColorConstant.samantic,
+                        height: 1.5,
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+                  ],
+                  ...section.subItems.map((sub) => _buildSubItem(sub)),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSubItem(TermsSubItem sub) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 8.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (sub.title != null)
+            Padding(
+              padding: EdgeInsets.only(bottom: 4.h),
+              child: Text(
+                sub.title!,
+                style: TextStyle(
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w600,
+                  color: ColorConstant.samantic,
+                ),
+              ),
+            ),
+          if (sub.text != null && sub.listedItems.isEmpty)
+            Text(
+              sub.text!,
+              style: TextStyle(
+                fontSize: 13.sp,
+                color: ColorConstant.samantic,
+                height: 1.5,
+              ),
+            ),
+          if (sub.listedItems.isNotEmpty)
+            ...sub.listedItems.asMap().entries.map((entry) {
+              final i = entry.key;
+              final item = entry.value;
+              final display = [
+                if (item.title != null) item.title!,
+                if (item.text != null) item.text!,
+              ].join(': ');
+              return Padding(
+                padding: EdgeInsets.only(bottom: 4.h, left: sub.isRoman ? 8.w : 0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      sub.isRoman ? '${_toRoman(i + 1)}.  ' : '• ',
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        color: ColorConstant.darkGrey,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        display,
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          color: ColorConstant.samantic,
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+        ],
+      ),
+    );
+  }
+
+  String _toRoman(int num) {
+    const vals = [1000,900,500,400,100,90,50,40,10,9,5,4,1];
+    const syms = ['M','CM','D','CD','C','XC','L','XL','X','IX','V','IV','I'];
+    var result = '';
+    for (var i = 0; i < vals.length; i++) {
+      while (num >= vals[i]) {
+        result += syms[i];
+        num -= vals[i];
+      }
+    }
+    return result.toLowerCase();
   }
 }
