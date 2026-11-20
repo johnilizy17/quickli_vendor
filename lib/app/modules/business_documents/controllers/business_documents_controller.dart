@@ -150,8 +150,8 @@ class BusinessDocumentsController extends GetxController {
     }
   }
 
-  Future<void> uploadCacCertificate() async {
-    final file = await _fileUploadService.pickImageWithOptions(crop: false);
+  Future<void> pickCacCertificateFromGallery() async {
+    final file = await _fileUploadService.pickImageFromGallery(crop: false);
     if (file != null) {
       if (_fileUploadService.validateFileSize(file, maxSizeMB: 15)) {
         cacCertificateFile.value = file;
@@ -159,6 +159,21 @@ class BusinessDocumentsController extends GetxController {
         Get.snackbar(
           'Success',
           'CAC Certificate selected successfully',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
+    }
+  }
+  
+  Future<void> takeCacCertificatePhoto() async {
+    final file = await _fileUploadService.takePhoto(crop: false);
+    if (file != null) {
+      if (_fileUploadService.validateFileSize(file, maxSizeMB: 15)) {
+        cacCertificateFile.value = file;
+        cacCertificatePath.value = file.path;
+        Get.snackbar(
+          'Success',
+          'CAC Certificate captured successfully',
           snackPosition: SnackPosition.BOTTOM,
         );
       }
@@ -360,21 +375,6 @@ class BusinessDocumentsController extends GetxController {
         ),
       ),
     );
-  }
-
-  Future<void> uploadTinCertificate() async {
-    final file = await _fileUploadService.pickImageWithOptions(crop: false);
-    if (file != null) {
-      if (_fileUploadService.validateFileSize(file, maxSizeMB: 15)) {
-        tinCertificateFile.value = file;
-        tinCertificatePath.value = file.path;
-        Get.snackbar(
-          'Success',
-          'TIN Certificate selected successfully',
-          snackPosition: SnackPosition.BOTTOM,
-        );
-      }
-    }
   }
 
   Future<void> submitBusinessDocuments() async {

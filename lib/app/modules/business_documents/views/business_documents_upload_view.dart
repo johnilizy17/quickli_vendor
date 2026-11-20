@@ -252,8 +252,8 @@ class BusinessDocumentsUploadView extends GetView<BusinessDocumentsController> {
                             decoration: BoxDecoration(
                               color: ColorConstant.greyCard,
                               border: Border.all(
-                                color: ColorConstant.brandColor,
-                                width: 2,
+                                color: ColorConstant.greyLight,
+                                width: 1,
                               ),
                               borderRadius: BorderRadius.circular(12.r),
                             ),
@@ -299,7 +299,7 @@ class BusinessDocumentsUploadView extends GetView<BusinessDocumentsController> {
                             children: [
                               Expanded(
                                 child: OutlinedButton.icon(
-                                  onPressed: () => controller.uploadCacCertificate(),
+                                  onPressed: () => controller.takeCacCertificatePhoto(),
                                   label: Text(
                                     '📷 Take Photo',
                                     style: TextStyle(
@@ -320,7 +320,7 @@ class BusinessDocumentsUploadView extends GetView<BusinessDocumentsController> {
                               SizedBox(width: 12.w),
                               Expanded(
                                 child: OutlinedButton.icon(
-                                  onPressed: () => controller.uploadCacCertificate(),
+                                  onPressed: () => controller.pickCacCertificateFromGallery(),
                                   label: Text(
                                     '📁 Upload File',
                                     style: TextStyle(
