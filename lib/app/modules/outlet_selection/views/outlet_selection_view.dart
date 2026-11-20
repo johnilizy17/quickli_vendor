@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../constants/color_constant.dart';
+import '../../../routes/app_pages.dart';
 import '../controllers/outlet_selection_controller.dart';
 
 class OutletSelectionView extends GetView<OutletSelectionController> {
@@ -15,7 +16,7 @@ class OutletSelectionView extends GetView<OutletSelectionController> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: ColorConstant.samantic),
+          icon: Icon(Icons.arrow_back_ios, color: ColorConstant.samantic),
           onPressed: () {
             // Logout and go back to login
             Get.offAllNamed(Routes.LOGIN);
