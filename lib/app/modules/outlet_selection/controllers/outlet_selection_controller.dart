@@ -47,7 +47,11 @@ class OutletSelectionController extends GetxController {
       _businessId.value = businessId;
       _businessName.value = business['name'] ?? business['businessName'] ?? 'My Business';
 
-      print('[OutletSelection] Business ID: $businessId');
+      // Extract KYC status from business — applies to all outlets
+      final verification = business['verification'] ?? {};
+      final kycStatus = (verification['kycStatus'] as String? ?? 'unverified').toLowerCase();
+
+      print('[OutletSelection] Business ID: $businessId, kycStatus: $kycStatus');
 
       if (businessId.isEmpty) {
         print('[OutletSelection] ❌ No businessId in response');
@@ -83,11 +87,8 @@ class OutletSelectionController extends GetxController {
       outlets.value = outletList.map((o) {
         final outlet = Map<String, dynamic>.from(o as Map);
         final isOnline = outlet['online'] == true;
-        final status = (outlet['status'] as String? ?? 'inactive').toLowerCase();
-        final isActive = status == 'active';
+        final outletStatus = (outlet['status'] as String? ?? 'inactive').toLowerCase();
         final isHq = outlet['isHq'] == true;
-
-        // Check if any opening hours are configured
         final openingHours = outlet['openingHours'];
         final hasHours = openingHours is List && openingHours.isNotEmpty;
 
@@ -96,12 +97,12 @@ class OutletSelectionController extends GetxController {
           'name': outlet['name'] ?? 'Outlet',
           'address': _formatAddress(outlet['location']),
           'online': isOnline,
-          'isActive': isActive,
+          'outletStatus': outletStatus,   // active | inactive
+          'kycStatus': kycStatus,          // unverified | pending | requested | verified | rejected
           'isHq': isHq,
           'hasHours': hasHours,
           'logo': outlet['image'] ?? '',
           'phone': outlet['phone'] ?? '',
-          'status': status,
           'businessName': _businessName.value,
         };
       }).toList();

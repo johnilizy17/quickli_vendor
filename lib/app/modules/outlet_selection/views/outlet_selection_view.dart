@@ -148,16 +148,35 @@ class _OutletCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isOnline = outlet['online'] == true;
-    final isActive = outlet['isActive'] == true;
     final isHq = outlet['isHq'] == true;
     final address = outlet['address'] as String? ?? '';
+    final kycStatus = (outlet['kycStatus'] as String? ?? 'unverified').toLowerCase();
 
-    // Status label: active/inactive from KYC, online from toggle
-    final statusLabel = isActive ? (isOnline ? 'Online' : 'Offline') : 'Inactive';
-    final statusColor = isActive
-        ? (isOnline ? Colors.green : Colors.orange)
-        : Colors.grey;
+    // Derive badge label + colour from kycStatus
+    String statusLabel;
+    Color statusColor;
+    switch (kycStatus) {
+      case 'verified':
+        statusLabel = 'Active';
+        statusColor = Colors.green;
+        break;
+      case 'pending':
+        statusLabel = 'Pending';
+        statusColor = Colors.orange;
+        break;
+      case 'requested':
+        statusLabel = 'In Review';
+        statusColor = Colors.blue;
+        break;
+      case 'rejected':
+        statusLabel = 'Rejected';
+        statusColor = Colors.red;
+        break;
+      case 'unverified':
+      default:
+        statusLabel = 'Unverified';
+        statusColor = Colors.grey;
+    }
 
     return GestureDetector(
       onTap: onTap,
