@@ -169,12 +169,6 @@ class OutletsStore extends GetxService {
     if (outlet.isNotEmpty) {
       selectedOutlet.value = outlet;
       appLog('[OutletsStore] Selected outlet: ${outlet['name']} (${outlet['_id']})');
-      
-      // Update VendorUser outlet ID
-      final vendorUserModule = Get.find<dynamic>();
-      if (vendorUserModule.toString().contains('VendorUser')) {
-        // This will be handled by the controller
-      }
     }
   }
 
