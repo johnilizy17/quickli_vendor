@@ -153,8 +153,8 @@ class OutletSelectionController extends GetxController {
         if (responseData['status'] == 'success' && responseData['data'] != null) {
           final List<dynamic> outlets = responseData['data'];
           
-          // Store in outlets store
-          _outletsStore.setOutlets(outlets.map((o) => Map<String, dynamic>.from(o)).toList());
+          // Store in outlets store by setting the outlets directly
+          _outletsStore.outlets.value = outlets.map((o) => Map<String, dynamic>.from(o)).toList();
           
           print('[OutletSelection] Loaded ${outlets.length} outlets for business');
         }
