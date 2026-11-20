@@ -16,7 +16,10 @@ class OutletSelectionView extends GetView<OutletSelectionController> {
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: ColorConstant.samantic),
-          onPressed: () => Get.back(),
+          onPressed: () {
+            // Logout and go back to login
+            Get.offAllNamed(Routes.LOGIN);
+          },
         ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
