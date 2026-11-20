@@ -24,39 +24,57 @@ class OutletSelectionController extends GetxController {
       isLoading.value = true;
       print('[OutletSelection] Loading user businesses...');
 
-      // Get user businesses
-      final response = await _apiService.get('/vendors/me/businesses');
+      // Get user businesses - this endpoint might not exist yet
+      // For now, we'll get the single business from the vendor profile
+      final response = await _apiService.get('/vendors/me');
 
       if (response.statusCode == 200 && response.data != null) {
         final responseData = response.data;
 
         if (responseData['status'] == 'success' && responseData['data'] != null) {
-          final List<dynamic> data = responseData['data'];
+          final vendor = responseData['data'];
           
-          businesses.value = data.map((business) {
-            final verification = business['verification'] ?? {};
-            final kycStatus = verification['kycStatus'] ?? 'pending';
+          // Get the business from vendor profile
+          // Most vendors have a single business, so we'll treat it as a list with one item
+          final businessId = vendor['businessId'];
+          
+          if (businessId != null) {
+            // Fetch business details
+            final businessResponse = await _apiService.get('/business/$businessId');
             
-            // Map status to display status
-            String displayStatus = 'Pending';
-            if (kycStatus == 'approved' || kycStatus == 'verified') {
-              displayStatus = 'Active';
-            } else if (kycStatus == 'rejected' || kycStatus == 'declined') {
-              displayStatus = 'Rejected';
+            if (businessResponse.statusCode == 200) {
+              final businessData = businessResponse.data;
+              
+              if (businessData['status'] == 'success' && businessData['data'] != null) {
+                final business = businessData['data'];
+                final verification = business['verification'] ?? {};
+                final kycStatus = verification['kycStatus'] ?? 'pending';
+                
+                // Map status to display status
+                String displayStatus = 'Pending';
+                if (kycStatus == 'approved' || kycStatus == 'verified') {
+                  displayStatus = 'Active';
+                } else if (kycStatus == 'rejected' || kycStatus == 'declined') {
+                  displayStatus = 'Rejected';
+                }
+
+                businesses.value = [{
+                  '_id': business['_id'],
+                  'name': business['name'] ?? business['businessName'] ?? 'My Business',
+                  'businessType': business['businessType'] ?? 'Restaurant',
+                  'branchCount': business['outlets']?.length ?? 0,
+                  'logo': business['logo'] ?? business['logoUrl'] ?? '',
+                  'status': displayStatus,
+                  'kycStatus': kycStatus,
+                }];
+                
+                // Auto-select the only business
+                selectedBusinessId.value = business['_id'];
+                
+                print('[OutletSelection] Loaded business: ${business['name']}');
+              }
             }
-
-            return {
-              '_id': business['_id'],
-              'name': business['name'] ?? business['businessName'] ?? 'Unnamed Business',
-              'businessType': business['businessType'] ?? 'Restaurant',
-              'branchCount': business['outlets']?.length ?? 0,
-              'logo': business['logo'] ?? business['logoUrl'] ?? '',
-              'status': displayStatus,
-              'kycStatus': kycStatus,
-            };
-          }).toList();
-
-          print('[OutletSelection] Loaded ${businesses.length} businesses');
+          }
         }
       }
     } catch (e, stackTrace) {
@@ -65,7 +83,7 @@ class OutletSelectionController extends GetxController {
       
       Get.snackbar(
         'Error',
-        'Failed to load your businesses',
+        'Failed to load your business. Please try again.',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red,
         colorText: Colors.white,
@@ -102,18 +120,6 @@ class OutletSelectionController extends GetxController {
       final selectedBusiness = businesses.firstWhere(
         (b) => b['_id'] == selectedBusinessId.value,
       );
-
-      // Check if business is active
-      if (selectedBusiness['status'] != 'Active') {
-        Get.snackbar(
-          'Business Not Active',
-          'This business is still ${selectedBusiness['status']}. Please select an active business.',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.orange,
-          colorText: Colors.white,
-        );
-        return;
-      }
 
       // Save selected business ID to VendorUser
       VendorUser.businessId.value = selectedBusinessId.value!;
