@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../constants/color_constant.dart';
-import '../../../widgets/button/custom_button.dart';
 import '../controllers/add_branch_controller.dart';
 
 class AddBranchView extends GetView<AddBranchController> {
@@ -237,10 +236,37 @@ class AddBranchView extends GetView<AddBranchController> {
               SizedBox(height: 32.h),
 
               // Save Button
-              Obx(() => CustomButton(
-                text: 'Add Outlet',
-                onPressed: controller.saveBranch,
-                isLoading: controller.isLoading.value,
+              Obx(() => SizedBox(
+                width: double.infinity,
+                height: 52.h,
+                child: ElevatedButton(
+                  onPressed: controller.isLoading.value ? null : controller.saveBranch,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: ColorConstant.brandColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16.r),
+                    ),
+                    elevation: 0,
+                    disabledBackgroundColor: ColorConstant.brandColor.withOpacity(0.5),
+                  ),
+                  child: controller.isLoading.value
+                      ? SizedBox(
+                          width: 20.w,
+                          height: 20.w,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : Text(
+                          'Add Outlet',
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                ),
               )),
             ],
           ),
