@@ -50,6 +50,7 @@ class BusinessInfoController extends GetxController {
   final registeredAddress = '14 Marina Road, Lekki Phase 1, Lagos'.obs;
   final distanceFromGPS = '~0.18km'.obs;
   final isLoadingLocation = false.obs;
+  final isLoadingAddress = false.obs;
   final Set<Marker> markers = <Marker>{}.obs;
   GoogleMapController? mapController;
   
@@ -523,6 +524,7 @@ class BusinessInfoController extends GetxController {
 
   Future<void> _getAddressFromCoordinates(double lat, double lng) async {
     try {
+      isLoadingAddress.value = true;
       print('[ADDRESS] Getting address from API for: $lat, $lng');
       
       // Call the API to get address
@@ -564,6 +566,8 @@ class BusinessInfoController extends GetxController {
       print('[ADDRESS] ❌ Error getting address: $e');
       // Fallback to coordinates on error
       registeredAddress.value = 'Lat: ${lat.toStringAsFixed(4)}, Lng: ${lng.toStringAsFixed(4)}';
+    } finally {
+      isLoadingAddress.value = false;
     }
   }
 

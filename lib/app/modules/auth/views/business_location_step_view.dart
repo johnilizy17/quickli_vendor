@@ -215,20 +215,43 @@ class BusinessLocationStepView extends GetView<BusinessInfoController> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Registered Address',
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            color: ColorConstant.darkGrey,
-                          ),
+                        Row(
+                          children: [
+                            Text(
+                              'Registered Address',
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                color: ColorConstant.darkGrey,
+                              ),
+                            ),
+                            Obx(() => controller.isLoadingAddress.value
+                                ? Padding(
+                                    padding: EdgeInsets.only(left: 8.w),
+                                    child: SizedBox(
+                                      width: 12.w,
+                                      height: 12.w,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 1.5,
+                                        valueColor: AlwaysStoppedAnimation<Color>(
+                                          ColorConstant.brandColor,
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : const SizedBox.shrink()),
+                          ],
                         ),
                         SizedBox(height: 4.h),
                         Obx(() => Text(
-                          controller.registeredAddress.value,
+                          controller.isLoadingAddress.value
+                              ? 'Fetching address...'
+                              : controller.registeredAddress.value,
                           style: TextStyle(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w600,
-                            color: ColorConstant.samantic,
+                            color: controller.isLoadingAddress.value
+                                ? ColorConstant.darkGrey
+                                : ColorConstant.samantic,
                           ),
                         )),
                         SizedBox(height: 4.h),
