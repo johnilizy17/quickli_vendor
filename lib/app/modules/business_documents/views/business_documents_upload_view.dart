@@ -216,6 +216,28 @@ class BusinessDocumentsUploadView extends GetView<BusinessDocumentsController> {
                                       ],
                                     ),
                                   ),
+                                  // Preview button
+                                  GestureDetector(
+                                    onTap: () => controller.previewCacCertificate(),
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 12.w,
+                                        vertical: 6.h,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: ColorConstant.brandColor.withOpacity(0.1),
+                                        borderRadius: BorderRadius.circular(8.r),
+                                      ),
+                                      child: Text(
+                                        'Preview',
+                                        style: TextStyle(
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.w600,
+                                          color: ColorConstant.brandColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),

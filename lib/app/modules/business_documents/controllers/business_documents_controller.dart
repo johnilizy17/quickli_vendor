@@ -164,6 +164,118 @@ class BusinessDocumentsController extends GetxController {
       }
     }
   }
+  
+  void previewCacCertificate() {
+    if (cacCertificateFile.value != null) {
+      // Preview local file
+      _showImagePreview(cacCertificateFile.value!.path, isLocal: true);
+    } else if (cacCertificatePath.value.isNotEmpty) {
+      // Preview from URL
+      _showImagePreview(cacCertificatePath.value, isLocal: false);
+    }
+  }
+  
+  void _showImagePreview(String path, {required bool isLocal}) {
+    Get.dialog(
+      Dialog(
+        backgroundColor: Colors.transparent,
+        child: Stack(
+          children: [
+            // Image preview
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Header
+                  Container(
+                    padding: EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(12),
+                        topRight: Radius.circular(12),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.insert_drive_file, color: Colors.grey[600]),
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Document Preview',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => Get.back(),
+                          icon: Icon(Icons.close),
+                          color: Colors.grey[600],
+                        ),
+                      ],
+                    ),
+                  ),
+                  Divider(height: 1),
+                  // Image
+                  Container(
+                    constraints: BoxConstraints(
+                      maxHeight: Get.height * 0.7,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.only(
+                        bottomLeft: Radius.circular(12),
+                        bottomRight: Radius.circular(12),
+                      ),
+                      child: isLocal
+                          ? Image.file(
+                              File(path),
+                              fit: BoxFit.contain,
+                            )
+                          : Image.network(
+                              path,
+                              fit: BoxFit.contain,
+                              loadingBuilder: (context, child, loadingProgress) {
+                                if (loadingProgress == null) return child;
+                                return Center(
+                                  child: Padding(
+                                    padding: EdgeInsets.all(50),
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                );
+                              },
+                              errorBuilder: (context, error, stackTrace) {
+                                return Container(
+                                  padding: EdgeInsets.all(50),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.error_outline, size: 48, color: Colors.red),
+                                      SizedBox(height: 16),
+                                      Text(
+                                        'Failed to load document',
+                                        style: TextStyle(color: Colors.red),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Future<void> uploadTinCertificate() async {
     final file = await _fileUploadService.pickImageWithOptions(crop: false);
