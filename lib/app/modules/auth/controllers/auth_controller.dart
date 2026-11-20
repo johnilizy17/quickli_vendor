@@ -304,32 +304,8 @@ class AuthController extends GetxController {
               colorText: Colors.white,
             );
             
-            // Check verification status and route accordingly
-            final emailVerified = userData['emailVerified'] ?? false;
-            final verification = userData['verification'];
-            final kycStatus = verification?['kycStatus'] ?? 'pending';
-            final isFullyVerified = verification?['isFullyVerified'] ?? false;
-            
-            // Priority routing logic:
-            // 1. Email not verified → Email Verification
-            // 2. Email verified + Not fully verified → Business Documents/KYC
-            // 3. Fully verified → Main App
-            
-            if (!emailVerified) {
-              // Navigate to email verification
-              _startResendEmailTimer();
-              Get.off(
-                () => const VerifyEmailView(),
-                arguments: {'email': userData['email']},
-              );
-            } else if (!isFullyVerified) {
-              // Email verified but business documents/KYC not complete
-              // Navigate to business documents upload
-              Get.off(() => const BusinessDocsView());
-            } else {
-              // Fully verified - go to outlet selection
-              Get.offAllNamed(Routes.OUTLET_SELECTION);
-            }
+            // Always go to outlet selection - no verification checks
+            Get.offAllNamed(Routes.OUTLET_SELECTION);
           }
         } else {
           errorText.value = data['message'] ?? 'Login failed. Please try again.';

@@ -74,22 +74,7 @@ class SplashController extends GetxController {
         if (data['status'] == 'success' && data['data'] != null) {
           final vendor = data['data'];
           
-          // Extract verification info
-          final verification = vendor['verification'];
-          final kycStatus = verification?['kycStatus'] ?? 'pending';
-          final isFullyVerified = verification?['isFullyVerified'] ?? false;
-          final verificationSteps = verification?['verificationStepsCompleted'] as List? ?? [];
-          
-          appLog('SplashController: kycStatus=$kycStatus, isFullyVerified=$isFullyVerified');
-          appLog('SplashController: verificationSteps=$verificationSteps');
-          
-          // Check if all onboarding steps are completed
-          final hasBusinessInfo = verificationSteps.contains('business-information');
-          final hasKycUpload = verificationSteps.contains('kyc-upload');
-          final hasBankInfo = verificationSteps.contains('bank-info-setup');
-          final allStepsCompleted = hasBusinessInfo && hasKycUpload && hasBankInfo;
-          
-          appLog('SplashController: allStepsCompleted=$allStepsCompleted');
+          appLog('SplashController: Profile data loaded');
           
           // Set vendor user data
           VendorUser.setUser(vendor);
@@ -102,20 +87,9 @@ class SplashController extends GetxController {
             MainStorage.saveOnboardingCompleted(true);
           }
           
-          // Navigate based on verification status
-          if (isFullyVerified || kycStatus == 'verified' || kycStatus == 'approved') {
-            // Fully verified/approved - go to outlet selection
-            appLog('SplashController: Vendor approved/verified - navigating to outlet selection');
-            Get.offAllNamed(Routes.OUTLET_SELECTION);
-          } else if (kycStatus == 'requested' && allStepsCompleted) {
-            // Pending verification - all steps done, waiting for admin approval
-            appLog('SplashController: Verification pending - navigating to application status');
-            Get.offAllNamed(Routes.APPLICATION_STATUS);
-          } else {
-            // Incomplete onboarding or verification - needs to complete business documents
-            appLog('SplashController: Verification incomplete - navigating to business docs');
-            Get.offAllNamed(Routes.BUSINESS_DOCS);
-          }
+          // Always go to outlet selection - no verification checks
+          appLog('SplashController: Navigating to outlet selection');
+          Get.offAllNamed(Routes.OUTLET_SELECTION);
         } else {
           // Invalid response - redirect to auth
           appLog('SplashController: Invalid response format, navigating to auth');
