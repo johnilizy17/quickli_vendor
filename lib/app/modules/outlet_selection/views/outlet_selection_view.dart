@@ -17,16 +17,13 @@ class OutletSelectionView extends GetView<OutletSelectionController> {
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios, color: ColorConstant.samantic),
-          onPressed: () {
-            // Logout and go back to login
-            Get.offAllNamed(Routes.LOGIN);
-          },
+          onPressed: () => Get.offAllNamed(Routes.LOGIN),
         ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Select business',
+              'Select outlet',
               style: TextStyle(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w600,
@@ -34,11 +31,11 @@ class OutletSelectionView extends GetView<OutletSelectionController> {
               ),
             ),
             Text(
-              'Choose the business you want to manage',
+              'Choose the outlet you want to manage',
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w400,
-                color: ColorConstant.black,
+                color: ColorConstant.darkGrey,
               ),
             ),
           ],
@@ -48,11 +45,13 @@ class OutletSelectionView extends GetView<OutletSelectionController> {
         if (controller.isLoading.value) {
           return Center(
             child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(
-                ColorConstant.brandColor,
-              ),
+              valueColor: AlwaysStoppedAnimation<Color>(ColorConstant.brandColor),
             ),
           );
+        }
+
+        if (controller.outlets.isEmpty) {
+          return _EmptyOutletsState(onRegister: controller.registerNewBusiness);
         }
 
         return Column(
@@ -61,32 +60,30 @@ class OutletSelectionView extends GetView<OutletSelectionController> {
               child: ListView(
                 padding: EdgeInsets.all(16.w),
                 children: [
-                  // Business List
-                  ...controller.businesses.map((business) {
-                    final index = controller.businesses.indexOf(business);
-                    final isSelected = controller.selectedBusinessId.value == business['_id'];
-                    final status = business['status'] as String;
-                    
-                    return _BusinessCard(
-                      business: business,
+                  // Outlet list
+                  ...controller.outlets.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final outlet = entry.value;
+                    final isSelected = controller.selectedOutletId.value == outlet['_id'];
+
+                    return _OutletCard(
+                      outlet: outlet,
                       isSelected: isSelected,
-                      onTap: () => controller.selectBusiness(business),
+                      onTap: () => controller.selectOutlet(outlet),
                       avatarColor: controller.getAvatarColor(index),
-                      initials: controller.getBusinessInitials(business['name']),
+                      initials: controller.getOutletInitials(outlet['name']),
                     );
-                  }).toList(),
-                  
+                  }),
+
                   SizedBox(height: 8.h),
-                  
-                  // Register New Outlet Button
-                  _RegisterNewOutletCard(
-                    onTap: controller.registerNewBusiness,
-                  ),
+
+                  // Register new outlet button
+                  _RegisterNewOutletCard(onTap: controller.registerNewBusiness),
                 ],
               ),
             ),
-            
-            // Continue Button
+
+            // Continue button
             Container(
               padding: EdgeInsets.all(16.w),
               decoration: BoxDecoration(
@@ -95,7 +92,7 @@ class OutletSelectionView extends GetView<OutletSelectionController> {
                   BoxShadow(
                     color: Colors.black.withOpacity(0.05),
                     blurRadius: 10,
-                    offset: Offset(0, -5),
+                    offset: const Offset(0, -5),
                   ),
                 ],
               ),
@@ -131,15 +128,16 @@ class OutletSelectionView extends GetView<OutletSelectionController> {
   }
 }
 
-class _BusinessCard extends StatelessWidget {
-  final Map<String, dynamic> business;
+// ── Outlet Card ───────────────────────────────────────────────
+class _OutletCard extends StatelessWidget {
+  final Map<String, dynamic> outlet;
   final bool isSelected;
   final VoidCallback onTap;
   final Color avatarColor;
   final String initials;
 
-  const _BusinessCard({
-    required this.business,
+  const _OutletCard({
+    required this.outlet,
     required this.isSelected,
     required this.onTap,
     required this.avatarColor,
@@ -148,10 +146,10 @@ class _BusinessCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = business['status'] as String;
-    final isActive = status == 'Active';
-    final isPending = status == 'Pending';
-    
+    final isOpen = outlet['isOpen'] == true;
+    final isHq = outlet['isHq'] == true;
+    final address = outlet['address'] as String? ?? '';
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -161,9 +159,7 @@ class _BusinessCard extends StatelessWidget {
           color: isSelected ? ColorConstant.fadedPurpleAccent : Colors.white,
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
-            color: isSelected 
-                ? ColorConstant.brandColor 
-                : ColorConstant.borderColor,
+            color: isSelected ? ColorConstant.brandColor : ColorConstant.borderColor,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -171,37 +167,35 @@ class _BusinessCard extends StatelessWidget {
           children: [
             // Avatar
             Container(
-              width: 56.w,
-              height: 56.w,
+              width: 52.w,
+              height: 52.w,
               decoration: BoxDecoration(
-                color: avatarColor.withOpacity(0.1),
+                color: avatarColor.withOpacity(0.12),
                 borderRadius: BorderRadius.circular(12.r),
               ),
-              child: business['logo'] != null && business['logo'].toString().isNotEmpty
+              child: outlet['logo'] != null && outlet['logo'].toString().isNotEmpty
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(12.r),
                       child: Image.network(
-                        business['logo'],
+                        outlet['logo'],
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Center(
-                            child: Text(
-                              initials,
-                              style: TextStyle(
-                                fontSize: 20.sp,
-                                fontWeight: FontWeight.w700,
-                                color: avatarColor,
-                              ),
+                        errorBuilder: (_, __, ___) => Center(
+                          child: Text(
+                            initials,
+                            style: TextStyle(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w700,
+                              color: avatarColor,
                             ),
-                          );
-                        },
+                          ),
+                        ),
                       ),
                     )
                   : Center(
                       child: Text(
                         initials,
                         style: TextStyle(
-                          fontSize: 20.sp,
+                          fontSize: 18.sp,
                           fontWeight: FontWeight.w700,
                           color: avatarColor,
                         ),
@@ -209,60 +203,93 @@ class _BusinessCard extends StatelessWidget {
                     ),
             ),
             SizedBox(width: 12.w),
-            
-            // Business Info
+
+            // Info
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    business['name'],
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600,
-                      color: ColorConstant.samantic,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          outlet['name'],
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w600,
+                            color: ColorConstant.samantic,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (isHq) ...[
+                        SizedBox(width: 6.w),
+                        Container(
+                          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                          decoration: BoxDecoration(
+                            color: ColorConstant.brandColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(6.r),
+                          ),
+                          child: Text(
+                            'HQ',
+                            style: TextStyle(
+                              fontSize: 10.sp,
+                              fontWeight: FontWeight.w700,
+                              color: ColorConstant.brandColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    '${business['businessType']} • ${business['branchCount']} branch${business['branchCount'] == 1 ? '' : 'es'}',
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: ColorConstant.darkGrey,
+                  if (address.isNotEmpty) ...[
+                    SizedBox(height: 4.h),
+                    Text(
+                      address,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: ColorConstant.darkGrey,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
-            SizedBox(width: 12.w),
-            
-            // Status Badge
+            SizedBox(width: 10.w),
+
+            // Open/Closed badge
             Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: 12.w,
-                vertical: 6.h,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
               decoration: BoxDecoration(
-                color: isActive 
+                color: isOpen
                     ? Colors.green.withOpacity(0.1)
-                    : isPending
-                        ? Colors.orange.withOpacity(0.1)
-                        : Colors.red.withOpacity(0.1),
+                    : Colors.grey.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(20.r),
               ),
-              child: Text(
-                status,
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w600,
-                  color: isActive 
-                      ? Colors.green
-                      : isPending
-                          ? Colors.orange
-                          : Colors.red,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 6.w,
+                    height: 6.w,
+                    decoration: BoxDecoration(
+                      color: isOpen ? Colors.green : Colors.grey,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  SizedBox(width: 4.w),
+                  Text(
+                    isOpen ? 'Open' : 'Closed',
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w600,
+                      color: isOpen ? Colors.green : Colors.grey,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -272,9 +299,9 @@ class _BusinessCard extends StatelessWidget {
   }
 }
 
+// ── Register New Outlet Card ──────────────────────────────────
 class _RegisterNewOutletCard extends StatelessWidget {
   final VoidCallback onTap;
-
   const _RegisterNewOutletCard({required this.onTap});
 
   @override
@@ -286,25 +313,18 @@ class _RegisterNewOutletCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: ColorConstant.greyCard,
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(
-            color: ColorConstant.greyLight,
-            width: 1,
-          ),
+          border: Border.all(color: ColorConstant.borderColor),
         ),
         child: Row(
           children: [
             Container(
-              width: 56.w,
-              height: 56.w,
+              width: 52.w,
+              height: 52.w,
               decoration: BoxDecoration(
                 color: ColorConstant.borderColor,
                 borderRadius: BorderRadius.circular(12.r),
               ),
-              child: Icon(
-                Icons.add,
-                color: ColorConstant.greyIcon,
-                size: 28.sp,
-              ),
+              child: Icon(Icons.add, color: ColorConstant.greyIcon, size: 26.sp),
             ),
             SizedBox(width: 12.w),
             Expanded(
@@ -314,20 +334,76 @@ class _RegisterNewOutletCard extends StatelessWidget {
                   Text(
                     'Register new outlet',
                     style: TextStyle(
-                      fontSize: 16.sp,
+                      fontSize: 15.sp,
                       fontWeight: FontWeight.w600,
                       color: ColorConstant.samantic,
                     ),
                   ),
-                  SizedBox(height: 4.h),
+                  SizedBox(height: 3.h),
                   Text(
                     'Add a new branch location',
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: ColorConstant.darkGrey,
-                    ),
+                    style: TextStyle(fontSize: 12.sp, color: ColorConstant.darkGrey),
                   ),
                 ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Empty state ───────────────────────────────────────────────
+class _EmptyOutletsState extends StatelessWidget {
+  final VoidCallback onRegister;
+  const _EmptyOutletsState({required this.onRegister});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(32.w),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.store_outlined, size: 64.sp, color: ColorConstant.lightGrey),
+            SizedBox(height: 20.h),
+            Text(
+              'No outlets found',
+              style: TextStyle(
+                fontSize: 18.sp,
+                fontWeight: FontWeight.w600,
+                color: ColorConstant.samantic,
+              ),
+            ),
+            SizedBox(height: 8.h),
+            Text(
+              'Register your first outlet to get started',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14.sp, color: ColorConstant.darkGrey),
+            ),
+            SizedBox(height: 32.h),
+            SizedBox(
+              width: double.infinity,
+              height: 52.h,
+              child: ElevatedButton(
+                onPressed: onRegister,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: ColorConstant.brandColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16.r),
+                  ),
+                  elevation: 0,
+                ),
+                child: Text(
+                  'Register Outlet',
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
               ),
             ),
           ],

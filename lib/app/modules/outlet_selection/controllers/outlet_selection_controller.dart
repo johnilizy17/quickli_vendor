@@ -11,76 +11,102 @@ class OutletSelectionController extends GetxController {
   final OutletsStore _outletsStore = Get.find<OutletsStore>();
 
   final isLoading = true.obs;
-  final businesses = <Map<String, dynamic>>[].obs;
-  final selectedBusinessId = RxnString();
+  final outlets = <Map<String, dynamic>>[].obs;
+  final selectedOutletId = RxnString();
+  final _businessId = ''.obs;
+  final _businessName = ''.obs;
 
   @override
   void onInit() {
     super.onInit();
-    loadBusinesses();
+    loadOutlets();
   }
 
-  Future<void> loadBusinesses() async {
+  Future<void> loadOutlets() async {
     try {
       isLoading.value = true;
-      print('[OutletSelection] Loading user businesses...');
+      print('[OutletSelection] Loading outlets...');
 
-      // Use the same endpoints as splash controller
-      // Get business details using ApiRoute.getVendorBusiness
+      // Step 1 — get the business to extract its ID
       final businessResponse = await _apiService.get(ApiRoute.getVendorBusiness);
 
-      if (businessResponse.statusCode == 200 && businessResponse.data != null) {
-        final businessData = businessResponse.data;
-
-        if (businessData['status'] == 'success' && businessData['data'] != null) {
-          final business = businessData['data'];
-          final businessId = business['_id'];
-          
-          print('[OutletSelection] Business ID: $businessId');
-          
-          // Get verification status if available
-          final verification = business['verification'] ?? {};
-          final kycStatus = verification['kycStatus'] ?? 'pending';
-          
-          // Map status to display status
-          String displayStatus = 'Pending';
-          if (kycStatus == 'approved' || kycStatus == 'verified') {
-            displayStatus = 'Active';
-          } else if (kycStatus == 'rejected' || kycStatus == 'declined') {
-            displayStatus = 'Rejected';
-          }
-
-          // Get outlets count
-          final outlets = business['outlets'] ?? [];
-          final branchCount = outlets is List ? outlets.length : 0;
-
-          businesses.value = [{
-            '_id': businessId,
-            'name': business['name'] ?? business['businessName'] ?? 'My Business',
-            'businessType': business['businessType'] ?? 'Restaurant',
-            'branchCount': branchCount,
-            'logo': business['logo'] ?? business['logoUrl'] ?? '',
-            'status': displayStatus,
-            'kycStatus': kycStatus,
-          }];
-          
-          // Auto-select the only business
-          selectedBusinessId.value = businessId;
-          
-          print('[OutletSelection] Loaded business: ${business['name']} with $branchCount outlets');
-        } else {
-          print('[OutletSelection] ❌ Invalid business response structure');
-        }
-      } else {
-        print('[OutletSelection] ❌ Business API failed with status: ${businessResponse.statusCode}');
+      if (businessResponse.statusCode != 200 || businessResponse.data == null) {
+        print('[OutletSelection] ❌ Business API failed: ${businessResponse.statusCode}');
+        return;
       }
-    } catch (e, stackTrace) {
-      print('[OutletSelection] ❌ Error loading businesses: $e');
-      print('[OutletSelection] Stack trace: $stackTrace');
-      
+
+      final businessData = businessResponse.data;
+      if (businessData['status'] != 'success' || businessData['data'] == null) {
+        print('[OutletSelection] ❌ Invalid business response structure');
+        return;
+      }
+
+      final business = businessData['data'];
+      final businessId = business['_id'] as String? ?? '';
+      _businessId.value = businessId;
+      _businessName.value = business['name'] ?? business['businessName'] ?? 'My Business';
+
+      print('[OutletSelection] Business ID: $businessId');
+
+      if (businessId.isEmpty) {
+        print('[OutletSelection] ❌ No businessId in response');
+        return;
+      }
+
+      // Store businessId in VendorUser so the rest of the app can use it
+      VendorUser.businessId.value = businessId;
+
+      // Step 2 — fetch all outlets for this business
+      final outletsResponse = await _apiService.get('/business/$businessId/outlets');
+
+      if (outletsResponse.statusCode != 200 || outletsResponse.data == null) {
+        print('[OutletSelection] ❌ Outlets API failed: ${outletsResponse.statusCode}');
+        return;
+      }
+
+      final outletsData = outletsResponse.data;
+      List<dynamic> outletList = [];
+
+      if (outletsData['status'] == 'success' && outletsData['data'] != null) {
+        final data = outletsData['data'];
+        // Handle paginated { docs: [...] } or direct array
+        if (data is Map && data['docs'] != null) {
+          outletList = data['docs'] as List;
+        } else if (data is List) {
+          outletList = data;
+        }
+      }
+
+      print('[OutletSelection] Found ${outletList.length} outlets');
+
+      outlets.value = outletList.map((o) {
+        final outlet = Map<String, dynamic>.from(o as Map);
+        final isOpen = outlet['isOpen'] ?? false;
+        final isHq = outlet['isHq'] ?? false;
+        return {
+          '_id': outlet['_id'],
+          'name': outlet['name'] ?? 'Outlet',
+          'address': _formatAddress(outlet['address']),
+          'isOpen': isOpen,
+          'isHq': isHq,
+          'logo': outlet['logo'] ?? outlet['logoUrl'] ?? '',
+          'status': isOpen ? 'Open' : 'Closed',
+          'businessName': _businessName.value,
+        };
+      }).toList();
+
+      // Auto-select HQ outlet, or first if no HQ
+      final hq = outlets.firstWhereOrNull((o) => o['isHq'] == true)
+          ?? (outlets.isNotEmpty ? outlets.first : null);
+      if (hq != null) {
+        selectedOutletId.value = hq['_id'];
+      }
+    } catch (e, stack) {
+      print('[OutletSelection] ❌ Error: $e');
+      print('[OutletSelection] $stack');
       Get.snackbar(
         'Error',
-        'Failed to load your business. Please try again.',
+        'Failed to load outlets. Please try again.',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red,
         colorText: Colors.white,
@@ -90,21 +116,29 @@ class OutletSelectionController extends GetxController {
     }
   }
 
-  void selectBusiness(Map<String, dynamic> business) {
-    final businessId = business['_id'];
-    
-    if (selectedBusinessId.value == businessId) {
-      selectedBusinessId.value = null;
-    } else {
-      selectedBusinessId.value = businessId;
+  String _formatAddress(dynamic address) {
+    if (address == null) return '';
+    if (address is String) return address;
+    if (address is Map) {
+      final parts = <String>[
+        if (address['street'] != null) address['street'],
+        if (address['city'] != null) address['city'],
+        if (address['state'] != null) address['state'],
+      ];
+      return address['formattedAddress'] ?? parts.join(', ');
     }
+    return '';
+  }
+
+  void selectOutlet(Map<String, dynamic> outlet) {
+    selectedOutletId.value = outlet['_id'];
   }
 
   Future<void> continueToHome() async {
-    if (selectedBusinessId.value == null) {
+    if (selectedOutletId.value == null) {
       Get.snackbar(
         'Selection Required',
-        'Please select a business to continue',
+        'Please select an outlet to continue',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.orange,
         colorText: Colors.white,
@@ -113,23 +147,24 @@ class OutletSelectionController extends GetxController {
     }
 
     try {
-      // Find selected business
-      final selectedBusiness = businesses.firstWhere(
-        (b) => b['_id'] == selectedBusinessId.value,
-      );
+      final selected = outlets.firstWhere((o) => o['_id'] == selectedOutletId.value);
 
-      // Save selected business ID to VendorUser
-      VendorUser.businessId.value = selectedBusinessId.value!;
-      
-      // Load outlets for selected business
-      await _loadOutletsForBusiness(selectedBusinessId.value!);
+      // Persist selection
+      VendorUser.businessId.value = _businessId.value;
+      VendorUser.outletId.value = selectedOutletId.value!;
 
-      // Navigate to wrapper (home)
+      // Initialise OutletsStore and mark selection
+      _outletsStore.initialize(_businessId.value);
+      await _outletsStore.fetchOutlets(silentFetch: true);
+
+      // Point the store to the chosen outlet
+      _outletsStore.selectOutlet(selectedOutletId.value!);
+
       Get.offAllNamed(Routes.WRAPPER);
-      
+
       Get.snackbar(
-        'Success',
-        'Switched to ${selectedBusiness['name']}',
+        'Welcome',
+        'Managing ${selected['name']}',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.green,
         colorText: Colors.white,
@@ -138,7 +173,7 @@ class OutletSelectionController extends GetxController {
       print('[OutletSelection] Error continuing: $e');
       Get.snackbar(
         'Error',
-        'Failed to switch business',
+        'Failed to continue. Please try again.',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red,
         colorText: Colors.white,
@@ -146,45 +181,26 @@ class OutletSelectionController extends GetxController {
     }
   }
 
-  Future<void> _loadOutletsForBusiness(String businessId) async {
-    try {
-      // Use OutletsStore to fetch outlets (matching splash controller pattern)
-      _outletsStore.initialize(businessId);
-      await _outletsStore.fetchOutlets(silentFetch: true);
-      
-      print('[OutletSelection] Loaded ${_outletsStore.outlets.length} outlets for business via OutletsStore');
-    } catch (e) {
-      print('[OutletSelection] Error loading outlets: $e');
-    }
-  }
-
   void registerNewBusiness() {
-    // Navigate to the business docs registration page to register a new outlet.
-    // Pass argument so the page knows to return here on back.
     Get.toNamed(Routes.BUSINESS_DOCS, arguments: {'fromOutletSelection': true});
   }
 
-  String getBusinessInitials(String name) {
-    if (name.isEmpty) return 'B';
-    
+  String getOutletInitials(String name) {
+    if (name.isEmpty) return 'O';
     final words = name.trim().split(' ');
-    if (words.length == 1) {
-      return words[0][0].toUpperCase();
-    } else {
-      return (words[0][0] + words[1][0]).toUpperCase();
-    }
+    if (words.length == 1) return words[0][0].toUpperCase();
+    return (words[0][0] + words[1][0]).toUpperCase();
   }
 
   Color getAvatarColor(int index) {
-    final colors = [
-      Color(0xFF7C6EEE), // Brand purple
-      Color(0xFF4CAF50), // Green
-      Color(0xFF2196F3), // Blue
-      Color(0xFFFF9800), // Orange
-      Color(0xFFE91E63), // Pink
-      Color(0xFF00BCD4), // Cyan
+    const colors = [
+      Color(0xFF7C6EEE),
+      Color(0xFF4CAF50),
+      Color(0xFF2196F3),
+      Color(0xFFFF9800),
+      Color(0xFFE91E63),
+      Color(0xFF00BCD4),
     ];
-    
     return colors[index % colors.length];
   }
 }
