@@ -81,16 +81,26 @@ class OutletSelectionController extends GetxController {
 
       outlets.value = outletList.map((o) {
         final outlet = Map<String, dynamic>.from(o as Map);
-        final isOpen = outlet['isOpen'] ?? false;
-        final isHq = outlet['isHq'] ?? false;
+        final isOnline = outlet['online'] == true;
+        final status = (outlet['status'] as String? ?? 'inactive').toLowerCase();
+        final isActive = status == 'active';
+        final isHq = outlet['isHq'] == true;
+
+        // Check if any opening hours are configured
+        final openingHours = outlet['openingHours'];
+        final hasHours = openingHours is List && openingHours.isNotEmpty;
+
         return {
           '_id': outlet['_id'],
           'name': outlet['name'] ?? 'Outlet',
-          'address': _formatAddress(outlet['address']),
-          'isOpen': isOpen,
+          'address': _formatAddress(outlet['location']),
+          'online': isOnline,
+          'isActive': isActive,
           'isHq': isHq,
-          'logo': outlet['logo'] ?? outlet['logoUrl'] ?? '',
-          'status': isOpen ? 'Open' : 'Closed',
+          'hasHours': hasHours,
+          'logo': outlet['image'] ?? '',
+          'phone': outlet['phone'] ?? '',
+          'status': status,
           'businessName': _businessName.value,
         };
       }).toList();
@@ -116,16 +126,17 @@ class OutletSelectionController extends GetxController {
     }
   }
 
-  String _formatAddress(dynamic address) {
-    if (address == null) return '';
-    if (address is String) return address;
-    if (address is Map) {
+  String _formatAddress(dynamic location) {
+    if (location == null) return '';
+    if (location is String) return location;
+    if (location is Map) {
+      // location object has: address, city, state
+      if (location['address'] != null) return location['address'];
       final parts = <String>[
-        if (address['street'] != null) address['street'],
-        if (address['city'] != null) address['city'],
-        if (address['state'] != null) address['state'],
+        if (location['city'] != null) location['city'],
+        if (location['state'] != null) location['state'],
       ];
-      return address['formattedAddress'] ?? parts.join(', ');
+      return parts.join(', ');
     }
     return '';
   }

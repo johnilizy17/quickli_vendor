@@ -341,27 +341,9 @@ class HomeController extends GetxController {
         return;
       }
 
-      // The outlet object may use 'openingHours' or 'operatingHours'
+      // openingHours is a List<{ day, open, close }>
       final hours = outlet['openingHours'] ?? outlet['operatingHours'];
-      if (hours == null) {
-        hoursConfigured.value = false;
-        return;
-      }
-
-      bool hasConfiguredDay = false;
-      if (hours is Map) {
-        for (final entry in hours.entries) {
-          final day = entry.value;
-          if (day is Map && day['isOpen'] == true) {
-            hasConfiguredDay = true;
-            break;
-          }
-        }
-      } else if (hours is List) {
-        hasConfiguredDay = hours.any((day) => day is Map && day['isOpen'] == true);
-      }
-
-      hoursConfigured.value = hasConfiguredDay;
+      hoursConfigured.value = hours is List && hours.isNotEmpty;
       appLog('HomeController: hoursConfigured=${hoursConfigured.value}');
     } catch (e) {
       appLog('HomeController: Could not read hours from OutletsStore: $e');

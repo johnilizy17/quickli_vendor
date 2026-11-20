@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import '../../../services/api_service.dart';
+import '../../../store/outlets_store.dart';
 import '../../../store/products_store.dart';
 import '../../../utils/app_logger.dart';
 
@@ -46,20 +47,10 @@ class OnboardingCompletionController extends GetxController {
           final contract = business['contract'];
           agreementSigned.value = contract != null && contract['signed'] == true;
           
-          // Check operating hours
-          final hours = business['operatingHours'];
-          if (hours != null && hours is Map && hours.isNotEmpty) {
-            bool hasConfiguredDay = false;
-            for (var entry in hours.entries) {
-              if (entry.value is Map && entry.value['isOpen'] == true) {
-                hasConfiguredDay = true;
-                break;
-              }
-            }
-            hoursConfigured.value = hasConfiguredDay;
-          } else {
-            hoursConfigured.value = false;
-          }
+          // Check operating hours - openingHours is a List<{ day, open, close }>
+          final outlet = OutletsStore.to.selectedOutlet.value;
+          final hours = outlet?['openingHours'] ?? outlet?['operatingHours'];
+          hoursConfigured.value = hours is List && hours.isNotEmpty;
         }
       }
 

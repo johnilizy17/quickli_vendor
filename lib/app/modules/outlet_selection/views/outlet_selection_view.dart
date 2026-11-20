@@ -64,15 +64,17 @@ class OutletSelectionView extends GetView<OutletSelectionController> {
                   ...controller.outlets.asMap().entries.map((entry) {
                     final index = entry.key;
                     final outlet = entry.value;
-                    final isSelected = controller.selectedOutletId.value == outlet['_id'];
 
-                    return _OutletCard(
-                      outlet: outlet,
-                      isSelected: isSelected,
-                      onTap: () => controller.selectOutlet(outlet),
-                      avatarColor: controller.getAvatarColor(index),
-                      initials: controller.getOutletInitials(outlet['name']),
-                    );
+                    return Obx(() {
+                      final isSelected = controller.selectedOutletId.value == outlet['_id'];
+                      return _OutletCard(
+                        outlet: outlet,
+                        isSelected: isSelected,
+                        onTap: () => controller.selectOutlet(outlet),
+                        avatarColor: controller.getAvatarColor(index),
+                        initials: controller.getOutletInitials(outlet['name']),
+                      );
+                    });
                   }),
 
                   SizedBox(height: 8.h),
@@ -146,9 +148,16 @@ class _OutletCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isOpen = outlet['isOpen'] == true;
+    final isOnline = outlet['online'] == true;
+    final isActive = outlet['isActive'] == true;
     final isHq = outlet['isHq'] == true;
     final address = outlet['address'] as String? ?? '';
+
+    // Status label: active/inactive from KYC, online from toggle
+    final statusLabel = isActive ? (isOnline ? 'Online' : 'Offline') : 'Inactive';
+    final statusColor = isActive
+        ? (isOnline ? Colors.green : Colors.orange)
+        : Colors.grey;
 
     return GestureDetector(
       onTap: onTap,
@@ -264,9 +273,7 @@ class _OutletCard extends StatelessWidget {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
               decoration: BoxDecoration(
-                color: isOpen
-                    ? Colors.green.withOpacity(0.1)
-                    : Colors.grey.withOpacity(0.1),
+                color: statusColor.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(20.r),
               ),
               child: Row(
@@ -276,17 +283,17 @@ class _OutletCard extends StatelessWidget {
                     width: 6.w,
                     height: 6.w,
                     decoration: BoxDecoration(
-                      color: isOpen ? Colors.green : Colors.grey,
+                      color: statusColor,
                       shape: BoxShape.circle,
                     ),
                   ),
                   SizedBox(width: 4.w),
                   Text(
-                    isOpen ? 'Open' : 'Closed',
+                    statusLabel,
                     style: TextStyle(
                       fontSize: 11.sp,
                       fontWeight: FontWeight.w600,
-                      color: isOpen ? Colors.green : Colors.grey,
+                      color: statusColor,
                     ),
                   ),
                 ],
