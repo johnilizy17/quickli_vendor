@@ -159,8 +159,8 @@ class OutletSelectionController extends GetxController {
   }
 
   void registerNewBusiness() {
-    // Navigate to business registration
-    Get.toNamed(Routes.BUSINESS_REGISTRATION);
+    // Navigate to add new outlet/branch
+    Get.toNamed(Routes.ADD_BRANCH);
   }
 
   String getBusinessInitials(String name) {

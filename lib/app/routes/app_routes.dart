@@ -31,6 +31,7 @@ abstract class Routes {
   static const EDIT_PRODUCT         = _Paths.EDIT_PRODUCT;
   static const CATEGORY             = _Paths.CATEGORY;
   static const BRANCH               = _Paths.BRANCH;
+  static const ADD_BRANCH           = _Paths.ADD_BRANCH;
   static const MENU                 = _Paths.MENU;
   static const PROFILE              = _Paths.PROFILE;
   static const NOTIFICATIONS        = _Paths.NOTIFICATIONS;
@@ -114,6 +115,7 @@ abstract class _Paths {
   static const EDIT_PRODUCT         = '/products/edit';
   static const CATEGORY             = '/category';
   static const BRANCH               = '/branch';
+  static const ADD_BRANCH           = '/branch/add';
   static const MENU                 = '/menu';
   static const PROFILE              = '/profile';
   static const NOTIFICATIONS        = '/notifications';

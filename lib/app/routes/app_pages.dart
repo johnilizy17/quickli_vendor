@@ -46,6 +46,8 @@ import '../modules/category/views/category_view.dart';
 import '../modules/category/bindings/category_binding.dart';
 import '../modules/branch/views/branch_view.dart';
 import '../modules/branch/bindings/branch_binding.dart';
+import '../modules/branch/views/add_branch_view.dart';
+import '../modules/branch/bindings/add_branch_binding.dart';
 import '../modules/menu/bindings/menu_binding.dart';
 import '../modules/menu/views/menu_view.dart';
 import '../modules/profile/bindings/profile_binding.dart';
@@ -272,6 +274,11 @@ class AppPages {
       name: _Paths.BRANCH,
       page: () => const BranchView(),
       binding: BranchBinding(),
+    ),
+    GetPage(
+      name: _Paths.ADD_BRANCH,
+      page: () => const AddBranchView(),
+      binding: AddBranchBinding(),
     ),
     GetPage(
       name: _Paths.MENU,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../constants/color_constant.dart';
 import '../../../models/vendor_user.dart';
+import '../../../routes/app_pages.dart';
 import '../../../services/api_service.dart';
 import '../../../store/outlets_store.dart';
 
@@ -64,7 +65,7 @@ class BranchController extends GetxController {
   }
 
   void addBranch() {
-    Get.toNamed('/branch/add');
+    Get.toNamed(Routes.ADD_BRANCH);
   }
 
   void manageBranch(Map<String, dynamic> branch) {

@@ -78,8 +78,8 @@ class OutletSelectionView extends GetView<OutletSelectionController> {
                   
                   SizedBox(height: 8.h),
                   
-                  // Register New Business Button
-                  _RegisterNewBusinessCard(
+                  // Register New Outlet Button
+                  _RegisterNewOutletCard(
                     onTap: controller.registerNewBusiness,
                   ),
                 ],
@@ -272,10 +272,10 @@ class _BusinessCard extends StatelessWidget {
   }
 }
 
-class _RegisterNewBusinessCard extends StatelessWidget {
+class _RegisterNewOutletCard extends StatelessWidget {
   final VoidCallback onTap;
 
-  const _RegisterNewBusinessCard({required this.onTap});
+  const _RegisterNewOutletCard({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -312,7 +312,7 @@ class _RegisterNewBusinessCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Register new business',
+                    'Register new outlet',
                     style: TextStyle(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w600,
@@ -321,7 +321,7 @@ class _RegisterNewBusinessCard extends StatelessWidget {
                   ),
                   SizedBox(height: 4.h),
                   Text(
-                    'Start a new vendor account',
+                    'Add a new branch location',
                     style: TextStyle(
                       fontSize: 12.sp,
                       color: ColorConstant.darkGrey,
