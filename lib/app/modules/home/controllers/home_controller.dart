@@ -5,6 +5,7 @@ import '../../../models/vendor_user.dart';
 import '../../../services/api_service.dart';
 import '../../../store/orders_store.dart';
 import '../../../store/outlets_store.dart';
+import '../../../store/products_store.dart';
 import '../../../utils/app_logger.dart';
 
 class HomeController extends GetxController {
@@ -192,26 +193,11 @@ class HomeController extends GetxController {
             contractCreatedAt.value = business['createdAt'] ?? '';
           }
           
-          // Check products count from business data
-          if (business['productsCount'] != null) {
-            productsAdded.value = business['productsCount'];
-          }
-          
-          // Check operating hours from business data
-          final hours = business['operatingHours'];
-          if (hours != null && hours is Map && hours.isNotEmpty) {
-            // Check if at least one day is configured
-            bool hasConfiguredDay = false;
-            for (var entry in hours.entries) {
-              if (entry.value is Map && entry.value['isOpen'] == true) {
-                hasConfiguredDay = true;
-                break;
-              }
-            }
-            hoursConfigured.value = hasConfiguredDay;
-          } else {
-            hoursConfigured.value = false;
-          }
+          // ── Products: read from ProductsStore, not API field ──
+          await _syncProductCount();
+
+          // ── Hours: read from outlet object in OutletsStore ──
+          _syncHoursFromOutlet();
         }
       }
     } catch (e) {
@@ -330,16 +316,58 @@ class HomeController extends GetxController {
       showDocumentsBanner.value = true;
     }
     
-    // Check products count
-    productsAdded.value = vendor['productsCount'] ?? 0;
-    
-    // Check operating hours
-    final hours = vendor['operatingHours'];
-    if (hours != null && hours is Map && hours.isNotEmpty) {
-      hoursConfigured.value = true;
-    }
+    // Products and hours are synced separately via ProductsStore / OutletsStore
+    // — do NOT read vendor['productsCount'] or vendor['operatingHours'] here
   }
   
+  /// Sync product count from ProductsStore (uses real products endpoint)
+  Future<void> _syncProductCount() async {
+    try {
+      final store = ProductsStore.to;
+      await store.loadProducts();
+      productsAdded.value = store.allProductsCount.value;
+      appLog('HomeController: Product count from store: ${productsAdded.value}');
+    } catch (e) {
+      appLog('HomeController: Could not read ProductsStore: $e');
+    }
+  }
+
+  /// Sync hours flag from the selected outlet object in OutletsStore
+  void _syncHoursFromOutlet() {
+    try {
+      final outlet = OutletsStore.to.selectedOutlet.value;
+      if (outlet == null || outlet.isEmpty) {
+        hoursConfigured.value = false;
+        return;
+      }
+
+      // The outlet object may use 'openingHours' or 'operatingHours'
+      final hours = outlet['openingHours'] ?? outlet['operatingHours'];
+      if (hours == null) {
+        hoursConfigured.value = false;
+        return;
+      }
+
+      bool hasConfiguredDay = false;
+      if (hours is Map) {
+        for (final entry in hours.entries) {
+          final day = entry.value;
+          if (day is Map && day['isOpen'] == true) {
+            hasConfiguredDay = true;
+            break;
+          }
+        }
+      } else if (hours is List) {
+        hasConfiguredDay = hours.any((day) => day is Map && day['isOpen'] == true);
+      }
+
+      hoursConfigured.value = hasConfiguredDay;
+      appLog('HomeController: hoursConfigured=${hoursConfigured.value}');
+    } catch (e) {
+      appLog('HomeController: Could not read hours from OutletsStore: $e');
+    }
+  }
+
   Future<void> refreshData() async {
     isRefreshing.value = true;
     await fetchDashboardData();
