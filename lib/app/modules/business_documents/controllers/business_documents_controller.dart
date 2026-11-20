@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../../services/file_upload_service.dart';
 import '../../../services/registration_api_service.dart';
@@ -22,11 +23,17 @@ class BusinessDocumentsController extends GetxController {
   final cacCertificateFile = Rxn<File>();
   final tinCertificateFile = Rxn<File>();
   final isUploading = false.obs;
+  
+  // Validation
+  final cacNumberError = ''.obs;
 
   @override
   void onInit() {
     super.onInit();
     loadSavedData();
+    
+    // Add listener to validate RC/BN number in real-time
+    cacNumberController.addListener(_validateCacNumber);
   }
 
   @override
@@ -34,6 +41,41 @@ class BusinessDocumentsController extends GetxController {
     cacNumberController.dispose();
     tinController.dispose();
     super.onClose();
+  }
+  
+  void _validateCacNumber() {
+    final value = cacNumberController.text.trim().toUpperCase();
+    
+    if (value.isEmpty) {
+      cacNumberError.value = '';
+      return;
+    }
+    
+    // RC/BN Number validation: Must be RC or BN followed by 6-7 digits
+    final rcBnPattern = RegExp(r'^(RC|BN)\d{6,7}$');
+    
+    if (!rcBnPattern.hasMatch(value)) {
+      cacNumberError.value = 'Invalid format. Use RC or BN followed by 6-7 digits (e.g., RC123456)';
+    } else {
+      cacNumberError.value = '';
+    }
+  }
+  
+  // Input formatter for RC/BN number
+  List<TextInputFormatter> getCacNumberFormatters() {
+    return [
+      // Only allow uppercase letters (R, C, B, N) and digits
+      FilteringTextInputFormatter.allow(RegExp(r'[RCBN0-9]')),
+      // Uppercase transformation
+      TextInputFormatter.withFunction((oldValue, newValue) {
+        return TextEditingValue(
+          text: newValue.text.toUpperCase(),
+          selection: newValue.selection,
+        );
+      }),
+      // Maximum length: RC/BN (2) + 7 digits = 9 characters
+      LengthLimitingTextInputFormatter(9),
+    ];
   }
 
   Future<void> loadSavedData() async {
@@ -172,6 +214,24 @@ class BusinessDocumentsController extends GetxController {
           colorText: Colors.white,
         );
         return;
+      }
+      
+      // Validate RC/BN format if provided
+      if (hasCacNumber) {
+        final cacValue = cacNumberController.text.trim().toUpperCase();
+        final rcBnPattern = RegExp(r'^(RC|BN)\d{6,7}$');
+        
+        if (!rcBnPattern.hasMatch(cacValue)) {
+          isUploading.value = false;
+          Get.snackbar(
+            'Validation Error',
+            'Invalid RC/BN Number format. Must be RC or BN followed by 6-7 digits (e.g., RC123456)',
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.orange,
+            colorText: Colors.white,
+          );
+          return;
+        }
       }
 
       // If RC/BN Number is provided, CAC Certificate is required (either new file or existing URL)

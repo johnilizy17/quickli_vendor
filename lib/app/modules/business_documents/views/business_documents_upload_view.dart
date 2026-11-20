@@ -328,26 +328,90 @@ class BusinessDocumentsUploadView extends GetView<BusinessDocumentsController> {
                       ),
                     ),
                     SizedBox(height: 8.h),
-                    TextField(
-                      controller: controller.cacNumberController,
-                      decoration: InputDecoration(
-                        hintText: 'Enter your RC/BN Number',
-                        hintStyle: TextStyle(
-                          fontSize: 14.sp,
-                          color: ColorConstant.lighengrey,
+                    Obx(() => Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TextField(
+                          controller: controller.cacNumberController,
+                          inputFormatters: controller.getCacNumberFormatters(),
+                          textCapitalization: TextCapitalization.characters,
+                          decoration: InputDecoration(
+                            hintText: 'e.g., RC123456 or BN123456',
+                            hintStyle: TextStyle(
+                              fontSize: 14.sp,
+                              color: ColorConstant.lighengrey,
+                            ),
+                            filled: true,
+                            fillColor: ColorConstant.greyCard,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12.r),
+                              borderSide: BorderSide.none,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12.r),
+                              borderSide: controller.cacNumberError.value.isNotEmpty
+                                  ? BorderSide(color: Colors.red, width: 1)
+                                  : BorderSide.none,
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12.r),
+                              borderSide: BorderSide(
+                                color: controller.cacNumberError.value.isNotEmpty
+                                    ? Colors.red
+                                    : ColorConstant.brandColor,
+                                width: 1,
+                              ),
+                            ),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 16.w,
+                              vertical: 16.h,
+                            ),
+                            suffixIcon: controller.cacNumberController.text.isNotEmpty
+                                ? Icon(
+                                    controller.cacNumberError.value.isEmpty
+                                        ? Icons.check_circle
+                                        : Icons.error_outline,
+                                    color: controller.cacNumberError.value.isEmpty
+                                        ? Colors.green
+                                        : Colors.red,
+                                    size: 20.sp,
+                                  )
+                                : null,
+                          ),
                         ),
-                        filled: true,
-                        fillColor: ColorConstant.greyCard,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 16.w,
-                          vertical: 16.h,
-                        ),
-                      ),
-                    ),
+                        if (controller.cacNumberError.value.isNotEmpty) ...[
+                          SizedBox(height: 6.h),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.error_outline,
+                                size: 14.sp,
+                                color: Colors.red,
+                              ),
+                              SizedBox(width: 4.w),
+                              Expanded(
+                                child: Text(
+                                  controller.cacNumberError.value,
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    color: Colors.red,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ] else if (controller.cacNumberController.text.trim().isEmpty) ...[
+                          SizedBox(height: 6.h),
+                          Text(
+                            'Format: RC or BN followed by 6-7 digits',
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: ColorConstant.deepGrey,
+                            ),
+                          ),
+                        ],
+                      ],
+                    )),
                     SizedBox(height: 24.h),
 
                     // TIN Section
