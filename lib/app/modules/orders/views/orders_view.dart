@@ -272,12 +272,15 @@ class OrdersView extends GetView<OrdersController> {
 
   Widget _buildOrderCard(Map<String, dynamic> order) {
     // Safely extract values with fallbacks
-    final orderId = order['_id'] ?? order['id'] ?? order['orderId'] ?? 'N/A';
+    final orderId = order['orderId'] ?? order['orderNumber'] ?? order['_id'] ?? 'N/A';
     final status = order['status'] ?? 'unknown';
-    final location = order['deliveryAddress']?['address'] ?? 
-                     order['location'] ?? 
-                     order['address'] ?? 
-                     'No address';
+
+    // Address lives at dropoff.address per the Order model
+    final dropoff = order['dropoff'];
+    final location = (dropoff is Map ? dropoff['address'] : null)
+        ?? order['deliveryAddress']?['address']
+        ?? order['address']
+        ?? 'No address';
 
     // Define status colors for backend statuses: awaiting, accepted, ready, completed, cancelled
     Color statusColor = ColorConstant.brandColor;
@@ -431,7 +434,7 @@ class OrdersView extends GetView<OrdersController> {
                 Row(
                   children: [
                     Text(
-                      '₦${(order['totalAmount'] ?? order['total'] ?? order['amount'] ?? 0).toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
+                      '₦${_formatAmount(order['total'] ?? order['totalAmount'] ?? order['amount'] ?? 0)}',
                       style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w700,
@@ -445,27 +448,15 @@ class OrdersView extends GetView<OrdersController> {
                         vertical: 4.h,
                       ),
                       decoration: BoxDecoration(
-                        color: order['paid'] == true
-                            ? ColorConstant.green.withValues(alpha: 0.1)
-                            : order['refunded'] == true
-                            ? ColorConstant.brandColor.withValues(alpha: 0.1)
-                            : ColorConstant.orange.withValues(alpha: 0.1),
+                        color: _paymentColor(order).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(6.r),
                       ),
                       child: Text(
-                        order['paid'] == true
-                            ? 'Paid'
-                            : order['refunded'] == true
-                            ? 'Refunded'
-                            : 'Pending',
+                        _paymentLabel(order),
                         style: TextStyle(
                           fontSize: 11.sp,
                           fontWeight: FontWeight.w600,
-                          color: order['paid'] == true
-                              ? ColorConstant.green
-                              : order['refunded'] == true
-                              ? ColorConstant.brandColor
-                              : ColorConstant.orange,
+                          color: _paymentColor(order),
                         ),
                       ),
                     ),
@@ -519,5 +510,45 @@ class OrdersView extends GetView<OrdersController> {
         ),
       ),
     );
+  }
+
+  String _formatAmount(dynamic amount) {
+    final value = amount is num ? amount : double.tryParse(amount.toString()) ?? 0;
+    return value.toStringAsFixed(0).replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]},',
+    );
+  }
+
+  Color _paymentColor(Map<String, dynamic> order) {
+    final payment = order['payment'];
+    final status = (payment is Map ? payment['status'] : order['paid']) ?? '';
+    switch (status.toString().toLowerCase()) {
+      case 'successful':
+      case true:
+        return ColorConstant.green;
+      case 'pending':
+        return ColorConstant.orange;
+      case 'failed':
+        return ColorConstant.red;
+      default:
+        return ColorConstant.orange;
+    }
+  }
+
+  String _paymentLabel(Map<String, dynamic> order) {
+    final payment = order['payment'];
+    final status = (payment is Map ? payment['status'] : order['paid']) ?? '';
+    switch (status.toString().toLowerCase()) {
+      case 'successful':
+      case true:
+        return 'Paid';
+      case 'pending':
+        return 'Pending';
+      case 'failed':
+        return 'Failed';
+      default:
+        return 'Pending';
+    }
   }
 }
