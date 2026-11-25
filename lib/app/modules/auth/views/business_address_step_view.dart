@@ -328,28 +328,19 @@ class BusinessAddressStepView extends GetView<BusinessInfoController> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.location_on,
-                          size: 18.sp,
-                          color: Colors.red.shade400,
+                        Text(
+                          "📍",
+                          style: TextStyle(fontSize: 16.sp),
                         ),
                         SizedBox(width: 8.w),
                         Expanded(
-                          child: RichText(
-                            text: TextSpan(
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                color: ColorConstant.samantic,
-                                height: 1.4,
-                              ),
-                              children: [
-                                TextSpan(
-                                  text: 'After entering your address, you\'ll confirm the exact pin on a map.',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
+                          child: Text(
+                            'After entering your address, you\'ll confirm the exact pin on a map.',
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: ColorConstant.samantic,
+                              height: 1.4,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
