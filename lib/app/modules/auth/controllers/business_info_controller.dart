@@ -9,6 +9,7 @@ import '../../../services/registration_api_service.dart';
 import '../../../services/address_service.dart';
 import '../../../models/place_suggestion.dart';
 import '../../../models/place_details.dart';
+import '../../../routes/app_pages.dart';
 import '../views/business_details_step_view.dart';
 import '../views/business_logo_step_view.dart';
 import '../views/business_address_step_view.dart';
@@ -1091,13 +1092,11 @@ class BusinessInfoController extends GetxController {
       );
 
       // Navigate back to business docs view
-      print('[NAVIGATION] Going back to business docs...');
+      print('[NAVIGATION] Going to business docs...');
       await Future.delayed(Duration(seconds: 2));
       
-      // Close the last 5 pages (Evidence -> Location -> Logo -> Details -> Type)
-      // This takes us back to BusinessDocsView
-      print('[NAVIGATION] Closing 5 pages...');
-      Get.close(5);
+      // Navigate to business docs and clear navigation stack
+      Get.offAllNamed(Routes.BUSINESS_DOCS);
       
     } catch (e, stackTrace) {
       isSubmitting.value = false;
