@@ -66,7 +66,6 @@ class BankAccountView extends GetView<BankAccountController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: 8.h),
                     
                     // Section Title
                     Text(
@@ -95,7 +94,7 @@ class BankAccountView extends GetView<BankAccountController> {
                         ),
                       ),
                     ),
-                    SizedBox(height: 24.h),
+                    SizedBox(height: 16.h),
 
                     // Bank Selection
                     Text(

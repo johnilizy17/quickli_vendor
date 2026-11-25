@@ -1,10 +1,12 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../constants/color_constant.dart';
 import '../../../models/vendor_user.dart';
-import '../../../services/api_service.dart';
 import '../../../routes/app_pages.dart';
+import '../../../services/api_service.dart';
+import '../../../store/outlets_store.dart';
 
 class AddBranchController extends GetxController {
   final ApiService _apiService = Get.find<ApiService>();
@@ -17,11 +19,13 @@ class AddBranchController extends GetxController {
   final addressController = TextEditingController();
   final phoneController = TextEditingController();
   final emailController = TextEditingController();
-  
+
   // Location
   final selectedLocation = Rxn<LatLng>();
   final latitude = RxnDouble();
   final longitude = RxnDouble();
+  final city = ''.obs;
+  final locationError = ''.obs;
 
   String get businessId => VendorUser.businessId.value;
 
@@ -34,16 +38,37 @@ class AddBranchController extends GetxController {
     super.onClose();
   }
 
-  void selectLocation() {
-    // Navigate to map picker or location selection
-    Get.toNamed('/select-location')?.then((result) {
-      if (result != null && result is Map) {
-        selectedLocation.value = LatLng(result['lat'], result['lng']);
-        latitude.value = result['lat'];
-        longitude.value = result['lng'];
-        addressController.text = result['address'] ?? '';
-      }
+  Future<void> selectLocation() async {
+    final result = await Get.toNamed(Routes.SELECT_LOCATION, arguments: {
+      if (latitude.value != null) 'lat': latitude.value,
+      if (longitude.value != null) 'lng': longitude.value,
+      if (addressController.text.trim().isNotEmpty)
+        'address': addressController.text.trim(),
+      if (city.value.isNotEmpty) 'city': city.value,
     });
+
+    if (result is! Map) return;
+
+    final lat = (result['lat'] as num?)?.toDouble();
+    final lng = (result['lng'] as num?)?.toDouble();
+    if (lat == null || lng == null) return;
+
+    selectedLocation.value = LatLng(lat, lng);
+    latitude.value = lat;
+    longitude.value = lng;
+    locationError.value = '';
+
+    final resolvedAddress = result['address']?.toString().trim();
+    if (resolvedAddress != null &&
+        resolvedAddress.isNotEmpty &&
+        addressController.text.trim().isEmpty) {
+      addressController.text = resolvedAddress;
+    }
+
+    final resolvedCity = result['city']?.toString().trim();
+    if (resolvedCity != null && resolvedCity.isNotEmpty) {
+      city.value = resolvedCity;
+    }
   }
 
   Future<void> saveBranch() async {
@@ -52,9 +77,10 @@ class AddBranchController extends GetxController {
     }
 
     if (latitude.value == null || longitude.value == null) {
+      locationError.value = 'Please select a location for the branch';
       Get.snackbar(
         'Location Required',
-        'Please select a location for the branch',
+        locationError.value,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.orange,
         colorText: Colors.white,
@@ -65,21 +91,27 @@ class AddBranchController extends GetxController {
     try {
       isLoading.value = true;
 
+      final address = addressController.text.trim();
       final response = await _apiService.post(
         '/business/$businessId/outlets',
         data: {
           'name': branchNameController.text.trim(),
-          'address': addressController.text.trim(),
+          'address': address,
           'phone': phoneController.text.trim(),
-          'email': emailController.text.trim(),
+          if (emailController.text.trim().isNotEmpty)
+            'email': emailController.text.trim(),
           'location': {
-            'type': 'Point',
-            'coordinates': [longitude.value, latitude.value],
+            'lat': latitude.value,
+            'lng': longitude.value,
+            'address': address,
+            'city': city.value.isNotEmpty ? city.value : 'Lagos',
+            'country': 'Nigeria',
           },
         },
       );
 
       if (response.statusCode == 201 || response.statusCode == 200) {
+        await OutletsStore.to.refreshOutlets();
         Get.snackbar(
           'Success',
           'Branch added successfully',
@@ -87,14 +119,19 @@ class AddBranchController extends GetxController {
           backgroundColor: ColorConstant.gradientStart,
           colorText: Colors.white,
         );
-        
-        // Go back to branch list or outlet selection
         Get.back(result: true);
       } else {
-        throw Exception('Failed to add branch');
+        throw Exception(_responseMessage(response.data));
       }
+    } on DioException catch (e) {
+      Get.snackbar(
+        'Error',
+        _responseMessage(e.response?.data),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
     } catch (e) {
-      print('Error adding branch: $e');
       Get.snackbar(
         'Error',
         'Failed to add branch. Please try again.',
@@ -105,6 +142,14 @@ class AddBranchController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  String _responseMessage(dynamic data) {
+    if (data is Map) {
+      final message = data['message'] ?? data['error'];
+      if (message is String && message.isNotEmpty) return message;
+    }
+    return 'Failed to add branch. Please try again.';
   }
 
   String? validateBranchName(String? value) {

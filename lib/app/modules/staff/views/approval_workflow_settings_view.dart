@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import '../controllers/staff_controller.dart';
 
 class ApprovalWorkflowSettingsView extends GetView<StaffController> {
-  const ApprovalWorkflowSettingsView({Key? key}) : super(key: key);
+  const ApprovalWorkflowSettingsView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -49,37 +49,42 @@ class ApprovalWorkflowSettingsView extends GetView<StaffController> {
                 Obx(() => _buildSwitchTile(
                   'Product price changes',
                   controller.priceChangesRequireApproval.value,
-                  (value) => controller.priceChangesRequireApproval.value = value,
+                  (value) =>
+                      controller.updateApprovalSetting('priceChanges', value),
                 )),
                 Divider(height: 1, color: Colors.grey[200]),
                 Obx(() => _buildSwitchTile(
                   'Bulk product edits',
                   controller.bulkEditsRequireApproval.value,
-                  (value) => controller.bulkEditsRequireApproval.value = value,
+                  (value) => controller.updateApprovalSetting('bulkEdits', value),
                 )),
                 Divider(height: 1, color: Colors.grey[200]),
                 Obx(() => _buildSwitchTile(
                   'Staff role changes',
                   controller.roleChangesRequireApproval.value,
-                  (value) => controller.roleChangesRequireApproval.value = value,
+                  (value) =>
+                      controller.updateApprovalSetting('roleChanges', value),
                 )),
                 Divider(height: 1, color: Colors.grey[200]),
                 Obx(() => _buildSwitchTile(
                   'Promotion creation',
                   controller.promotionCreationRequireApproval.value,
-                  (value) => controller.promotionCreationRequireApproval.value = value,
+                  (value) => controller.updateApprovalSetting(
+                      'promotionCreation', value),
                 )),
                 Divider(height: 1, color: Colors.grey[200]),
                 Obx(() => _buildSwitchTile(
                   'Order cancellations > ₦5,000',
                   controller.largeOrderCancellationsRequireApproval.value,
-                  (value) => controller.largeOrderCancellationsRequireApproval.value = value,
+                  (value) => controller.updateApprovalSetting(
+                      'largeCancellations', value),
                 )),
                 Divider(height: 1, color: Colors.grey[200]),
                 Obx(() => _buildSwitchTile(
                   'Inventory adjustments',
                   controller.inventoryAdjustmentsRequireApproval.value,
-                  (value) => controller.inventoryAdjustmentsRequireApproval.value = value,
+                  (value) => controller.updateApprovalSetting(
+                      'inventoryAdjustments', value),
                   isLast: true,
                 )),
               ],
@@ -141,7 +146,7 @@ class ApprovalWorkflowSettingsView extends GetView<StaffController> {
                   ),
                 ),
                 trailing: TextButton(
-                  onPressed: controller.changeApprover,
+                  onPressed: _showApproverDialog,
                   child: const Text(
                     'Change',
                     style: TextStyle(
@@ -177,17 +182,64 @@ class ApprovalWorkflowSettingsView extends GetView<StaffController> {
                 Obx(() => _buildSwitchTile(
                   'Notify approver via push',
                   controller.notifyApproverViaPush.value,
-                  (value) => controller.notifyApproverViaPush.value = value,
+                  (value) =>
+                      controller.updateApprovalSetting('notifyApprover', value),
                 )),
                 Divider(height: 1, color: Colors.grey[200]),
                 Obx(() => _buildSwitchTile(
                   'Notify requester on decision',
                   controller.notifyRequesterOnDecision.value,
-                  (value) => controller.notifyRequesterOnDecision.value = value,
+                  (value) =>
+                      controller.updateApprovalSetting('notifyRequester', value),
                   isLast: true,
                 )),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showApproverDialog() {
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Select Approver'),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: Obx(() => ListView.separated(
+                shrinkWrap: true,
+                itemCount: controller.staffList.length,
+                separatorBuilder: (context, index) =>
+                    const Divider(height: 1),
+                itemBuilder: (context, index) {
+                  final member = controller.staffList[index];
+                  return ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: const Color(0xFF6B46C1),
+                      child: Text(
+                        member.initials,
+                        style: const TextStyle(color: Colors.white, fontSize: 12),
+                      ),
+                    ),
+                    title: Text(member.name),
+                    subtitle: Text(member.role),
+                    trailing: controller.selectedApprover.value?.id == member.id
+                        ? const Icon(Icons.check_circle,
+                            color: Color(0xFF6B46C1))
+                        : null,
+                    onTap: () {
+                      controller.setApprover(member.id);
+                      Get.back();
+                    },
+                  );
+                },
+              )),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Close'),
           ),
         ],
       ),
@@ -221,7 +273,7 @@ class ApprovalWorkflowSettingsView extends GetView<StaffController> {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: const Color(0xFF6B46C1),
+            activeThumbColor: const Color(0xFF6B46C1),
           ),
         ],
       ),

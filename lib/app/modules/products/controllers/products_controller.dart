@@ -80,6 +80,12 @@ class ProductsController extends GetxController {
     super.onInit();
     loadProducts();
     fetchProductStats();
+    everAll([VendorUser.businessId, VendorUser.outletId], (_) {
+      if (VendorUser.businessId.value.isNotEmpty &&
+          VendorUser.outletId.value.isNotEmpty) {
+        fetchProductStats();
+      }
+    });
     prepTimeController.text = '15';
     quantityController.text = '0';
     // Pre-select all branches by default
@@ -137,8 +143,8 @@ class ProductsController extends GetxController {
         final metrics = data['metrics'];
 
         if (metrics != null) {
-          final totalSales = _parseDouble(metrics['totalSales'] ?? metrics['totalRevenue']);
-          final totalOrders = _parseInt(metrics['totalOrders'] ?? metrics['canceledOrders']);
+          final totalSales = _parseDouble(metrics['totalSales']);
+          final totalOrders = _parseInt(metrics['totalOrders']);
 
           revenue7d.value = totalSales;
           orders7d.value = totalOrders;

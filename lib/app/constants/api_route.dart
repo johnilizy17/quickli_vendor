@@ -60,6 +60,30 @@ class ApiRoute {
   // Uploads
   static const uploadImage       = '/uploads';
 
+  // Staff Management
+  static String staffList(String businessId) => '/business/$businessId/staff';
+  static String staffInvite(String businessId) =>
+      '/business/$businessId/staff/auth/invite';
+  static String staffDetail(String businessId, String staffId) =>
+      '/business/$businessId/staff/$staffId';
+  static String staffUpdate(String businessId, String staffId) =>
+      '/business/$businessId/staff/$staffId';
+  static String staffDelete(String businessId, String staffId) =>
+      '/business/$businessId/staff/$staffId';
+  static const staffResetPassword = '/staff/auth/request-password-reset';
+
+  // Outlet Staff
+  static String outletStaffList(String businessId, String outletId) =>
+      '/business/$businessId/outlets/$outletId/staff';
+  static String assignStaffToOutlet(String businessId, String outletId) =>
+      '/business/$businessId/outlets/$outletId/staff';
+  static String removeStaffFromOutlet(
+          String businessId, String outletId, String staffId) =>
+      '/business/$businessId/outlets/$outletId/staff/$staffId';
+
+  // Roles
+  static String getRoles(String businessId) => '/business/$businessId/roles';
+
   // Location / Address
   static const getAddressByLatLng = '/address/get-address-by-latlng';
 

@@ -316,7 +316,7 @@ class OrdersView extends GetView<OrdersController> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  orderId.toString(),
+                 '#$orderId',
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.bold,
@@ -349,15 +349,13 @@ class OrdersView extends GetView<OrdersController> {
             // Location
             Row(
               children: [
-                Icon(Icons.location_on, size: 16.sp, color: ColorConstant.red),
-                SizedBox(width: 4.w),
                 Expanded(
                   child: Text(
-                    location.toString(),
+                '📍 $location',
                     style: TextStyle(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w500,
-                      color: ColorConstant.darkGrey,
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w400,
+                      color: ColorConstant.grey,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -397,16 +395,16 @@ class OrdersView extends GetView<OrdersController> {
                     Text(
                       (order['customer']?['name'] ?? order['customer'] ?? order['customerName'] ?? 'Guest').toString(),
                       style: TextStyle(
-                        fontSize: 14.sp,
+                        fontSize: 12.sp,
                         fontWeight: FontWeight.w600,
-                        color: ColorConstant.black,
+                        color: ColorConstant.darkColor,
                       ),
                     ),
-                  ],
+                  ], 
                 ),
                 Container(
                   child: Text(
-                    (order['orderType'] ?? order['type'] ?? 'Delivery').toString().toUpperCase(),
+                    _fulfillmentLabel(order).toUpperCase(),
                     style: TextStyle(
                       fontSize: 10.sp,
                       fontWeight: FontWeight.w400,
@@ -426,9 +424,9 @@ class OrdersView extends GetView<OrdersController> {
                 Text(
                   '${(order['items']?.length ?? order['itemsCount'] ?? order['totalItems'] ?? 0)} items',
                   style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w500,
-                    color: ColorConstant.darkGrey,
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w400,
+                    color: ColorConstant.grey,
                   ),
                 ),
                 Row(
@@ -436,9 +434,9 @@ class OrdersView extends GetView<OrdersController> {
                     Text(
                       '₦${_formatAmount(order['total'] ?? order['totalAmount'] ?? order['amount'] ?? 0)}',
                       style: TextStyle(
-                        fontSize: 16.sp,
+                        fontSize: 13.sp,
                         fontWeight: FontWeight.w700,
-                        color: ColorConstant.black,
+                        color: ColorConstant.blackGrey,
                       ),
                     ),
                     SizedBox(width: 6.w),
@@ -446,10 +444,6 @@ class OrdersView extends GetView<OrdersController> {
                       padding: EdgeInsets.symmetric(
                         horizontal: 8.w,
                         vertical: 4.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _paymentColor(order).withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(6.r),
                       ),
                       child: Text(
                         _paymentLabel(order),
@@ -470,27 +464,21 @@ class OrdersView extends GetView<OrdersController> {
               children: [
                 Row(
                   children: [
-                    Icon(
-                      Icons.access_time,
-                      size: 14.sp,
-                      color: ColorConstant.darkGrey,
-                    ),
-                    SizedBox(width: 4.w),
                     Text(
-                      'Prep ${order['prepTime'] ?? order['preparationTime'] ?? '20 min'}',
+                      '⏱ Prep ${order['prepTime'] ?? order['preparationTime'] ?? '20 min'}',
                       style: TextStyle(
-                        fontSize: 12.sp,
+                        fontSize: 10.sp,
                         fontWeight: FontWeight.w500,
-                        color: ColorConstant.darkGrey,
+                        color: ColorConstant.lighengrey,
                       ),
                     ),
                     if ((order['elapsed'] ?? order['elapsedTime']) != null) ...[
                       Text(
                         ' · ${order['elapsed'] ?? order['elapsedTime']}',
                         style: TextStyle(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w500,
-                          color: ColorConstant.darkGrey,
+                          fontSize: 10.sp,
+                          fontWeight: FontWeight.w400,
+                          color: ColorConstant.lighengrey,
                         ),
                       ),
                     ],
@@ -499,9 +487,9 @@ class OrdersView extends GetView<OrdersController> {
                 Text(
                   controller.formatTime(order['createdAt'] ?? order['time'] ?? order['orderTime']),
                   style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w500,
-                    color: ColorConstant.darkGrey,
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w400,
+                    color: ColorConstant.lighengrey,
                   ),
                 ),
               ],
@@ -518,6 +506,27 @@ class OrdersView extends GetView<OrdersController> {
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]},',
     );
+  }
+
+  String _fulfillmentLabel(Map<String, dynamic> order) {
+    final candidates = <dynamic>[
+      order['deliveryType'],
+      order['fulfillmentType'],
+      order['deliveryMethod'],
+      order['type'],
+    ];
+
+    for (final candidate in candidates) {
+      final value = candidate?.toString().trim().toLowerCase().replaceAll(
+            RegExp(r'[_\s]+'),
+            '-',
+          ) ?? '';
+      if (value.isEmpty) continue;
+      if (value.contains('walk') || value.contains('pick')) return 'Pickup';
+      if (value.contains('deliv')) return 'Delivery';
+    }
+
+    return 'Delivery';
   }
 
   Color _paymentColor(Map<String, dynamic> order) {

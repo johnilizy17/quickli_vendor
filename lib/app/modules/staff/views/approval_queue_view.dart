@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import '../controllers/staff_controller.dart';
 
 class ApprovalQueueView extends GetView<StaffController> {
-  const ApprovalQueueView({Key? key}) : super(key: key);
+  const ApprovalQueueView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -80,15 +80,15 @@ class ApprovalQueueView extends GetView<StaffController> {
           }),
           const SizedBox(height: 24),
           
-          const Text(
-            'COMPLETED',
-            style: TextStyle(
+          Obx(() => Text(
+            'COMPLETED (${controller.completedApprovalsCount})',
+            style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: Colors.grey,
               letterSpacing: 0.5,
             ),
-          ),
+          )),
           const SizedBox(height: 12),
           
           Obx(() {

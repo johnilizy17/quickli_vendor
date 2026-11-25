@@ -4,7 +4,7 @@ import '../controllers/staff_controller.dart';
 import '../../../routes/app_pages.dart';
 
 class StaffListView extends GetView<StaffController> {
-  const StaffListView({Key? key}) : super(key: key);
+  const StaffListView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -81,25 +81,89 @@ class StaffListView extends GetView<StaffController> {
             padding: const EdgeInsets.all(16),
             child: Obx(() => Row(
               children: [
-                _buildTab('All'),
+                _buildTab('All', controller.totalStaffCount),
                 const SizedBox(width: 8),
-                _buildTab('Active'),
+                _buildTab('Active', controller.activeStaffCount),
                 const SizedBox(width: 8),
-                _buildTab('Suspended'),
+                _buildTab('Suspended', controller.suspendedStaffCount),
               ],
             )),
           ),
           Expanded(
             child: Obx(() {
+              if (controller.isLoading.value &&
+                  controller.filteredStaff.isEmpty) {
+                return const Center(
+                  child: CircularProgressIndicator(color: Color(0xFF6B46C1)),
+                );
+              }
+
               final staff = controller.filteredStaff;
-              return ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: staff.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  final member = staff[index];
-                  return _buildStaffCard(member);
-                },
+              if (controller.error.value != null && staff.isEmpty) {
+                return RefreshIndicator(
+                  onRefresh: controller.refreshStaffData,
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      const SizedBox(height: 120),
+                      Icon(Icons.error_outline, size: 56, color: Colors.grey[300]),
+                      const SizedBox(height: 12),
+                      Text(
+                        controller.error.value!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.grey[600], fontSize: 15),
+                      ),
+                      const SizedBox(height: 16),
+                      Center(
+                        child: ElevatedButton(
+                          onPressed: controller.refreshStaffData,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF6B46C1),
+                          ),
+                          child: const Text(
+                            'Try again',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
+              if (staff.isEmpty) {
+                return RefreshIndicator(
+                  onRefresh: controller.refreshStaffData,
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      SizedBox(height: 120),
+                      Icon(Icons.people_outline,
+                          size: 56, color: Colors.grey[300]),
+                      const SizedBox(height: 12),
+                      Text(
+                        controller.searchQuery.value.isNotEmpty
+                            ? 'No staff match your search'
+                            : 'No staff in this list yet',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.grey[600], fontSize: 15),
+                      ),
+                    ],
+                  ),
+                );
+              }
+
+              return RefreshIndicator(
+                onRefresh: controller.refreshStaffData,
+                child: ListView.separated(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: staff.length,
+                  separatorBuilder: (context, index) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final member = staff[index];
+                    return _buildStaffCard(member);
+                  },
+                ),
               );
             }),
           ),
@@ -108,7 +172,7 @@ class StaffListView extends GetView<StaffController> {
     );
   }
 
-  Widget _buildTab(String label) {
+  Widget _buildTab(String label, int count) {
     final isSelected = controller.selectedTab.value == label;
     return GestureDetector(
       onTap: () => controller.changeTab(label),
@@ -119,7 +183,7 @@ class StaffListView extends GetView<StaffController> {
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
-          label,
+          '$label ($count)',
           style: TextStyle(
             color: isSelected ? Colors.white : Colors.grey[700],
             fontSize: 14,
@@ -198,10 +262,10 @@ class StaffListView extends GetView<StaffController> {
               width: 8,
               height: 8,
               decoration: BoxDecoration(
-                color: member.status == 'online' 
-                    ? Colors.green 
-                    : member.status == 'away' 
-                        ? Colors.orange 
+                color: member.isActive
+                    ? Colors.green
+                    : member.isSuspended
+                        ? Colors.red
                         : Colors.grey,
                 shape: BoxShape.circle,
               ),

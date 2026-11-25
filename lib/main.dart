@@ -1,3 +1,5 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -10,18 +12,21 @@ import 'app/constants/color_constant.dart';
 import 'app/routes/app_pages.dart';
 import 'app/services/api_service.dart';
 import 'app/services/main_storage.dart';
+import 'app/services/notification_service.dart';
 import 'app/store/orders_store.dart';
 import 'app/store/outlets_store.dart';
 import 'app/store/products_store.dart';
 import 'app/store/earnings_store.dart';
 import 'app/utils/app_logger.dart';
 import 'app/widgets/startup/startup_failure_screen.dart';
+import 'firebase_options.dart';
 
 class InitialBindings extends Bindings {
   @override
   void dependencies() {
     Get.put(MainStorage());
     Get.put(ApiService(), permanent: true);
+    Get.put(NotificationService(), permanent: true);
     Get.put(OutletsStore(), permanent: true);
     Get.put(OrdersStore(), permanent: true);
     Get.put(ProductsStore(), permanent: true);
@@ -67,6 +72,17 @@ Future<void> _runAppWithEnv() async {
   }
 
   await GetStorage.init();
+
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    }
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  } catch (e) {
+    appLog('Firebase initialization failed: $e');
+  }
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(

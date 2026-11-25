@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import '../controllers/staff_controller.dart';
 
 class PendingStaffInvitesView extends GetView<StaffController> {
-  const PendingStaffInvitesView({Key? key}) : super(key: key);
+  const PendingStaffInvitesView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +106,7 @@ class PendingStaffInvitesView extends GetView<StaffController> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6B46C1).withOpacity(0.1),
+                  color: const Color(0xFF6B46C1).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -164,14 +164,37 @@ class PendingStaffInvitesView extends GetView<StaffController> {
               const SizedBox(width: 12),
               Expanded(
                 child: OutlinedButton(
-                  onPressed: () => controller.cancelInvite(invite.id),
+                  onPressed: () => Get.dialog(
+                    AlertDialog(
+                      title: const Text('Cancel Invite'),
+                      content: Text(
+                        'Cancel the invitation for ${invite.name}?',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Get.back(),
+                          child: const Text('Keep'),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            Get.back();
+                            controller.cancelInvite(invite.id);
+                          },
+                          child: const Text(
+                            'Cancel Invite',
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: Colors.red),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    backgroundColor: Colors.red.withOpacity(0.05),
+                    backgroundColor: Colors.red.withValues(alpha: 0.05),
                   ),
                   child: const Text(
                     'Cancel',

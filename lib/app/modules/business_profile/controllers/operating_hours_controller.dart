@@ -40,13 +40,6 @@ class OperatingHoursController extends GetxController {
     loadOperatingHours();
   }
 
-  @override
-  void onReady() {
-    super.onReady();
-    // Reload when page becomes active
-    loadOperatingHours();
-  }
-
   Future<void> loadOperatingHours() async {
     try {
       isLoading.value = true;
@@ -98,8 +91,18 @@ class OperatingHoursController extends GetxController {
             if (dayShort != null && days.contains(dayShort)) {
               operatingHours[dayShort] = {
                 'isOpen': hourEntry['isOpen'] ?? true,
-                'openTime': hourEntry['open'] ?? '08:00 AM',
-                'closeTime': hourEntry['close'] ?? '10:00 PM',
+                'openTime': _formatTime(
+                  _parseTime(
+                    hourEntry['open'],
+                    const TimeOfDay(hour: 8, minute: 0),
+                  ),
+                ),
+                'closeTime': _formatTime(
+                  _parseTime(
+                    hourEntry['close'],
+                    const TimeOfDay(hour: 22, minute: 0),
+                  ),
+                ),
               };
             }
           }
@@ -208,17 +211,29 @@ class OperatingHoursController extends GetxController {
     }
   }
 
-  TimeOfDay _parseTime(String timeString) {
-    final parts = timeString.split(' ');
-    final timeParts = parts[0].split(':');
-    int hour = int.parse(timeParts[0]);
-    final minute = int.parse(timeParts[1]);
-    final isPM = parts[1] == 'PM';
+  TimeOfDay _parseTime(
+    Object? value, [
+    TimeOfDay fallback = const TimeOfDay(hour: 8, minute: 0),
+  ]) {
+    final match = RegExp(
+      r'^(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?$',
+      caseSensitive: false,
+    ).firstMatch(value?.toString().trim() ?? '');
 
-    if (isPM && hour != 12) {
+    if (match == null) return fallback;
+
+    var hour = int.tryParse(match.group(1)!) ?? fallback.hour;
+    final minute = int.tryParse(match.group(2)!) ?? fallback.minute;
+    final period = match.group(3)?.toUpperCase();
+
+    if (period == 'PM' && hour < 12) {
       hour += 12;
-    } else if (!isPM && hour == 12) {
+    } else if (period == 'AM' && hour == 12) {
       hour = 0;
+    }
+
+    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+      return fallback;
     }
 
     return TimeOfDay(hour: hour, minute: minute);
@@ -229,6 +244,11 @@ class OperatingHoursController extends GetxController {
     final minute = time.minute.toString().padLeft(2, '0');
     final period = time.period == DayPeriod.am ? 'AM' : 'PM';
     return '$hour:$minute $period';
+  }
+
+  String _to24HourString(Object? value) {
+    final time = _parseTime(value);
+    return '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
   }
 
   Future<void> saveOperatingHours() async {
@@ -285,8 +305,8 @@ class OperatingHoursController extends GetxController {
         hoursArray.add({
           'day': dayFull,
           'isOpen': operatingHours[day]!['isOpen'],
-          'open': operatingHours[day]!['openTime'],
-          'close': operatingHours[day]!['closeTime'],
+          'open': _to24HourString(operatingHours[day]!['openTime']),
+          'close': _to24HourString(operatingHours[day]!['closeTime']),
         });
       }
 

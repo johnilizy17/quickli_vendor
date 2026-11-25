@@ -1,0 +1,79 @@
+{
+  "project_info": {
+    "project_number": "342048969948",
+    "project_id": "quickliapp-dd0fa",
+    "storage_bucket": "quickliapp-dd0fa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:342048969948:android:92fac52fbdad8e69e81019",
+        "android_client_info": {
+          "package_name": "com.quickliapp.quickli_vendor"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "342048969948-lvlol48fcfcbqj9fit0m5c6h0pjtt6ge.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.quickliapp.quickli_vendor",
+            "certificate_hash": "0d61e16b591c354acf8e0818a8a15485d69ada26"
+          }
+        },
+        {
+          "client_id": "342048969948-316cufnvk0t2omk3o6jmaaq9u2fs4p4g.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCIREhJJ5sS6bLWSoU_Oz_vUH-ejQbCEy0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "342048969948-ecco4k6bn0bmk7lhja9l45rla6ld6q7l.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.quickliapp",
+                "app_store_id": "6755500874"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:342048969948:android:e76ffd7ec43e5b51e81019",
+        "android_client_info": {
+          "package_name": "com.quickliapp.quickli_vendor"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCIREhJJ5sS6bLWSoU_Oz_vUH-ejQbCEy0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "342048969948-ecco4k6bn0bmk7lhja9l45rla6ld6q7l.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.quickliapp",
+                "app_store_id": "6755500874"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,14 +1,13 @@
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import '../../../constants/api_route.dart';
 import '../../../models/vendor_user.dart';
 import '../../../routes/app_pages.dart';
 import '../../../services/api_service.dart';
 import '../../../services/main_storage.dart';
+import '../../../services/notification_service.dart';
 import '../../../store/orders_store.dart';
 import '../../../store/outlets_store.dart';
 import '../../../utils/app_logger.dart';
-import '../../auth/views/business_docs_view.dart';
 
 class SplashController extends GetxController {
   final isLoading = true.obs;
@@ -86,6 +85,8 @@ class SplashController extends GetxController {
           if (!MainStorage.getIsOnboarded) {
             MainStorage.saveOnboardingCompleted(true);
           }
+
+          NotificationService.to.syncToken();
           
           // Always go to outlet selection - no verification checks
           appLog('SplashController: Navigating to outlet selection');

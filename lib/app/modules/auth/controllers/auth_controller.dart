@@ -8,8 +8,8 @@ import '../../../models/vendor_user.dart';
 import '../../../routes/app_pages.dart';
 import '../../../services/api_service.dart';
 import '../../../services/main_storage.dart';
+import '../../../services/notification_service.dart';
 import '../../../utils/app_logger.dart';
-import '../views/verify_phone_view.dart';
 import '../views/verify_email_view.dart';
 import '../views/business_docs_view.dart';
 
@@ -295,6 +295,8 @@ class AuthController extends GetxController {
             
             // Mark onboarding as completed
             MainStorage.saveOnboardingCompleted(true);
+
+            NotificationService.to.syncToken(force: true);
             
             Get.snackbar(
               'Success',
@@ -829,7 +831,6 @@ class AuthController extends GetxController {
           
           // Navigate based on verification status
           final verification = userData['verification'];
-          final kycStatus = verification?['kycStatus'] ?? 'pending';
           final isFullyVerified = verification?['isFullyVerified'] ?? false;
           
           if (isFullyVerified) {

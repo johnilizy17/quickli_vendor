@@ -28,6 +28,7 @@ class ColorConstant {
   static Color qBlack       = fromHex('#000000');
   static Color samantic     = fromHex('#1A1B2B');
   static Color black        = fromHex('#4B4C5E');
+  static Color blackLight        = fromHex('#4A5565');
   static Color blackTin        = fromHex('#2E2E2E');
   static Color blackBold = fromHex("#1E2939");
   static Color blackGrey        = fromHex('#101828');
@@ -52,6 +53,7 @@ class ColorConstant {
   static Color redOrange = fromHex('#F35B00');
   static Color redWine = fromHex("#C01048");
   static Color orange    = fromHex('#F18700');
+  static Color orangeLight    = fromHex('#F1A300');
   static Color amber     = fromHex('#9E5600');
   static Color lightAmber= fromHex('#FFE8A3');
   static Color green     = fromHex('#16A34A');
@@ -59,6 +61,7 @@ class ColorConstant {
   static Color lighterGreen = fromHex("#DCFCE7");
   static Color deepGreen = fromHex("#027A48");
   static Color greenCard = fromHex("#ECFDF3");
+  static Color greenLight     = fromHex('#ECFDF5');
   // Utility
   static Color darkColor     = fromHex('#364153');
   static Color ashColor      = fromHex('#FAFAFA');

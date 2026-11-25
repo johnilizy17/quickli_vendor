@@ -146,8 +146,12 @@ class AddBranchView extends GetView<AddBranchController> {
                       Expanded(
                         child: Text(
                           controller.selectedLocation.value != null
-                              ? 'Location selected'
+                              ? (controller.addressController.text.trim().isNotEmpty
+                                  ? controller.addressController.text.trim()
+                                  : 'Lat: ${controller.latitude.value!.toStringAsFixed(4)}, Lng: ${controller.longitude.value!.toStringAsFixed(4)}')
                               : 'Select location on map',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 14.sp,
                             color: controller.selectedLocation.value != null
@@ -165,6 +169,18 @@ class AddBranchView extends GetView<AddBranchController> {
                   ),
                 ),
               )),
+              Obx(() => controller.locationError.value.isNotEmpty
+                  ? Padding(
+                      padding: EdgeInsets.only(top: 8.h),
+                      child: Text(
+                        controller.locationError.value,
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          color: Colors.red,
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink()),
               SizedBox(height: 20.h),
 
               // Phone Number
