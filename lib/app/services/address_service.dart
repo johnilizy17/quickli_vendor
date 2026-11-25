@@ -1,11 +1,12 @@
 import 'package:dio/dio.dart';
+import 'package:get/get.dart';
 import '../models/place_suggestion.dart';
 import '../models/place_details.dart';
 import 'api_service.dart';
 
 class AddressService {
-  final _dio = Dio();
-  final _apiService = ApiService();
+  // Use Get.find to get the existing ApiService instance
+  ApiService get _apiService => Get.find<ApiService>();
 
   /// Search for address suggestions using Quickli's backend API
   Future<List<PlaceSuggestion>> autoCompleteAddress({
