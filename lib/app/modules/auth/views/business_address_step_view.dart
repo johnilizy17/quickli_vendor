@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -427,9 +428,11 @@ class _AddressSearchFieldState extends State<_AddressSearchField> {
   OverlayEntry? _overlayEntry;
   bool _isSearching = false;
   List<PlaceSuggestion> _suggestions = [];
+  Timer? _debounceTimer;
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _removeOverlay();
     super.dispose();
   }
@@ -445,6 +448,8 @@ class _AddressSearchFieldState extends State<_AddressSearchField> {
       return;
     }
 
+    print('[_AddressSearchField] Performing search for: "$query"');
+
     setState(() {
       _isSearching = true;
     });
@@ -453,14 +458,18 @@ class _AddressSearchFieldState extends State<_AddressSearchField> {
 
     if (!mounted) return;
 
+    print('[_AddressSearchField] Got ${suggestions.length} suggestions');
+
     setState(() {
       _isSearching = false;
       _suggestions = suggestions;
     });
 
     if (suggestions.isNotEmpty) {
+      print('[_AddressSearchField] Showing overlay with ${suggestions.length} suggestions');
       _showOverlay();
     } else {
+      print('[_AddressSearchField] No suggestions, removing overlay');
       _removeOverlay();
     }
   }
@@ -469,9 +478,13 @@ class _AddressSearchFieldState extends State<_AddressSearchField> {
     _removeOverlay();
 
     final renderBox = context.findRenderObject() as RenderBox?;
-    if (renderBox == null) return;
+    if (renderBox == null) {
+      print('[_AddressSearchField] RenderBox is null, cannot show overlay');
+      return;
+    }
 
     final size = renderBox.size;
+    print('[_AddressSearchField] Creating overlay at size: ${size.width} x ${size.height}');
 
     _overlayEntry = OverlayEntry(
       builder: (context) => Positioned(
@@ -558,6 +571,7 @@ class _AddressSearchFieldState extends State<_AddressSearchField> {
     );
 
     Overlay.of(context).insert(_overlayEntry!);
+    print('[_AddressSearchField] Overlay inserted successfully');
   }
 
   void _onSuggestionSelected(PlaceSuggestion suggestion) async {
@@ -635,10 +649,15 @@ class _AddressSearchFieldState extends State<_AddressSearchField> {
           color: ColorConstant.samantic,
         ),
         onChanged: (value) {
-          // Debounce search
-          Future.delayed(Duration(milliseconds: 800), () {
-            if (widget.controller.addressSearchController.text == value) {
+          // Cancel previous timer
+          _debounceTimer?.cancel();
+          
+          // Start new timer
+          _debounceTimer = Timer(Duration(milliseconds: 800), () {
+            if (value.isNotEmpty && mounted) {
               _performSearch(value);
+            } else {
+              _removeOverlay();
             }
           });
         },
