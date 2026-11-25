@@ -268,19 +268,35 @@ class BankAccountView extends GetView<BankAccountController> {
                     // Payout schedule info
                     if (controller.accountName.value.isNotEmpty) ...[
                       SizedBox(height: 24.h),
-                      Text(
-                        'Payout schedule:',
-                        style: TextStyle(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w600,
-                          color: ColorConstant.samantic,
+                      Container(
+                        padding: EdgeInsets.all(16.w),
+                        decoration: BoxDecoration(
+                          color: ColorConstant.white,
+                          borderRadius: BorderRadius.circular(12.r),
+                          border: Border.all(
+                            color: ColorConstant.greyCard,
+                            width: 1,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Payout schedule:',
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w600,
+                                color: ColorConstant.samantic,
+                              ),
+                            ),
+                            SizedBox(height: 12.h),
+                            _PayoutInfoItem('Weekly payouts every Thursday'),
+                            _PayoutInfoItem('Funds arrive in 1-2 business days'),
+                            _PayoutInfoItem('Minimum payout: ₦5,000'),
+                            _PayoutInfoItem('Instant payout available (fee applies)'),
+                          ],
                         ),
                       ),
-                      SizedBox(height: 8.h),
-                      _PayoutInfoItem('Weekly payouts every Thursday'),
-                      _PayoutInfoItem('Funds arrive in 1-2 business days'),
-                      _PayoutInfoItem('Minimum payout: ₦5,000'),
-                      _PayoutInfoItem('Instant payout available (fee applies)'),
                     ],
 
                     SizedBox(height: 80.h),
