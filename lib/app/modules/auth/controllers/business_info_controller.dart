@@ -445,7 +445,7 @@ class BusinessInfoController extends GetxController {
     }
     
     // Navigate to next step (logo stored locally if business doesn't exist yet)
-    Get.to(() => const BusinessLocationStepView());
+    moveToLocationStep();
   }
 
   Future<void> saveLocationAndContinue() async {
