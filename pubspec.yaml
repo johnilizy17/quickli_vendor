@@ -39,7 +39,6 @@ dependencies:
   uuid: ^4.6.0
   iconsax_plus: ^1.0.0
   google_maps_flutter: ^2.13.1
-  google_places_flutter: ^2.0.11
   country_picker: ^2.0.28
   # geocoding: ^2.1.1  # Temporarily disabled due to Android SDK issues
 

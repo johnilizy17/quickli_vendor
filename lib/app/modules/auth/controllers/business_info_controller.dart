@@ -6,6 +6,9 @@ import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../services/file_upload_service.dart';
 import '../../../services/registration_api_service.dart';
+import '../../../services/address_service.dart';
+import '../../../models/place_suggestion.dart';
+import '../../../models/place_details.dart';
 import '../views/business_details_step_view.dart';
 import '../views/business_logo_step_view.dart';
 import '../views/business_address_step_view.dart';
@@ -16,6 +19,7 @@ class BusinessInfoController extends GetxController {
   final formKey = GlobalKey<FormState>();
   final _fileUploadService = FileUploadService();
   final _apiService = RegistrationApiService();
+  final _addressService = AddressService();
 
   // Controllers
   final businessNameController = TextEditingController();
@@ -636,46 +640,76 @@ class BusinessInfoController extends GetxController {
   }
   
   // Address methods
-  void parseAndPopulateAddress(dynamic prediction) {
+  /// Search for address suggestions using backend API
+  Future<List<PlaceSuggestion>> searchAddress(String query, {String? state, String? country}) async {
+    if (query.trim().isEmpty) return [];
+    
     try {
-      // Get the full address description
-      final fullAddress = prediction.description ?? "";
+      final suggestions = await _addressService.autoCompleteAddress(
+        query: query,
+        state: state,
+        country: country,
+      );
+      
+      print('[ADDRESS] Found ${suggestions.length} suggestions for "$query"');
+      return suggestions;
+    } catch (e) {
+      print('[ADDRESS] Error searching address: $e');
+      return [];
+    }
+  }
+  
+  /// Get place details and populate address fields
+  Future<void> getPlaceDetailsAndPopulate(String placeId) async {
+    try {
+      isLoading.value = true;
+      
+      final details = await _addressService.getPlaceDetails(placeId);
+      
+      if (details == null) {
+        Get.snackbar(
+          'Error',
+          'Failed to get address details',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.orange,
+          colorText: Colors.white,
+        );
+        return;
+      }
       
       // Store coordinates
-      if (prediction.lat != null && prediction.lng != null) {
-        currentLat.value = double.parse(prediction.lat.toString());
-        currentLng.value = double.parse(prediction.lng.toString());
-        
+      if (details.lat != null && details.lng != null) {
+        currentLat.value = details.lat!;
+        currentLng.value = details.lng!;
         print('[ADDRESS] Coordinates: ${currentLat.value}, ${currentLng.value}');
       }
       
-      // Parse address components
-      // The description usually comes in format: "Street, Area, City, State, Country"
-      List<String> parts = fullAddress.split(',').map((e) => e.trim()).toList();
-      
-      if (parts.isNotEmpty) {
-        // First part is usually the street address
-        streetAddressController.text = parts[0];
-        
-        // Try to find city and state
-        if (parts.length >= 3) {
-          // Usually: Street, Area, City, State
-          cityController.text = parts[parts.length - 3].trim();
-          stateController.text = parts[parts.length - 2].trim();
-        } else if (parts.length == 2) {
-          cityController.text = parts[1].trim();
-        }
-        
-        print('[ADDRESS] Parsed - Street: ${streetAddressController.text}');
-        print('[ADDRESS] Parsed - City: ${cityController.text}');
-        print('[ADDRESS] Parsed - State: ${stateController.text}');
+      // Populate fields from place details
+      if (details.street != null && details.street!.isNotEmpty) {
+        streetAddressController.text = details.street!;
       }
       
-      // Update the registered address
-      registeredAddress.value = fullAddress;
+      if (details.city != null && details.city!.isNotEmpty) {
+        cityController.text = details.city!;
+      }
+      
+      if (details.state != null && details.state!.isNotEmpty) {
+        stateController.text = details.state!;
+      }
+      
+      if (details.postalCode != null && details.postalCode!.isNotEmpty) {
+        postalCodeController.text = details.postalCode!;
+      }
+      
+      // Update registered address
+      registeredAddress.value = details.formattedAddress;
       
       // Trigger validation
       _validateAddressForm();
+      
+      print('[ADDRESS] Parsed - Street: ${streetAddressController.text}');
+      print('[ADDRESS] Parsed - City: ${cityController.text}');
+      print('[ADDRESS] Parsed - State: ${stateController.text}');
       
       // Show success message
       Get.snackbar(
@@ -687,14 +721,16 @@ class BusinessInfoController extends GetxController {
         colorText: Colors.white,
       );
     } catch (e) {
-      print('[ADDRESS] Error parsing address: $e');
+      print('[ADDRESS] Error getting place details: $e');
       Get.snackbar(
         'Error',
-        'Failed to parse address. Please enter manually.',
+        'Failed to load address details',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.orange,
         colorText: Colors.white,
       );
+    } finally {
+      isLoading.value = false;
     }
   }
   

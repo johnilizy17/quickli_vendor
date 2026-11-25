@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:google_places_flutter/google_places_flutter.dart';
-import 'package:google_places_flutter/model/prediction.dart';
 import '../../../constants/color_constant.dart';
-import '../../../constants/api_constant.dart';
+import '../../../models/place_suggestion.dart';
 import '../controllers/business_info_controller.dart';
 
 class BusinessAddressStepView extends GetView<BusinessInfoController> {
@@ -78,96 +76,8 @@ class BusinessAddressStepView extends GetView<BusinessInfoController> {
                   ),
                   SizedBox(height: 24.h),
 
-                  // Google Places Autocomplete Search
-                  GooglePlaceAutoCompleteTextField(
-                    textEditingController: controller.addressSearchController,
-                    googleAPIKey: ApiConstant.googleMapsApiKey,
-                    inputDecoration: InputDecoration(
-                      hintText: 'Search for your address...',
-                      hintStyle: TextStyle(
-                        fontSize: 14.sp,
-                        color: ColorConstant.darkGrey,
-                      ),
-                      filled: true,
-                      fillColor: ColorConstant.greyCard,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                        borderSide: BorderSide.none,
-                      ),
-                      prefixIcon: Icon(
-                        Icons.search,
-                        size: 20.sp,
-                        color: ColorConstant.darkGrey,
-                      ),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                        vertical: 14.h,
-                      ),
-                    ),
-                    debounceTime: 800,
-                    countries: ["ng"], // Restrict to Nigeria
-                    isLatLngRequired: true,
-                    getPlaceDetailWithLatLng: (Prediction prediction) {
-                      print("Place: ${prediction.description}");
-                      print("Lat: ${prediction.lat}, Lng: ${prediction.lng}");
-                      
-                      // Parse and populate the address fields
-                      controller.parseAndPopulateAddress(prediction);
-                    },
-                    itemClick: (Prediction prediction) {
-                      controller.addressSearchController.text = prediction.description ?? "";
-                      controller.addressSearchController.selection = TextSelection.fromPosition(
-                        TextPosition(offset: prediction.description?.length ?? 0),
-                      );
-                    },
-                    seperatedBuilder: Divider(
-                      height: 1,
-                      color: Colors.grey.shade200,
-                    ),
-                    containerHorizontalPadding: 0,
-                    itemBuilder: (context, index, Prediction prediction) {
-                      return Container(
-                        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(
-                              Icons.location_on_outlined,
-                              color: ColorConstant.brandColor,
-                              size: 20.sp,
-                            ),
-                            SizedBox(width: 12.w),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    prediction.structuredFormatting?.mainText ?? "",
-                                    style: TextStyle(
-                                      fontSize: 14.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: ColorConstant.samantic,
-                                    ),
-                                  ),
-                                  if (prediction.structuredFormatting?.secondaryText != null) ...[
-                                    SizedBox(height: 2.h),
-                                    Text(
-                                      prediction.structuredFormatting!.secondaryText!,
-                                      style: TextStyle(
-                                        fontSize: 12.sp,
-                                        color: ColorConstant.darkGrey,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                    isCrossBtnShown: true,
-                  ),
+                  // Address Search Field with Custom Autocomplete
+                  _AddressSearchField(controller: controller),
                   SizedBox(height: 16.h),
 
                   // Or divider
@@ -416,7 +326,7 @@ class BusinessAddressStepView extends GetView<BusinessInfoController> {
                       borderRadius: BorderRadius.circular(12.r),
                     ),
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Icon(
                           Icons.location_on,
@@ -504,6 +414,234 @@ class BusinessAddressStepView extends GetView<BusinessInfoController> {
             );
           }),
         ),
+      ),
+    );
+  }
+}
+
+// Custom Address Search Widget with Overlay
+class _AddressSearchField extends StatefulWidget {
+  final BusinessInfoController controller;
+
+  const _AddressSearchField({required this.controller});
+
+  @override
+  State<_AddressSearchField> createState() => _AddressSearchFieldState();
+}
+
+class _AddressSearchFieldState extends State<_AddressSearchField> {
+  final LayerLink _layerLink = LayerLink();
+  OverlayEntry? _overlayEntry;
+  bool _isSearching = false;
+  List<PlaceSuggestion> _suggestions = [];
+
+  @override
+  void dispose() {
+    _removeOverlay();
+    super.dispose();
+  }
+
+  void _removeOverlay() {
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+  }
+
+  Future<void> _performSearch(String query) async {
+    if (query.trim().isEmpty) {
+      _removeOverlay();
+      return;
+    }
+
+    setState(() {
+      _isSearching = true;
+    });
+
+    final suggestions = await widget.controller.searchAddress(query, country: 'Nigeria');
+
+    if (!mounted) return;
+
+    setState(() {
+      _isSearching = false;
+      _suggestions = suggestions;
+    });
+
+    if (suggestions.isNotEmpty) {
+      _showOverlay();
+    } else {
+      _removeOverlay();
+    }
+  }
+
+  void _showOverlay() {
+    _removeOverlay();
+
+    final renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+
+    final size = renderBox.size;
+
+    _overlayEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        width: size.width,
+        child: CompositedTransformFollower(
+          link: _layerLink,
+          showWhenUnlinked: false,
+          offset: Offset(0, size.height + 4.h),
+          child: Material(
+            elevation: 4,
+            borderRadius: BorderRadius.circular(12.r),
+            child: Container(
+              constraints: BoxConstraints(maxHeight: 250.h),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(
+                  color: Colors.grey.shade200,
+                  width: 1,
+                ),
+              ),
+              child: ListView.separated(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                itemCount: _suggestions.length,
+                separatorBuilder: (_, __) => Divider(
+                  height: 1,
+                  color: Colors.grey.shade200,
+                ),
+                itemBuilder: (context, index) {
+                  final suggestion = _suggestions[index];
+                  return InkWell(
+                    onTap: () => _onSuggestionSelected(suggestion),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 12.h,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            color: ColorConstant.brandColor,
+                            size: 20.sp,
+                          ),
+                          SizedBox(width: 12.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  suggestion.mainText,
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: ColorConstant.samantic,
+                                  ),
+                                ),
+                                if (suggestion.secondaryText.isNotEmpty) ...[
+                                  SizedBox(height: 2.h),
+                                  Text(
+                                    suggestion.secondaryText,
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      color: ColorConstant.darkGrey,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    Overlay.of(context).insert(_overlayEntry!);
+  }
+
+  void _onSuggestionSelected(PlaceSuggestion suggestion) async {
+    _removeOverlay();
+    widget.controller.addressSearchController.text = suggestion.mainText;
+    
+    // Get place details and populate fields
+    await widget.controller.getPlaceDetailsAndPopulate(suggestion.placeId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CompositedTransformTarget(
+      link: _layerLink,
+      child: TextField(
+        controller: widget.controller.addressSearchController,
+        decoration: InputDecoration(
+          hintText: 'Search for your address...',
+          hintStyle: TextStyle(
+            fontSize: 14.sp,
+            color: ColorConstant.darkGrey,
+          ),
+          filled: true,
+          fillColor: ColorConstant.greyCard,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12.r),
+            borderSide: BorderSide.none,
+          ),
+          prefixIcon: Icon(
+            Icons.search,
+            size: 20.sp,
+            color: ColorConstant.darkGrey,
+          ),
+          suffixIcon: _isSearching
+              ? Padding(
+                  padding: EdgeInsets.all(12.w),
+                  child: SizedBox(
+                    width: 20.w,
+                    height: 20.w,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        ColorConstant.brandColor,
+                      ),
+                    ),
+                  ),
+                )
+              : widget.controller.addressSearchController.text.isNotEmpty
+                  ? IconButton(
+                      icon: Icon(
+                        Icons.clear,
+                        size: 20.sp,
+                        color: ColorConstant.darkGrey,
+                      ),
+                      onPressed: () {
+                        widget.controller.addressSearchController.clear();
+                        _removeOverlay();
+                      },
+                    )
+                  : null,
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: 16.w,
+            vertical: 14.h,
+          ),
+        ),
+        style: TextStyle(
+          fontSize: 14.sp,
+          color: ColorConstant.samantic,
+        ),
+        onChanged: (value) {
+          // Debounce search
+          Future.delayed(Duration(milliseconds: 800), () {
+            if (widget.controller.addressSearchController.text == value) {
+              _performSearch(value);
+            }
+          });
+        },
       ),
     );
   }
