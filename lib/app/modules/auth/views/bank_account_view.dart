@@ -62,11 +62,10 @@ class BankAccountView extends GetView<BankAccountController> {
             child: Form(
               key: controller.formKey,
               child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                padding: EdgeInsets.only(left: 20.w, right: 20.w, top: 8.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    
                     // Section Title
                     Text(
                       'Payouts account details',
