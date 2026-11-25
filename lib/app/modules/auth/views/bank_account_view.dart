@@ -18,7 +18,7 @@ class BankAccountView extends GetView<BankAccountController> {
           // Header with SafeArea
           SafeArea(
             child: Padding(
-              padding: EdgeInsets.only(left: 20.w, right: 20.w, top: 20.h, bottom: 8.h),
+              padding: EdgeInsets.only(left: 20.w, right: 20.w, top: 20.h, bottom: 4.h),
               child: Row(
                 children: [
                   GestureDetector(
@@ -62,7 +62,7 @@ class BankAccountView extends GetView<BankAccountController> {
             child: Form(
               key: controller.formKey,
               child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
