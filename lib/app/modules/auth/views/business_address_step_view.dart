@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:google_places_flutter/google_places_flutter.dart';
+import 'package:google_places_flutter/model/prediction.dart';
 import '../../../constants/color_constant.dart';
+import '../../../constants/api_constant.dart';
 import '../controllers/business_info_controller.dart';
 
 class BusinessAddressStepView extends GetView<BusinessInfoController> {
@@ -75,39 +78,95 @@ class BusinessAddressStepView extends GetView<BusinessInfoController> {
                   ),
                   SizedBox(height: 24.h),
 
-                  // Address Search Field
-                  GestureDetector(
-                    onTap: () => controller.openAddressSearch(),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-                      decoration: BoxDecoration(
-                        color: ColorConstant.greyCard,
-                        borderRadius: BorderRadius.circular(12.r),
-                        border: Border.all(
-                          color: Colors.grey.shade300,
-                          width: 1,
-                        ),
+                  // Google Places Autocomplete Search
+                  GooglePlaceAutoCompleteTextField(
+                    textEditingController: controller.addressSearchController,
+                    googleAPIKey: ApiConstant.googleMapsApiKey,
+                    inputDecoration: InputDecoration(
+                      hintText: 'Search for your address...',
+                      hintStyle: TextStyle(
+                        fontSize: 14.sp,
+                        color: ColorConstant.darkGrey,
                       ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.search,
-                            size: 20.sp,
-                            color: ColorConstant.darkGrey,
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Text(
-                              'Search for your address...',
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                color: ColorConstant.darkGrey,
-                              ),
-                            ),
-                          ),
-                        ],
+                      filled: true,
+                      fillColor: ColorConstant.greyCard,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                        borderSide: BorderSide.none,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.search,
+                        size: 20.sp,
+                        color: ColorConstant.darkGrey,
+                      ),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 14.h,
                       ),
                     ),
+                    debounceTime: 800,
+                    countries: ["ng"], // Restrict to Nigeria
+                    isLatLngRequired: true,
+                    getPlaceDetailWithLatLng: (Prediction prediction) {
+                      print("Place: ${prediction.description}");
+                      print("Lat: ${prediction.lat}, Lng: ${prediction.lng}");
+                      
+                      // Parse and populate the address fields
+                      controller.parseAndPopulateAddress(prediction);
+                    },
+                    itemClick: (Prediction prediction) {
+                      controller.addressSearchController.text = prediction.description ?? "";
+                      controller.addressSearchController.selection = TextSelection.fromPosition(
+                        TextPosition(offset: prediction.description?.length ?? 0),
+                      );
+                    },
+                    seperatedBuilder: Divider(
+                      height: 1,
+                      color: Colors.grey.shade200,
+                    ),
+                    containerHorizontalPadding: 0,
+                    itemBuilder: (context, index, Prediction prediction) {
+                      return Container(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.location_on_outlined,
+                              color: ColorConstant.brandColor,
+                              size: 20.sp,
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    prediction.structuredFormatting?.mainText ?? "",
+                                    style: TextStyle(
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: ColorConstant.samantic,
+                                    ),
+                                  ),
+                                  if (prediction.structuredFormatting?.secondaryText != null) ...[
+                                    SizedBox(height: 2.h),
+                                    Text(
+                                      prediction.structuredFormatting!.secondaryText!,
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        color: ColorConstant.darkGrey,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                    isCrossBtnShown: true,
                   ),
                   SizedBox(height: 16.h),
 
@@ -409,9 +468,7 @@ class BusinessAddressStepView extends GetView<BusinessInfoController> {
             ],
           ),
           child: Obx(() {
-            final isDisabled = controller.streetAddressController.text.trim().isEmpty ||
-                              controller.cityController.text.trim().isEmpty ||
-                              controller.stateController.text.trim().isEmpty ||
+            final isDisabled = !controller.isAddressFormValid.value || 
                               controller.isLoading.value;
             
             return GestureDetector(

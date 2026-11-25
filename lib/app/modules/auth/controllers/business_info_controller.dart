@@ -21,6 +21,7 @@ class BusinessInfoController extends GetxController {
   final businessNameController = TextEditingController();
   final businessPhoneController = TextEditingController();
   final businessEmailController = TextEditingController();
+  final addressSearchController = TextEditingController();
   final streetAddressController = TextEditingController();
   final apartmentController = TextEditingController();
   final cityController = TextEditingController();
@@ -44,6 +45,7 @@ class BusinessInfoController extends GetxController {
   
   // Form validation for business details
   final isBusinessDetailsValid = false.obs;
+  final isAddressFormValid = false.obs;
   
   // Location fields with map support
   final currentLat = 6.4281.obs;
@@ -76,6 +78,11 @@ class BusinessInfoController extends GetxController {
     // Add listeners for business details validation
     businessNameController.addListener(_validateBusinessDetails);
     descriptionController.addListener(_validateBusinessDetails);
+    
+    // Add listeners for address form validation
+    streetAddressController.addListener(_validateAddressForm);
+    cityController.addListener(_validateAddressForm);
+    stateController.addListener(_validateAddressForm);
   }
   
   void _validateBusinessDetails() {
@@ -87,6 +94,14 @@ class BusinessInfoController extends GetxController {
     print('[VALIDATION] Business name filled: $isNameFilled');
     print('[VALIDATION] Description filled: $isDescriptionFilled');
     print('[VALIDATION] Form valid: ${isBusinessDetailsValid.value}');
+  }
+  
+  void _validateAddressForm() {
+    final isStreetFilled = streetAddressController.text.trim().isNotEmpty;
+    final isCityFilled = cityController.text.trim().isNotEmpty;
+    final isStateFilled = stateController.text.trim().isNotEmpty;
+    
+    isAddressFormValid.value = isStreetFilled && isCityFilled && isStateFilled;
   }
 
   Future<void> _initializeLocation() async {
@@ -621,14 +636,66 @@ class BusinessInfoController extends GetxController {
   }
   
   // Address methods
-  void openAddressSearch() {
-    // TODO: Implement Google Places API search
-    Get.snackbar(
-      'Coming Soon',
-      'Address search will be available soon. Please enter manually for now.',
-      snackPosition: SnackPosition.BOTTOM,
-      duration: Duration(seconds: 2),
-    );
+  void parseAndPopulateAddress(dynamic prediction) {
+    try {
+      // Get the full address description
+      final fullAddress = prediction.description ?? "";
+      
+      // Store coordinates
+      if (prediction.lat != null && prediction.lng != null) {
+        currentLat.value = double.parse(prediction.lat.toString());
+        currentLng.value = double.parse(prediction.lng.toString());
+        
+        print('[ADDRESS] Coordinates: ${currentLat.value}, ${currentLng.value}');
+      }
+      
+      // Parse address components
+      // The description usually comes in format: "Street, Area, City, State, Country"
+      List<String> parts = fullAddress.split(',').map((e) => e.trim()).toList();
+      
+      if (parts.isNotEmpty) {
+        // First part is usually the street address
+        streetAddressController.text = parts[0];
+        
+        // Try to find city and state
+        if (parts.length >= 3) {
+          // Usually: Street, Area, City, State
+          cityController.text = parts[parts.length - 3].trim();
+          stateController.text = parts[parts.length - 2].trim();
+        } else if (parts.length == 2) {
+          cityController.text = parts[1].trim();
+        }
+        
+        print('[ADDRESS] Parsed - Street: ${streetAddressController.text}');
+        print('[ADDRESS] Parsed - City: ${cityController.text}');
+        print('[ADDRESS] Parsed - State: ${stateController.text}');
+      }
+      
+      // Update the registered address
+      registeredAddress.value = fullAddress;
+      
+      // Trigger validation
+      _validateAddressForm();
+      
+      // Show success message
+      Get.snackbar(
+        'Address Found',
+        'Review and edit the details below if needed',
+        snackPosition: SnackPosition.BOTTOM,
+        duration: Duration(seconds: 2),
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
+    } catch (e) {
+      print('[ADDRESS] Error parsing address: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to parse address. Please enter manually.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.orange,
+        colorText: Colors.white,
+      );
+    }
   }
   
   void saveAddressAndMoveToMap() {
