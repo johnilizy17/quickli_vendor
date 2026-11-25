@@ -10,11 +10,13 @@ class PlaceSuggestion {
   });
 
   factory PlaceSuggestion.fromMap(Map<String, dynamic> map) {
-    return PlaceSuggestion(
-      placeId: map['place_id'] ?? '',
-      mainText: map['main_text'] ?? '',
-      secondaryText: map['secondary_text'] ?? '',
+    final suggestion = PlaceSuggestion(
+      placeId: map['placeId'] ?? map['place_id'] ?? '',
+      mainText: map['mainText'] ?? map['main_text'] ?? '',
+      secondaryText: map['secondaryText'] ?? map['secondary_text'] ?? '',
     );
+    print('[PlaceSuggestion] Parsed: ${suggestion.mainText} - ${suggestion.secondaryText}');
+    return suggestion;
   }
 
   Map<String, dynamic> toMap() {

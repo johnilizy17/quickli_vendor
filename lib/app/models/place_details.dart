@@ -23,15 +23,15 @@ class PlaceDetails {
 
   factory PlaceDetails.fromMap(Map<String, dynamic> map) {
     return PlaceDetails(
-      placeId: map['place_id'] ?? '',
-      formattedAddress: map['formatted_address'] ?? '',
-      lat: map['lat']?.toDouble(),
-      lng: map['lng']?.toDouble(),
+      placeId: map['placeId'] ?? map['place_id'] ?? '',
+      formattedAddress: map['formattedAddress'] ?? map['formatted_address'] ?? map['address'] ?? '',
+      lat: (map['lat'] ?? map['latitude'])?.toDouble(),
+      lng: (map['lng'] ?? map['longitude'])?.toDouble(),
       street: map['street'],
       city: map['city'],
       state: map['state'],
       country: map['country'],
-      postalCode: map['postal_code'],
+      postalCode: map['postalCode'] ?? map['postal_code'] ?? map['zipCode'] ?? map['zip_code'],
     );
   }
 
