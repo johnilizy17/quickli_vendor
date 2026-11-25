@@ -270,7 +270,7 @@ class BankAccountView extends GetView<BankAccountController> {
                       Container(
                         padding: EdgeInsets.all(16.w),
                         decoration: BoxDecoration(
-                          color: ColorConstant.white,
+                          color: ColorConstant.greyCard,
                           borderRadius: BorderRadius.circular(12.r),
                           border: Border.all(
                             color: ColorConstant.greyCard,

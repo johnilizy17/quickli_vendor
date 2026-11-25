@@ -8,6 +8,7 @@ import '../../../services/file_upload_service.dart';
 import '../../../services/registration_api_service.dart';
 import '../views/business_details_step_view.dart';
 import '../views/business_logo_step_view.dart';
+import '../views/business_address_step_view.dart';
 import '../views/business_location_step_view.dart';
 import '../views/business_evidence_step_view.dart';
 
@@ -21,6 +22,7 @@ class BusinessInfoController extends GetxController {
   final businessPhoneController = TextEditingController();
   final businessEmailController = TextEditingController();
   final streetAddressController = TextEditingController();
+  final apartmentController = TextEditingController();
   final cityController = TextEditingController();
   final stateController = TextEditingController();
   final postalCodeController = TextEditingController();
@@ -605,11 +607,73 @@ class BusinessInfoController extends GetxController {
   }
 
   void moveToLocationStep() {
+    // Now goes to address input first
+    Get.to(() => const BusinessAddressStepView());
+  }
+  
+  void moveToMapConfirmation() {
+    // This goes to the actual map view
     Get.to(() => const BusinessLocationStepView());
   }
 
   void moveToEvidenceStep() {
     Get.to(() => const BusinessEvidenceStepView());
+  }
+  
+  // Address methods
+  void openAddressSearch() {
+    // TODO: Implement Google Places API search
+    Get.snackbar(
+      'Coming Soon',
+      'Address search will be available soon. Please enter manually for now.',
+      snackPosition: SnackPosition.BOTTOM,
+      duration: Duration(seconds: 2),
+    );
+  }
+  
+  void saveAddressAndMoveToMap() {
+    // Validate required fields
+    if (streetAddressController.text.trim().isEmpty) {
+      Get.snackbar(
+        'Missing Information',
+        'Please enter your street address',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+    
+    if (cityController.text.trim().isEmpty) {
+      Get.snackbar(
+        'Missing Information',
+        'Please enter your city',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+    
+    if (stateController.text.trim().isEmpty) {
+      Get.snackbar(
+        'Missing Information',
+        'Please enter your state',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+    
+    // Build full address
+    final fullAddress = [
+      streetAddressController.text.trim(),
+      if (apartmentController.text.trim().isNotEmpty) apartmentController.text.trim(),
+      cityController.text.trim(),
+      stateController.text.trim(),
+    ].join(', ');
+    
+    registeredAddress.value = fullAddress;
+    
+    print('[ADDRESS] Saved address: $fullAddress');
+    
+    // Move to map confirmation
+    moveToMapConfirmation();
   }
 
   // Logo methods
