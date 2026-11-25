@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import '../../../constants/color_constant.dart';
+import '../../../constants/image_constant.dart';
 import '../../../models/place_suggestion.dart';
 import '../controllers/business_info_controller.dart';
 
@@ -584,10 +586,17 @@ class _AddressSearchFieldState extends State<_AddressSearchField> {
             borderRadius: BorderRadius.circular(12.r),
             borderSide: BorderSide.none,
           ),
-          prefixIcon: Icon(
-            Icons.search,
-            size: 20.sp,
-            color: ColorConstant.darkGrey,
+          prefixIcon: Padding(
+            padding: EdgeInsets.all(12.w),
+            child: SvgPicture.asset(
+              ImageConstant.mapSearch,
+              width: 18.w,
+              height: 18.h,
+              colorFilter: ColorFilter.mode(
+                ColorConstant.darkGrey,
+                BlendMode.srcIn,
+              ),
+            ),
           ),
           suffixIcon: _isSearching
               ? Padding(
