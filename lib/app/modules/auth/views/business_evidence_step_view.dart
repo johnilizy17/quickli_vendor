@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../constants/color_constant.dart';
+import '../../../routes/app_pages.dart';
 import '../controllers/business_info_controller.dart';
 import 'dart:io';
 
@@ -21,7 +22,7 @@ class BusinessEvidenceStepView extends GetView<BusinessInfoController> {
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: () => Get.back(),
+                    onTap: () => Get.offNamed(Routes.BUSINESS_DOCS),
                     child: Icon(
                       Icons.arrow_back_ios,
                       size: 20.sp,
@@ -34,7 +35,7 @@ class BusinessEvidenceStepView extends GetView<BusinessInfoController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Business2 information',
+                          'Business information',
                           style: TextStyle(
                             fontSize: 16.sp,
                             fontWeight: FontWeight.w600,
