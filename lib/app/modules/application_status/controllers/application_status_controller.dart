@@ -159,15 +159,37 @@ class ApplicationStatusController extends GetxController {
   final businessData = Rx<Map<String, dynamic>?>(null);
 
   Future<void> loadBusinessData() async {
-    // Alias for loadApplicationStatus
-    await loadApplicationStatus();
-    
-    // Populate businessData for review page
-    if (status.value == 'pending' || status.value == 'approved' || status.value == 'rejected') {
-      final response = await _apiService.getVendorBusiness();
+    try {
+      isLoading.value = true;
+      print('[ApplicationStatus] Loading business data for review...');
+      
+      // Use review endpoint to get comprehensive data
+      final response = await _apiService.getVendorBusinessForReview();
+      
       if (response != null) {
-        businessData.value = response['data'] ?? response;
+        // Handle different response formats
+        if (response['data'] != null) {
+          businessData.value = response['data'];
+        } else if (response['_id'] != null) {
+          businessData.value = response;
+        }
+        
+        print('[ApplicationStatus] ✅ Business data loaded for review');
+        
+        // Log company type for debugging
+        if (businessData.value != null) {
+          final docs = businessData.value!['documents'];
+          final isRegistered = docs?['isRegisteredCompany'] ?? businessData.value!['isRegisteredCompany'];
+          print('[ApplicationStatus] Company Type: ${isRegistered == true ? "Registered" : "Single Proprietor"}');
+        }
+      } else {
+        print('[ApplicationStatus] ⚠️ No business data received');
       }
+      
+      isLoading.value = false;
+    } catch (e) {
+      print('[ApplicationStatus] ❌ Error loading business data: $e');
+      isLoading.value = false;
     }
   }
 

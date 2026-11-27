@@ -100,8 +100,8 @@ class ReviewApplicationView extends GetView<ApplicationStatusController> {
                 title: 'Business Information',
                 onEdit: () => Get.toNamed('/business-info'),
                 children: [
-                  _buildInfoRow('Name', business['businessName'] ?? 'Not provided'),
-                  _buildInfoRow('Type', business['businessType'] ?? 'Not provided'),
+                  _buildInfoRow('Name', business['businessName'] ?? business['name'] ?? 'Not provided'),
+                  _buildInfoRow('Type', _getCompanyType(business)),
                   _buildInfoRow('LGN', business['lgn'] ?? 'Uploaded ✓'),
                   _buildInfoRow('Cover', business['coverPhoto'] != null ? 'Uploaded ✓' : 'Not uploaded'),
                 ],
@@ -383,5 +383,27 @@ class ReviewApplicationView extends GetView<ApplicationStatusController> {
     }
     
     return 'Uploaded ✓'; // Default to uploaded for demo
+  }
+
+  String _getCompanyType(Map<String, dynamic>? business) {
+    if (business == null) return 'Not provided';
+    
+    // Check documents object first
+    final docs = business['documents'];
+    if (docs != null && docs['isRegisteredCompany'] != null) {
+      return docs['isRegisteredCompany'] == true ? 'Registered Company' : 'Single Proprietor';
+    }
+    
+    // Check root level
+    if (business['isRegisteredCompany'] != null) {
+      return business['isRegisteredCompany'] == true ? 'Registered Company' : 'Single Proprietor';
+    }
+    
+    // Fallback to business type if available
+    if (business['businessType'] != null) {
+      return business['businessType'].toString();
+    }
+    
+    return 'Not provided';
   }
 }
