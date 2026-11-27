@@ -101,8 +101,8 @@ class ReviewApplicationView extends GetView<ApplicationStatusController> {
                 onEdit: () => Get.toNamed('/business-info'),
                 children: [
                   _buildInfoRow('Name', business['businessName'] ?? business['name'] ?? 'Not provided'),
-                  _buildInfoRow('Type', _getCompanyType(business)),
-                  _buildInfoRow('LGN', business['lgn'] ?? 'Uploaded ✓'),
+                  _buildInfoRow('Category', _getBusinessCategory(business)),
+                  _buildInfoRow('Company Type', _getCompanyType(business)),
                   _buildInfoRow('Cover', business['coverPhoto'] != null ? 'Uploaded ✓' : 'Not uploaded'),
                 ],
               ),
@@ -402,6 +402,25 @@ class ReviewApplicationView extends GetView<ApplicationStatusController> {
     // Fallback to business type if available
     if (business['businessType'] != null) {
       return business['businessType'].toString();
+    }
+    
+    return 'Not provided';
+  }
+
+  String _getBusinessCategory(Map<String, dynamic>? business) {
+    if (business == null) return 'Not provided';
+    
+    // Check for businessCategory field
+    if (business['businessCategory'] != null) {
+      final category = business['businessCategory'].toString().toLowerCase();
+      // Capitalize first letter
+      return category[0].toUpperCase() + category.substring(1);
+    }
+    
+    // Fallback to category field
+    if (business['category'] != null) {
+      final category = business['category'].toString().toLowerCase();
+      return category[0].toUpperCase() + category.substring(1);
     }
     
     return 'Not provided';
