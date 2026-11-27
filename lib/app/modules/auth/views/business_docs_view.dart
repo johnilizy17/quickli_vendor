@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../constants/color_constant.dart';
 import '../../../routes/app_pages.dart';
+import '../../../store/registration_state_store.dart';
 import '../controllers/business_docs_controller.dart';
 import '../controllers/business_info_controller.dart';
 import '../../owner_verification/controllers/owner_verification_controller.dart';
@@ -11,7 +12,6 @@ import '../../business_documents/controllers/business_documents_controller.dart'
 import '../../business_documents/views/business_documents_upload_view.dart';
 import '../controllers/bank_account_controller.dart';
 import 'business_type_selection_view.dart';
-import 'kyc_documents_view.dart';
 import 'bank_account_view.dart';
 
 class BusinessDocsView extends GetView<BusinessDocsController> {
@@ -19,7 +19,8 @@ class BusinessDocsView extends GetView<BusinessDocsController> {
 
   String get _backRoute {
     final args = Get.arguments;
-    if (args is Map && args['fromOutletSelection'] == true) {
+    if (RegistrationStateStore.to.fromOutletSelection.value ||
+        (args is Map && args['fromOutletSelection'] == true)) {
       return Routes.OUTLET_SELECTION;
     }
     return '/auth';
@@ -171,12 +172,20 @@ class BusinessDocsView extends GetView<BusinessDocsController> {
                       subtitle: 'Type, name, logo, and address',
                       status: controller.businessInfoStatus.value,
                       onTap: () async {
-                        // Initialize BusinessInfoController before navigation
-                        Get.put(BusinessInfoController());
+                        if (Get.isRegistered<BusinessInfoController>()) {
+                          Get.delete<BusinessInfoController>();
+                        }
+                        final infoController = Get.put(BusinessInfoController());
+                        infoController.configure(
+                          outletId: controller.outletId.value,
+                          businessId: controller.businessId.value,
+                          cleanSheet: controller.isCleanSheet.value,
+                        );
+                        await infoController.loadSavedData();
                         await Get.to(() => const BusinessTypeSelectionView());
-                        
+
                         // Refresh verification status when returning
-                        controller.loadSavedData();
+                        await controller.loadSavedData();
                       },
                     )),
                     SizedBox(height: 12.h),
@@ -192,6 +201,8 @@ class BusinessDocsView extends GetView<BusinessDocsController> {
                       onTap: () async {
                         print('[BusinessDocs] Owner verification tapped');
                         try {
+                          final docsRoute = Get.rawRoute;
+
                           // Clean up any existing controller
                           if (Get.isRegistered<OwnerVerificationController>()) {
                             print('[BusinessDocs] Removing existing controller...');
@@ -200,6 +211,13 @@ class BusinessDocsView extends GetView<BusinessDocsController> {
                           
                           print('[BusinessDocs] Creating OwnerVerificationController...');
                           final ownerController = Get.put(OwnerVerificationController());
+                          ownerController.onSubmitted = () {
+                            if (docsRoute != null) {
+                              Get.until((route) => identical(route, docsRoute) || route.isFirst);
+                            } else {
+                              Get.until((route) => route.isFirst);
+                            }
+                          };
                           print('[BusinessDocs] Controller created: ${ownerController.runtimeType}');
                           
                           print('[BusinessDocs] Navigating to IdTypeSelectionView...');
@@ -273,11 +291,14 @@ class BusinessDocsView extends GetView<BusinessDocsController> {
                       subtitle: 'Payout bank account submission',
                       status: controller.bankAccountStatus.value,
                       onTap: () async {
+                        if (Get.isRegistered<BankAccountController>()) {
+                          Get.delete<BankAccountController>();
+                        }
                         Get.put(BankAccountController());
                         await Get.to(() => const BankAccountView());
                         
                         // Refresh verification status when returning
-                        controller.loadSavedData();
+                        await controller.loadSavedData();
                       },
                     )),
 

@@ -7,6 +7,9 @@ import '../../../services/registration_api_service.dart';
 import '../../auth/controllers/business_info_controller.dart';
 
 class OwnerVerificationController extends GetxController {
+  VoidCallback? onSubmitted;
+  bool _isClosed = false;
+
   final formKey = GlobalKey<FormState>();
   final _fileUploadService = FileUploadService();
   final _apiService = RegistrationApiService();
@@ -41,6 +44,7 @@ class OwnerVerificationController extends GetxController {
 
   @override
   void onClose() {
+    _isClosed = true;
     fullNameController.dispose();
     dobController.dispose();
     idNumberController.dispose();
@@ -68,6 +72,7 @@ class OwnerVerificationController extends GetxController {
       // Get vendor business from API to load all data
       print('[OWNER VERIFICATION] 📡 Fetching business data from API...');
       final response = await _apiService.getVendorBusiness();
+      if (_isClosed) return;
       print('[OWNER VERIFICATION] 📥 API Response received: ${response != null ? "Success" : "Null"}');
       
       if (response == null) {
@@ -278,6 +283,7 @@ class OwnerVerificationController extends GetxController {
       if (businessId.value.isEmpty) {
         print('[OWNER VERIFICATION] Business ID empty, loading...');
         await loadSavedData();
+        if (_isClosed) return;
         
         if (businessId.value.isEmpty) {
           throw Exception('Business ID not found. Please complete business information first.');
@@ -298,6 +304,7 @@ class OwnerVerificationController extends GetxController {
           idFrontFile.value!,
           folder: 'verification/id_front',
         );
+        if (_isClosed) return;
         
         if (idFrontUrl == null) {
           throw Exception('Failed to upload ID front');
@@ -317,6 +324,7 @@ class OwnerVerificationController extends GetxController {
           idBackFile.value!,
           folder: 'verification/id_back',
         );
+        if (_isClosed) return;
         
         if (idBackUrl == null) {
           throw Exception('Failed to upload ID back');
@@ -336,6 +344,7 @@ class OwnerVerificationController extends GetxController {
           selfieFile.value!,
           folder: 'verification/selfie',
         );
+        if (_isClosed) return;
 
         if (selfieUrl == null) {
           throw Exception('Failed to upload selfie');
@@ -374,6 +383,7 @@ class OwnerVerificationController extends GetxController {
       print('[OWNER VERIFICATION] Submitting data to API: ${data.toString()}');
       // Save to API using setupKycDetails
       final response = await _apiService.setupKycDetails(data);
+      if (_isClosed) return;
 
       if (response != null) {
         print('[OWNER VERIFICATION] ✅ API submission successful: ${response.toString()}');
@@ -384,6 +394,7 @@ class OwnerVerificationController extends GetxController {
           'businessId': businessId.value,
           'step': 'owner-verification',
         });
+        if (_isClosed) return;
         
         print('[OWNER VERIFICATION] ✅ Verification step marked complete');
         
@@ -398,10 +409,14 @@ class OwnerVerificationController extends GetxController {
           duration: Duration(seconds: 2),
         );
 
-        // Navigate back to business docs view (close all 4 steps)
-        await Future.delayed(Duration(seconds: 2));
         print('[OWNER VERIFICATION] Navigating back to business docs...');
-        Get.close(4); // Close: Preview -> Capture -> Back -> Front
+        final callback = onSubmitted;
+        onSubmitted = null;
+        if (callback != null) {
+          callback();
+        } else {
+          Get.until((route) => route.isFirst);
+        }
         
       } else {
         throw Exception('API returned null response');

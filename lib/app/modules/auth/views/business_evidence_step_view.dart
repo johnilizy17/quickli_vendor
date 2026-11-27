@@ -64,73 +64,6 @@ class BusinessEvidenceStepView extends GetView<BusinessInfoController> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Display selected business type
-                  Obx(() => controller.selectedBusinessCategory.value.isNotEmpty
-                      ? Container(
-                          padding: EdgeInsets.all(12.w),
-                          margin: EdgeInsets.only(bottom: 20.h),
-                          decoration: BoxDecoration(
-                            color: ColorConstant.fadedPurpleAccent,
-                            borderRadius: BorderRadius.circular(12.r),
-                            border: Border.all(
-                              color: ColorConstant.brandColor.withOpacity(0.3),
-                              width: 1,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 40.w,
-                                height: 40.w,
-                                decoration: BoxDecoration(
-                                  color: ColorConstant.brandColor.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(10.r),
-                                ),
-                                child: Icon(
-                                  controller.selectedBusinessCategory.value == 'restaurant'
-                                      ? Icons.restaurant_outlined
-                                      : Icons.shopping_basket_outlined,
-                                  color: ColorConstant.brandColor,
-                                  size: 20.sp,
-                                ),
-                              ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Business Type',
-                                      style: TextStyle(
-                                        fontSize: 11.sp,
-                                        color: ColorConstant.darkGrey,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    SizedBox(height: 2.h),
-                                    Text(
-                                      controller.selectedBusinessCategory.value == 'restaurant'
-                                          ? 'Restaurant'
-                                          : 'Grocery / Supermarket',
-                                      style: TextStyle(
-                                        fontSize: 15.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: ColorConstant.brandColor,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Icon(
-                                Icons.check_circle,
-                                color: ColorConstant.brandColor,
-                                size: 20.sp,
-                              ),
-                            ],
-                          ),
-                        )
-                      : const SizedBox.shrink()),
-
                   Text(
                     'Evidence Collection',
                     style: TextStyle(
@@ -331,6 +264,8 @@ class _PhotoUploadCard extends StatelessWidget {
                               );
                             },
                             errorBuilder: (context, error, stackTrace) {
+                              print('[IMAGE_ERROR] Failed to load: $imageUrl');
+                              print('[IMAGE_ERROR] Error: $error');
                               return Container(
                                 width: double.infinity,
                                 height: 120.h,

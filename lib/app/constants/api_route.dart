@@ -50,6 +50,8 @@ class ApiRoute {
   static const getEarnings       = '/vendors/earnings';
   static const getTransactions   = '/vendors/wallet/transactions';
   static const requestWithdrawal = '/vendors/wallet/withdraw';
+  static String outletCommissionDetail(String businessId, String outletId) =>
+      '/business/$businessId/outlets/$outletId/earnings/commission';
 
   // Notifications
   static String getNotifications(String businessId, String outletId) => 

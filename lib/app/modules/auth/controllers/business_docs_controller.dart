@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../services/file_upload_service.dart';
 import '../../../services/registration_api_service.dart';
 import '../../../routes/app_pages.dart';
+import '../../../store/registration_state_store.dart';
 
 class BusinessDocsController extends GetxController {
   final _fileUploadService = FileUploadService();
@@ -11,6 +12,8 @@ class BusinessDocsController extends GetxController {
 
   // Store businessId
   final businessId = ''.obs;
+  final outletId = ''.obs;
+  final isCleanSheet = false.obs;
   
   // CAC Number controller
   final cacNumberController = TextEditingController();
@@ -49,8 +52,21 @@ class BusinessDocsController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    _configureFlow();
     loadSavedData();
     calculateProgress();
+  }
+
+  void _configureFlow() {
+    final args = Get.arguments;
+    final store = RegistrationStateStore.to;
+    final hasExplicitOutlet = args is Map && args.containsKey('outletId');
+    final argOutletId = args is Map ? args['outletId']?.toString() : null;
+
+    outletId.value = argOutletId ??
+        (hasExplicitOutlet ? '' : store.selectedOutletId.value ?? '');
+    isCleanSheet.value =
+        (args is Map && args['cleanSheet'] == true) || store.cleanSheet.value;
   }
   
   @override
@@ -78,107 +94,64 @@ class BusinessDocsController extends GetxController {
   }
 
   Future<void> _checkVerificationStatus() async {
-    // Get vendor business and check verification status
+    if (isCleanSheet.value) {
+      businessId.value = '';
+      businessInfoStatus.value = 'not_started';
+      ownerVerificationStatus.value = 'not_started';
+      businessDocsStatus.value = 'not_started';
+      bankAccountStatus.value = 'not_started';
+      calculateProgress();
+      return;
+    }
+
     try {
       print('[BusinessDocs] Fetching verification status...');
-      final response = await _apiService.getVendorBusiness();
-      
-      if (response == null) {
-        print('[BusinessDocs] ⚠️ No response from API');
-        return;
-      }
-      
-      // Handle different response formats
-      Map<String, dynamic>? business;
-      
-      if (response['data'] != null) {
-        business = response['data'];
-      } else if (response['_id'] != null) {
-        business = response;
-      }
-      
+      final state = RegistrationStateStore.to;
+      final business = await state.refresh();
+
       if (business == null) {
         print('[BusinessDocs] ⚠️ No business data in response');
         return;
       }
-      
-      print('[BusinessDocs] ✅ Business data loaded: ${business['_id']}');
-      businessId.value = business['_id'];
-      
-      // Check verification steps completed
-      final verification = business['verification'];
-      print('[BusinessDocs] Verification data: $verification');
-      
-      if (verification != null) {
-        final stepsCompleted = verification['verificationStepsCompleted'] as List?;
-        print('[BusinessDocs] Steps completed: $stepsCompleted');
-        
-        if (stepsCompleted != null) {
-          if (stepsCompleted.contains('business-information')) {
-            print('[BusinessDocs] ✅ Business information completed');
-            businessInfoStatus.value = 'completed';
-          }
-          if (stepsCompleted.contains('owner-verification')) {
-            print('[BusinessDocs] ✅ Owner verification completed');
-            ownerVerificationStatus.value = 'completed';
-          }
-          
-          // Check kyc-upload step with additional validation
-          if (stepsCompleted.contains('kyc-upload')) {
-            // Validate that actual data exists before marking complete
-            final documents = business['documents'];
-            
-            print('[BusinessDocs] ========== DOCUMENT VALIDATION ==========');
-            print('[BusinessDocs] Full business object keys: ${business.keys.toList()}');
-            print('[BusinessDocs] Documents object: $documents');
-            print('[BusinessDocs] Documents type: ${documents.runtimeType}');
-            
-            bool hasTin = false;
-            if (documents != null) {
-              print('[BusinessDocs] Documents keys: ${documents.keys.toList()}');
-              if (documents['tin'] != null) {
-                final tinValue = documents['tin'].toString();
-                print('[BusinessDocs] TIN value: "$tinValue"');
-                hasTin = tinValue.isNotEmpty && tinValue != 'null';
-              }
-            }
-            
-            bool hasCacNumber = false;
-            if (documents != null) {
-              if (documents['cacNumber'] != null) {
-                final cacValue = documents['cacNumber'].toString();
-                print('[BusinessDocs] CAC Number value: "$cacValue"');
-                hasCacNumber = cacValue.isNotEmpty && cacValue != 'null';
-              }
-            }
-            
-            print('[BusinessDocs] Final Check - Has TIN: $hasTin, Has CAC Number: $hasCacNumber');
-            
-            // Only mark complete if at least one document number exists
-            if (hasTin || hasCacNumber) {
-              print('[BusinessDocs] ✅ KYC upload (Business documents) COMPLETED');
-              businessDocsStatus.value = 'completed';
-            } else {
-              print('[BusinessDocs] ⚠️ KYC step marked in API but no TIN/CAC data found');
-              print('[BusinessDocs] Documents submitted but values are empty or null');
-              businessDocsStatus.value = 'not_started';
-            }
-            print('[BusinessDocs] ==========================================');
-          } else {
-            print('[BusinessDocs] ⚠️ kyc-upload step NOT in completed steps');
-            businessDocsStatus.value = 'not_started';
-          }
-          
-          if (stepsCompleted.contains('bank-info-setup')) {
-            print('[BusinessDocs] ✅ Bank info completed');
-            bankAccountStatus.value = 'completed';
-          }
-        }
+
+      print('[BusinessDocs] ✅ Business data loaded: ${state.businessId.value}');
+      businessId.value = state.businessId.value;
+
+      final stepsCompleted = state.stepsCompleted.toList();
+      print('[BusinessDocs] Steps completed: $stepsCompleted');
+
+      businessInfoStatus.value =
+          state.hasBusinessInformation ? 'completed' : 'not_started';
+      ownerVerificationStatus.value =
+          state.hasOwnerVerification ? 'completed' : 'not_started';
+      bankAccountStatus.value =
+          state.hasBankInformation ? 'completed' : 'not_started';
+
+      if (!state.hasKycUpload) {
+        print('[BusinessDocs] ⚠️ kyc-upload step NOT in completed steps');
+        businessDocsStatus.value = 'not_started';
+        calculateProgress();
+        return;
       }
+
+      final documents = business['documents'];
+      bool hasTin = false;
+      bool hasCacNumber = false;
+      if (documents is Map) {
+        final tinValue = documents['tin']?.toString();
+        final cacValue = documents['cacNumber']?.toString();
+        hasTin = tinValue != null && tinValue.isNotEmpty && tinValue != 'null';
+        hasCacNumber =
+            cacValue != null && cacValue.isNotEmpty && cacValue != 'null';
+      }
+
+      print('[BusinessDocs] Final Check - Has TIN: $hasTin, Has CAC Number: $hasCacNumber');
+      businessDocsStatus.value =
+          (hasTin || hasCacNumber) ? 'completed' : 'not_started';
     } catch (e) {
       print('[BusinessDocs] ❌ Error checking verification status: $e');
     }
-    
+
     calculateProgress();
   }
 

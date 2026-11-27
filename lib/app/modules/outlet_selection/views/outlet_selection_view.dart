@@ -51,7 +51,7 @@ class OutletSelectionView extends GetView<OutletSelectionController> {
         }
 
         if (controller.outlets.isEmpty) {
-          return _EmptyOutletsState(onRegister: controller.registerNewBusiness);
+          return _EmptyOutletsState(onRegister: controller.registerNewOutlet);
         }
 
         return Column(
@@ -71,6 +71,7 @@ class OutletSelectionView extends GetView<OutletSelectionController> {
                         outlet: outlet,
                         isSelected: isSelected,
                         onTap: () => controller.selectOutlet(outlet),
+                        onEdit: () => controller.editOutlet(outlet),
                         avatarColor: controller.getAvatarColor(index),
                         initials: controller.getOutletInitials(outlet['name']),
                       );
@@ -80,7 +81,7 @@ class OutletSelectionView extends GetView<OutletSelectionController> {
                   SizedBox(height: 8.h),
 
                   // Register new outlet button
-                  _RegisterNewOutletCard(onTap: controller.registerNewBusiness),
+                  _RegisterNewOutletCard(onTap: controller.registerNewOutlet),
                 ],
               ),
             ),
@@ -135,6 +136,7 @@ class _OutletCard extends StatelessWidget {
   final Map<String, dynamic> outlet;
   final bool isSelected;
   final VoidCallback onTap;
+  final VoidCallback onEdit;
   final Color avatarColor;
   final String initials;
 
@@ -142,6 +144,7 @@ class _OutletCard extends StatelessWidget {
     required this.outlet,
     required this.isSelected,
     required this.onTap,
+    required this.onEdit,
     required this.avatarColor,
     required this.initials,
   });
@@ -288,35 +291,70 @@ class _OutletCard extends StatelessWidget {
             ),
             SizedBox(width: 10.w),
 
-            // Open/Closed badge
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-              decoration: BoxDecoration(
-                color: statusColor.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(20.r),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 6.w,
-                    height: 6.w,
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                  decoration: BoxDecoration(
+                    color: statusColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 6.w,
+                        height: 6.w,
+                        decoration: BoxDecoration(
+                          color: statusColor,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      SizedBox(width: 4.w),
+                      Text(
+                        statusLabel,
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w600,
+                          color: statusColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 6.h),
+                GestureDetector(
+                  onTap: onEdit,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                     decoration: BoxDecoration(
-                      color: statusColor,
-                      shape: BoxShape.circle,
+                      border: Border.all(color: ColorConstant.borderColor),
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.edit_outlined,
+                          size: 13.sp,
+                          color: ColorConstant.brandColor,
+                        ),
+                        SizedBox(width: 4.w),
+                        Text(
+                          'Edit',
+                          style: TextStyle(
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.w600,
+                            color: ColorConstant.brandColor,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  SizedBox(width: 4.w),
-                  Text(
-                    statusLabel,
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w600,
-                      color: statusColor,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ),

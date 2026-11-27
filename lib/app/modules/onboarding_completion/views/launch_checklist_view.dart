@@ -264,165 +264,172 @@ class LaunchChecklistView extends GetView<OnboardingCompletionController> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        height: MediaQuery.of(context).size.height * 0.9,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20.r),
-            topRight: Radius.circular(20.r),
+      builder: (context) => SafeArea(
+        child: Container(
+          height: MediaQuery.of(context).size.height * 0.9,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(20.r),
+              topRight: Radius.circular(20.r),
+            ),
           ),
-        ),
-        child: Column(
-          children: [
-            // Handle bar
-            Container(
-              margin: EdgeInsets.only(top: 12.h),
-              width: 40.w,
-              height: 4.h,
-              decoration: BoxDecoration(
-                color: ColorConstant.lightGrey,
-                borderRadius: BorderRadius.circular(2.r),
-              ),
-            ),
-            // Header
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: ColorConstant.lightGrey),
+          child: Column(
+            children: [
+              // Handle bar
+              Container(
+                margin: EdgeInsets.only(top: 12.h),
+                width: 40.w,
+                height: 4.h,
+                decoration: BoxDecoration(
+                  color: ColorConstant.lightGrey,
+                  borderRadius: BorderRadius.circular(2.r),
                 ),
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Vendor Agreement',
-                          style: TextStyle(
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.w700,
-                            color: ColorConstant.samantic,
-                          ),
-                        ),
-                        SizedBox(height: 2.h),
-                        Text(
-                          'Please read and accept our terms to continue',
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: ColorConstant.darkGrey,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    icon: Icon(Icons.close, color: ColorConstant.samantic),
-                    onPressed: () => Get.back(),
-                  ),
-                ],
-              ),
-            ),
-            // Terms content
-            Expanded(
-              child: SingleChildScrollView(
+              // Header
+              Container(
                 padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: quickliVendorTerms.asMap().entries.map((entry) {
-                    final index = entry.key;
-                    final section = entry.value;
-                    final isLast = index == quickliVendorTerms.length - 1;
-                    return _TermsSectionWidget(
-                      index: index,
-                      section: section,
-                      isLast: isLast,
-                    );
-                  }).toList(),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: ColorConstant.lightGrey),
+                  ),
                 ),
-              ),
-            ),
-            // Sign button or already-signed state
-            Container(
-              padding: EdgeInsets.all(20.w),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border(
-                  top: BorderSide(color: ColorConstant.lightGrey),
-                ),
-              ),
-              child: Obx(() {
-                if (controller.agreementSigned.value) {
-                  return Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.symmetric(vertical: 16.h),
-                    decoration: BoxDecoration(
-                      color: Colors.green.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12.r),
-                      border: Border.all(color: Colors.green.withOpacity(0.3)),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.verified, color: Colors.green, size: 20.sp),
-                        SizedBox(width: 8.w),
-                        Text(
-                          'Agreement Signed',
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.green,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Vendor Agreement',
+                            style: TextStyle(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w700,
+                              color: ColorConstant.samantic,
+                            ),
                           ),
-                        ),
-                      ],
+                          SizedBox(height: 2.h),
+                          Text(
+                            'Please read and accept our terms to continue',
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: ColorConstant.darkGrey,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.close, color: ColorConstant.samantic),
+                      onPressed: () => Get.back(),
+                    ),
+                  ],
+                ),
+              ),
+              // Terms content
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: quickliVendorTerms.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final section = entry.value;
+                      final isLast = index == quickliVendorTerms.length - 1;
+                      return _TermsSectionWidget(
+                        index: index,
+                        section: section,
+                        isLast: isLast,
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
+              // Sign button or already-signed state
+              Container(
+                padding: EdgeInsets.fromLTRB(
+                  20.w,
+                  20.h,
+                  20.w,
+                  MediaQuery.of(context).padding.bottom + 20.h,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border(
+                    top: BorderSide(color: ColorConstant.lightGrey),
+                  ),
+                ),
+                child: Obx(() {
+                  if (controller.agreementSigned.value) {
+                    return Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.symmetric(vertical: 16.h),
+                      decoration: BoxDecoration(
+                        color: Colors.green.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12.r),
+                        border: Border.all(color: Colors.green.withOpacity(0.3)),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.verified, color: Colors.green, size: 20.sp),
+                          SizedBox(width: 8.w),
+                          Text(
+                            'Agreement Signed',
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.green,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
+                  return GestureDetector(
+                    onTap: controller.isSigning.value
+                        ? null
+                        : () async {
+                            await controller.signContract();
+                            if (controller.agreementSigned.value) {
+                              Get.back();
+                            }
+                          },
+                    child: Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.symmetric(vertical: 16.h),
+                      decoration: BoxDecoration(
+                        color: controller.isSigning.value
+                            ? ColorConstant.lightGrey
+                            : ColorConstant.brandColor,
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Center(
+                        child: controller.isSigning.value
+                            ? SizedBox(
+                                width: 20.w,
+                                height: 20.w,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Text(
+                                'I Agree & Sign',
+                                style: TextStyle(
+                                  fontSize: 16.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                      ),
                     ),
                   );
-                }
-
-                return GestureDetector(
-                  onTap: controller.isSigning.value
-                      ? null
-                      : () async {
-                          await controller.signContract();
-                          if (controller.agreementSigned.value) {
-                            Get.back();
-                          }
-                        },
-                  child: Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.symmetric(vertical: 16.h),
-                    decoration: BoxDecoration(
-                      color: controller.isSigning.value
-                          ? ColorConstant.lightGrey
-                          : ColorConstant.brandColor,
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                    child: Center(
-                      child: controller.isSigning.value
-                          ? SizedBox(
-                              width: 20.w,
-                              height: 20.w,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : Text(
-                              'I Agree & Sign',
-                              style: TextStyle(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
-                            ),
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ],
+                }),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -5,11 +5,13 @@ import '../../../models/vendor_user.dart';
 import '../../../routes/app_pages.dart';
 import '../../../store/orders_store.dart';
 import '../../../store/outlets_store.dart';
+import '../../../store/registration_state_store.dart';
 import '../../../constants/api_route.dart';
 
 class OutletSelectionController extends GetxController {
   final ApiService _apiService = Get.find<ApiService>();
   final OutletsStore _outletsStore = Get.find<OutletsStore>();
+  final RegistrationStateStore _registrationStore = RegistrationStateStore.to;
 
   final isLoading = true.obs;
   final outlets = <Map<String, dynamic>>[].obs;
@@ -46,12 +48,14 @@ class OutletSelectionController extends GetxController {
       final businessId = business['_id'] as String? ?? '';
       _businessId.value = businessId;
       _businessName.value = business['name'] ?? business['businessName'] ?? 'My Business';
+      _registrationStore.hydrate(Map<String, dynamic>.from(business as Map));
+      _registrationStore.cleanSheet.value = false;
 
       // Extract KYC status from business — applies to all outlets
       final verification = business['verification'] ?? {};
       final kycStatus = (verification['kycStatus'] as String? ?? 'unverified').toLowerCase();
 
-      print('[OutletSelection] Business ID: $businessId, kycStatus: $kycStatus');
+      print('[OutletSelection] Business ID: $businessId, kycStatus: $kycStatus, bankInfoComplete: ${_registrationStore.hasBankInformation}');
 
       if (businessId.isEmpty) {
         print('[OutletSelection] ❌ No businessId in response');
@@ -104,14 +108,19 @@ class OutletSelectionController extends GetxController {
           'logo': outlet['image'] ?? '',
           'phone': outlet['phone'] ?? '',
           'businessName': _businessName.value,
+          'bankInfoComplete': _registrationStore.hasBankInformation,
+          'registrationComplete': _registrationStore.hasRequiredSteps,
         };
       }).toList();
 
-      // Auto-select HQ outlet, or first if no HQ
-      final hq = outlets.firstWhereOrNull((o) => o['isHq'] == true)
+      final previousId = _registrationStore.selectedOutletId.value;
+      final preferred = outlets.firstWhereOrNull((o) => o['_id'] == previousId)
+          ?? outlets.firstWhereOrNull((o) => o['isHq'] == true)
           ?? (outlets.isNotEmpty ? outlets.first : null);
-      if (hq != null) {
-        selectedOutletId.value = hq['_id'];
+      if (preferred != null) {
+        selectedOutletId.value = preferred['_id'];
+        _registrationStore.selectedOutletId.value = preferred['_id']?.toString();
+        _registrationStore.selectedOutletName.value = preferred['name']?.toString() ?? '';
       }
     } catch (e, stack) {
       print('[OutletSelection] ❌ Error: $e');
@@ -145,6 +154,8 @@ class OutletSelectionController extends GetxController {
 
   void selectOutlet(Map<String, dynamic> outlet) {
     selectedOutletId.value = outlet['_id'];
+    _registrationStore.selectedOutletId.value = outlet['_id']?.toString();
+    _registrationStore.selectedOutletName.value = outlet['name']?.toString() ?? '';
   }
 
   Future<void> continueToHome() async {
@@ -164,9 +175,20 @@ class OutletSelectionController extends GetxController {
       final businessId = _businessId.value;
       final outletId = selectedOutletId.value!;
 
+      if (_registrationStore.cleanSheet.value ||
+          !_registrationStore.hasBankInformation) {
+        await _openOutletRegistration(
+          selected,
+          flow: RegistrationStateStore.flowCompleteOutlet,
+          message: 'Complete your registration to manage ${selected['name']}',
+        );
+        return;
+      }
+
       // Persist to VendorUser
       VendorUser.businessId.value = businessId;
       VendorUser.outletId.value = outletId;
+      VendorUser.outletName.value = selected['name']?.toString() ?? '';
 
       // Initialise OutletsStore with business and select the chosen outlet
       _outletsStore.initialize(businessId);
@@ -178,6 +200,7 @@ class OutletSelectionController extends GetxController {
       ordersStore.initialize(businessId, outletId);
       ordersStore.fetchOrders(silentFetch: true);
 
+      _registrationStore.clearFlow();
       Get.offAllNamed(Routes.WRAPPER);
 
       Get.snackbar(
@@ -199,8 +222,74 @@ class OutletSelectionController extends GetxController {
     }
   }
 
-  void registerNewBusiness() {
-    Get.toNamed(Routes.BUSINESS_DOCS, arguments: {'fromOutletSelection': true});
+  Future<void> _openOutletRegistration(
+    Map<String, dynamic> outlet, {
+    required String flow,
+    String? message,
+  }) async {
+    final outletId = outlet['_id']?.toString();
+    final outletName = outlet['name']?.toString() ?? 'Outlet';
+
+    selectedOutletId.value = outletId;
+    VendorUser.businessId.value = _businessId.value;
+    VendorUser.outletId.value = outletId ?? '';
+    VendorUser.outletName.value = outletName;
+
+    _outletsStore.initialize(_businessId.value);
+    _registrationStore.configureFlow(
+      flow: flow,
+      fromOutletSelection: true,
+      outletId: outletId,
+      outletName: outletName,
+    );
+
+    if (message != null) {
+      Get.snackbar(
+        'Registration incomplete',
+        message,
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.orange,
+        colorText: Colors.white,
+      );
+    }
+
+    await Get.toNamed(Routes.BUSINESS_DOCS, arguments: {
+      'fromOutletSelection': true,
+      'outletId': outletId,
+      'outletName': outletName,
+      'flow': flow,
+    });
+    if (isClosed) return;
+    await loadOutlets();
+  }
+
+  Future<void> editOutlet(Map<String, dynamic> outlet) {
+    return _openOutletRegistration(
+      outlet,
+      flow: RegistrationStateStore.flowEditOutlet,
+    );
+  }
+
+  Future<void> registerNewOutlet() async {
+    _registrationStore.configureFlow(
+      flow: RegistrationStateStore.flowNewBusiness,
+      fromOutletSelection: true,
+      cleanSheet: true,
+    );
+    _registrationStore.selectedOutletId.value = null;
+    _registrationStore.selectedOutletName.value = '';
+    VendorUser.outletId.value = '';
+    VendorUser.outletName.value = '';
+
+    await Get.toNamed(Routes.BUSINESS_DOCS, arguments: {
+      'fromOutletSelection': true,
+      'flow': RegistrationStateStore.flowNewBusiness,
+      'outletId': null,
+      'cleanSheet': true,
+    });
+
+    if (isClosed) return;
+    await loadOutlets();
   }
 
   String getOutletInitials(String name) {

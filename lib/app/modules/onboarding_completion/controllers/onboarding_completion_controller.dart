@@ -126,21 +126,44 @@ class OnboardingCompletionController extends GetxController {
     try {
       isSigning.value = true;
       
-      final response = await _apiService.post('/business/sign-contract');
+      if (businessId.value.isEmpty) {
+        Get.snackbar('Error', 'Business ID not found. Please try again.');
+        isSigning.value = false;
+        return;
+      }
+      
+      appLog('OnboardingCompletionController: Accepting vendor agreement for business: ${businessId.value}');
+      
+      final response = await _apiService.post(
+        '/business/accept-vendor-agreement',
+        data: {
+          'businessId': businessId.value,
+        },
+      );
+      
+      appLog('OnboardingCompletionController: Accept agreement response: ${response.statusCode} - ${response.data}');
       
       if (response.statusCode == 200) {
         agreementSigned.value = true;
-        Get.snackbar('Success', 'Contract signed successfully');
-        nextStep();
+        Get.snackbar(
+          'Success',
+          'Vendor agreement accepted successfully',
+          snackPosition: SnackPosition.BOTTOM,
+        );
       } else {
-        Get.snackbar('Error', 'Failed to sign contract');
+        final errorMsg = response.data['message'] ?? 'Failed to accept agreement';
+        Get.snackbar('Error', errorMsg, snackPosition: SnackPosition.BOTTOM);
       }
       
       isSigning.value = false;
     } catch (e) {
       isSigning.value = false;
-      appLog('OnboardingCompletionController: Error signing contract: $e');
-      Get.snackbar('Error', 'Failed to sign contract');
+      appLog('OnboardingCompletionController: Error accepting agreement: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to accept agreement. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
     }
   }
   

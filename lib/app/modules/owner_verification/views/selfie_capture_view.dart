@@ -341,7 +341,7 @@ class _SelfCaptureViewState extends State<SelfCaptureView> with WidgetsBindingOb
                   // Instruction Text - Positioned below oval with 20px spacing
                   if (_isCameraInitialized)
                     Positioned(
-                      top: (MediaQuery.of(context).size.height * 0.35) + 
+                      top: (MediaQuery.of(context).size.height * 0.25) + 
                            (MediaQuery.of(context).size.height * 0.38 / 2) + 20,
                       left: 0,
                       right: 0,

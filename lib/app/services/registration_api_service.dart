@@ -208,9 +208,28 @@ class RegistrationApiService {
   /// Get vendor business profile
   Future<Map<String, dynamic>?> getVendorBusiness() async {
     try {
+      print('[API] Fetching vendor business...');
       final response = await _apiService.get(ApiRoute.getVendorBusiness);
+      print('[API] ✅ Vendor business response received');
+      
+      // Log evidenceGallery if present
+      if (response.data != null) {
+        final data = response.data is Map ? response.data : {'data': response.data};
+        final businessData = data['data'] ?? data;
+        
+        if (businessData['evidenceGallery'] != null) {
+          print('[API] 📸 Evidence gallery found in response:');
+          print('[API]   - buildingExterior: ${businessData['evidenceGallery']['buildingExterior']}');
+          print('[API]   - storeSignage: ${businessData['evidenceGallery']['storeSignage']}');
+          print('[API]   - insideStore: ${businessData['evidenceGallery']['insideStore']}');
+        } else {
+          print('[API] ⚠️ No evidenceGallery in response');
+        }
+      }
+      
       return response.data;
     } catch (e) {
+      print('[API] ❌ Error fetching vendor business: $e');
       _handleError(e);
       return null;
     }
@@ -242,6 +261,46 @@ class RegistrationApiService {
     } catch (e) {
       print('[API] ❌ Address retrieval error: $e');
       // Don't show error snackbar for address lookup failures - fail silently
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> getOutletDetails(
+      String businessId, String outletId) async {
+    try {
+      final response = await _apiService
+          .get('/business/$businessId/outlets/$outletId');
+      if (response.statusCode != 200 || response.data == null) return null;
+      final payload = response.data;
+      if (payload is Map && payload['data'] is Map) {
+        return Map<String, dynamic>.from(payload['data'] as Map);
+      }
+      if (payload is Map) return Map<String, dynamic>.from(payload);
+      return null;
+    } catch (e) {
+      print('[API] ❌ Get outlet error: $e');
+      _handleError(e);
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> updateOutletDetails(
+      String businessId, String outletId, Map<String, dynamic> data) async {
+    try {
+      final response = await _apiService.put(
+        '/business/$businessId/outlets/$outletId',
+        data: data,
+      );
+      if (response.data == null) return null;
+      final payload = response.data;
+      if (payload is Map && payload['data'] is Map) {
+        return Map<String, dynamic>.from(payload['data'] as Map);
+      }
+      if (payload is Map) return Map<String, dynamic>.from(payload);
+      return null;
+    } catch (e) {
+      print('[API] ❌ Update outlet error: $e');
+      _handleError(e);
       return null;
     }
   }

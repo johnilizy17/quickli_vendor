@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
+import '../../../constants/api_route.dart';
 import '../../../services/api_service.dart';
+import '../../../store/earnings_store.dart';
 import '../../../utils/app_logger.dart';
 
 class PayoutDetailController extends GetxController {
@@ -7,13 +9,13 @@ class PayoutDetailController extends GetxController {
 
   // Loading states
   final isLoading = false.obs;
-  
+
   // Payout detail data
   final payoutData = Rxn<Map<String, dynamic>>();
-  
+
   // Date range
   final dateRange = ''.obs;
-  
+
   // Commission breakdown
   final grossRevenue = 0.0.obs;
   final platformFee = 0.0.obs;
@@ -24,7 +26,7 @@ class PayoutDetailController extends GetxController {
   final logisticsCoordinationPercentage = 0.0.obs;
   final totalDeductions = 0.0.obs;
   final netToVendor = 0.0.obs;
-  
+
   // Refund deduction
   final totalRefundsDeducted = 0.0.obs;
   final refundCount = 0.obs;
@@ -39,55 +41,36 @@ class PayoutDetailController extends GetxController {
   Future<void> loadPayoutDetail() async {
     try {
       isLoading.value = true;
-      
-      // TODO: Replace with actual API call
-      // For now, using mock data structure
-      await Future.delayed(const Duration(milliseconds: 500));
-      
-      // Mock data based on design
-      payoutData.value = {
-        'dateRange': 'SEP 2-8, 2026',
-        'grossRevenue': 231780,
-        'deductions': {
-          'platformFee': 18542,
-          'platformFeePercentage': 8.0,
-          'platformFeeDescription': 'Covers platform maintenance, customer support, marketing, and order management.',
-          'paymentProcessing': 3477,
-          'paymentProcessingPercentage': 1.5,
-          'logisticsCoordination': 1159,
-          'logisticsCoordinationPercentage': 0.5,
-          'total': 23178,
+
+      final businessId = EarningsStore.to.businessId.value;
+      final outletId = EarningsStore.to.outletId.value;
+
+      if (businessId.isEmpty || outletId.isEmpty) {
+        appLog('[PayoutDetailController] Missing businessId or outletId');
+        return;
+      }
+
+      final now = DateTime.now();
+      final startDate = DateTime(now.year, now.month, 1);
+      final endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+      final response = await _apiService.get(
+        ApiRoute.outletCommissionDetail(businessId, outletId),
+        queryParameters: {
+          'startDate': startDate.toUtc().toIso8601String(),
+          'endDate': endDate.toUtc().toIso8601String(),
         },
-        'netToVendor': 208602,
-        'refunds': {
-          'totalRefundsDeducted': 6280,
-          'refundCount': 3,
-          'lineItems': [
-            {
-              'orderId': '#QL-48291',
-              'reason': 'Item missing',
-              'date': 'Sep 4, 2026',
-              'amount': 3200,
-            },
-            {
-              'orderId': '#QL-48156',
-              'reason': 'Wrong order',
-              'date': 'Sep 3, 2026',
-              'amount': 1890,
-            },
-            {
-              'orderId': '#QL-47923',
-              'reason': 'Quality complaint',
-              'date': 'Sep 2, 2026',
-              'amount': 1190,
-            },
-          ],
-        },
-      };
-      
-      // Update observables
-      _updateFromData(payoutData.value!);
-      
+      );
+
+      final payload = response.data is Map
+          ? Map<String, dynamic>.from(response.data as Map)
+          : <String, dynamic>{};
+      final data = payload['data'] is Map
+          ? Map<String, dynamic>.from(payload['data'] as Map)
+          : <String, dynamic>{};
+
+      payoutData.value = data;
+      _updateFromData(data);
     } catch (e) {
       appLog('[PayoutDetailController] Error loading payout detail: $e');
     } finally {
@@ -97,37 +80,95 @@ class PayoutDetailController extends GetxController {
 
   void _updateFromData(Map<String, dynamic> data) {
     dateRange.value = data['dateRange'] ?? '';
-    grossRevenue.value = (data['grossRevenue'] ?? 0).toDouble();
-    
-    final deductions = data['deductions'] as Map<String, dynamic>?;
-    if (deductions != null) {
-      platformFee.value = (deductions['platformFee'] ?? 0).toDouble();
-      platformFeePercentage.value = (deductions['platformFeePercentage'] ?? 0).toDouble();
-      paymentProcessingFee.value = (deductions['paymentProcessing'] ?? 0).toDouble();
-      paymentProcessingPercentage.value = (deductions['paymentProcessingPercentage'] ?? 0).toDouble();
-      logisticsCoordination.value = (deductions['logisticsCoordination'] ?? 0).toDouble();
-      logisticsCoordinationPercentage.value = (deductions['logisticsCoordinationPercentage'] ?? 0).toDouble();
-      totalDeductions.value = (deductions['total'] ?? 0).toDouble();
-    }
-    
-    netToVendor.value = (data['netToVendor'] ?? 0).toDouble();
-    
-    final refunds = data['refunds'] as Map<String, dynamic>?;
-    if (refunds != null) {
-      totalRefundsDeducted.value = (refunds['totalRefundsDeducted'] ?? 0).toDouble();
-      refundCount.value = refunds['refundCount'] ?? 0;
-      
-      if (refunds['lineItems'] != null) {
-        refundLineItems.value = List<Map<String, dynamic>>.from(refunds['lineItems']);
-      }
+    grossRevenue.value = _toDouble(data['grossRevenue']);
+
+    final deductions = _asMap(data['deductions']);
+    platformFee.value = _toDouble(deductions['platformFee']);
+    platformFeePercentage.value = _toDouble(
+      deductions['platformFeePercentage'],
+    );
+    paymentProcessingFee.value = _toDouble(deductions['paymentProcessing']);
+    paymentProcessingPercentage.value = _toDouble(
+      deductions['paymentProcessingPercentage'],
+    );
+    logisticsCoordination.value = _toDouble(
+      deductions['logisticsCoordination'],
+    );
+    logisticsCoordinationPercentage.value = _toDouble(
+      deductions['logisticsCoordinationPercentage'],
+    );
+    totalDeductions.value = _toDouble(deductions['total']);
+
+    netToVendor.value = _toDouble(data['netToVendor']);
+
+    final refunds = _asMap(data['refunds']);
+    totalRefundsDeducted.value = _toDouble(refunds['totalRefundsDeducted']);
+    refundCount.value = _toInt(refunds['refundCount']);
+
+    final lineItems = refunds['lineItems'];
+    if (lineItems is List) {
+      refundLineItems.value = lineItems
+          .whereType<Map>()
+          .map((item) => _mapRefundLineItem(item))
+          .toList();
+    } else {
+      refundLineItems.clear();
     }
   }
 
+  Map<String, dynamic> _asMap(dynamic value) {
+    return value is Map ? Map<String, dynamic>.from(value) : {};
+  }
+
+  double _toDouble(dynamic value) {
+    if (value is num) return value.toDouble();
+    return double.tryParse(value?.toString() ?? '') ?? 0.0;
+  }
+
+  int _toInt(dynamic value) {
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  Map<String, dynamic> _mapRefundLineItem(Map item) {
+    final refund = Map<String, dynamic>.from(item);
+    final orderId = refund['orderId']?.toString() ?? '';
+    refund['orderId'] = orderId.startsWith('#') ? orderId : '#$orderId';
+    refund['amount'] = _toDouble(refund['amount']);
+
+    final rawDate = refund['date'];
+    if (rawDate is String && rawDate.isNotEmpty) {
+      final parsedDate = DateTime.tryParse(rawDate);
+      if (parsedDate != null) {
+        const months = [
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'May',
+          'Jun',
+          'Jul',
+          'Aug',
+          'Sep',
+          'Oct',
+          'Nov',
+          'Dec',
+        ];
+        refund['date'] =
+            '${months[parsedDate.month - 1]} ${parsedDate.day}, ${parsedDate.year}';
+      }
+    }
+
+    return refund;
+  }
+
   String formatAmount(double amount) {
-    return amount.toStringAsFixed(0).replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]},',
-    );
+    return amount
+        .toStringAsFixed(0)
+        .replaceAllMapped(
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (Match m) => '${m[1]},',
+        );
   }
 
   void viewRefundDetail(Map<String, dynamic> refund) {

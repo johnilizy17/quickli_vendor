@@ -8,8 +8,8 @@ import '../../../services/file_upload_service.dart';
 import '../../../services/registration_api_service.dart';
 import '../../../services/address_service.dart';
 import '../../../models/place_suggestion.dart';
-import '../../../models/place_details.dart';
 import '../../../routes/app_pages.dart';
+import '../../../store/registration_state_store.dart';
 import '../views/business_details_step_view.dart';
 import '../views/business_logo_step_view.dart';
 import '../views/business_address_step_view.dart';
@@ -40,6 +40,8 @@ class BusinessInfoController extends GetxController {
   final selectedBusinessType = ''.obs; // For the business type selection view
   final selectedBusinessCategory = ''.obs; // restaurant or grocery
   final businessId = ''.obs; // Store the business ID after creation
+  final outletId = ''.obs;
+  final isCleanSheet = false.obs;
   final logoPath = ''.obs;
   final logoFile = Rxn<File>();
   final openTime = '09:00 AM'.obs;
@@ -77,6 +79,7 @@ class BusinessInfoController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    _configureFromRoute();
     loadSavedData();
     _initializeLocation();
     
@@ -90,6 +93,29 @@ class BusinessInfoController extends GetxController {
     stateController.addListener(_validateAddressForm);
   }
   
+  void _configureFromRoute() {
+    final args = Get.arguments;
+    final store = RegistrationStateStore.to;
+    final argOutletId = args is Map ? args['outletId']?.toString() : null;
+    final argBusinessId = args is Map ? args['businessId']?.toString() : null;
+
+    outletId.value = argOutletId ??
+        (store.fromOutletSelection.value ? store.selectedOutletId.value ?? '' : '');
+    businessId.value = argBusinessId ?? store.businessId.value;
+    isCleanSheet.value =
+        (args is Map && args['cleanSheet'] == true) || store.cleanSheet.value;
+  }
+
+  void configure({
+    required String outletId,
+    required String businessId,
+    required bool cleanSheet,
+  }) {
+    this.outletId.value = outletId;
+    this.businessId.value = businessId;
+    isCleanSheet.value = cleanSheet;
+  }
+
   void _validateBusinessDetails() {
     final isNameFilled = businessNameController.text.trim().isNotEmpty;
     final isDescriptionFilled = descriptionController.text.trim().isNotEmpty;
@@ -144,6 +170,81 @@ class BusinessInfoController extends GetxController {
 
   Future<void> loadSavedData() async {
     try {
+      if (isCleanSheet.value) {
+        businessId.value = '';
+        outletId.value = '';
+        businessNameController.clear();
+        businessEmailController.clear();
+        businessPhoneController.clear();
+        descriptionController.clear();
+        websiteController.clear();
+        streetAddressController.clear();
+        apartmentController.clear();
+        cityController.clear();
+        stateController.clear();
+        postalCodeController.clear();
+        selectedBusinessType.value = '';
+        selectedBusinessCategory.value = '';
+        logoPath.value = '';
+        logoFile.value = null;
+        _validateBusinessDetails();
+        _validateAddressForm();
+        return;
+      }
+
+      if (outletId.value.isNotEmpty) {
+        if (businessId.value.isEmpty) {
+          businessId.value = RegistrationStateStore.to.businessId.value;
+        }
+        if (businessId.value.isEmpty) return;
+
+        final outlet = await _apiService.getOutletDetails(
+          businessId.value,
+          outletId.value,
+        );
+        if (outlet == null) return;
+
+        businessNameController.text = outlet['name']?.toString() ?? '';
+        businessEmailController.text = outlet['email']?.toString() ?? '';
+        businessPhoneController.text = outlet['phone']?.toString() ?? '';
+
+        final business = RegistrationStateStore.to.business.value;
+        if (business != null) {
+          descriptionController.text = business['description']?.toString() ?? '';
+          final category = business['businessCategory'] ?? business['category'];
+          if (category != null) {
+            selectedBusinessCategory.value = category.toString();
+            businessType.value = category.toString();
+            selectedBusinessType.value = category.toString();
+          }
+          logoPath.value = business['logoUrl']?.toString() ?? '';
+        }
+
+        final location = outlet['location'];
+        if (location is Map) {
+          if (location['lat'] != null) {
+            currentLat.value = (location['lat'] as num).toDouble();
+          }
+          if (location['lng'] != null) {
+            currentLng.value = (location['lng'] as num).toDouble();
+          }
+          if (location['address'] != null) {
+            registeredAddress.value = location['address'].toString();
+            streetAddressController.text = location['address'].toString();
+          }
+          if (location['city'] != null) {
+            cityController.text = location['city'].toString();
+          }
+          currentGPS.value = '${currentLat.value.toStringAsFixed(4)}° N, ${currentLng.value.toStringAsFixed(4)}° E';
+          _updateMarker();
+        }
+
+        _validateBusinessDetails();
+        _validateAddressForm();
+        print('[LOAD] ✅ Outlet ${outletId.value} loaded for editing');
+        return;
+      }
+
       print('[LOAD] Fetching saved business data...');
       final response = await _apiService.getVendorBusiness();
       
@@ -254,23 +355,32 @@ class BusinessInfoController extends GetxController {
       if (businessData['evidenceGallery'] != null) {
         final gallery = businessData['evidenceGallery'];
         print('[LOAD] Loading evidence gallery...');
+        print('[LOAD] Evidence gallery data: $gallery');
         
         if (gallery['buildingExterior'] != null && gallery['buildingExterior'].toString().isNotEmpty) {
           buildingExteriorUrl.value = gallery['buildingExterior'];
-          print('[LOAD] ✅ Building exterior URL loaded');
+          print('[LOAD] ✅ Building exterior URL loaded: ${buildingExteriorUrl.value}');
+        } else {
+          print('[LOAD] ⚠️ Building exterior not found in data');
         }
         
         if (gallery['storeSignage'] != null && gallery['storeSignage'].toString().isNotEmpty) {
           storeSignageUrl.value = gallery['storeSignage'];
-          print('[LOAD] ✅ Store signage URL loaded');
+          print('[LOAD] ✅ Store signage URL loaded: ${storeSignageUrl.value}');
+        } else {
+          print('[LOAD] ⚠️ Store signage not found in data');
         }
         
         if (gallery['insideStore'] != null && gallery['insideStore'].toString().isNotEmpty) {
           insideStoreUrl.value = gallery['insideStore'];
-          print('[LOAD] ✅ Inside store URL loaded');
+          print('[LOAD] ✅ Inside store URL loaded: ${insideStoreUrl.value}');
+        } else {
+          print('[LOAD] ⚠️ Inside store not found in data');
         }
         
         _updatePhotoCount();
+      } else {
+        print('[LOAD] ⚠️ No evidenceGallery found in business data');
       }
       
       print('[LOAD] ✅ Form fields populated with saved data');
@@ -353,6 +463,70 @@ class BusinessInfoController extends GetxController {
       return;
     }
 
+    if (outletId.value.isNotEmpty) {
+      if (businessId.value.isEmpty) {
+        businessId.value = RegistrationStateStore.to.businessId.value;
+      }
+      if (businessId.value.isEmpty) {
+        Get.snackbar(
+          'Error',
+          'Business information is not available yet',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        return;
+      }
+
+      try {
+        isLoading.value = true;
+        final payload = <String, dynamic>{
+          'name': businessNameController.text.trim(),
+          if (businessEmailController.text.trim().isNotEmpty)
+            'email': businessEmailController.text.trim(),
+          if (businessPhoneController.text.trim().isNotEmpty)
+            'phone': businessPhoneController.text.trim(),
+          'location': {
+            'lat': currentLat.value,
+            'lng': currentLng.value,
+            'address': registeredAddress.value,
+            'city': cityController.text.trim().isNotEmpty
+                ? cityController.text.trim()
+                : 'Lagos',
+            'country': 'Nigeria',
+          },
+        };
+
+        final updated = await _apiService.updateOutletDetails(
+          businessId.value,
+          outletId.value,
+          payload,
+        );
+        if (updated == null) {
+          throw Exception('Failed to update outlet');
+        }
+        RegistrationStateStore.to.selectedOutletName.value =
+            businessNameController.text.trim();
+        RegistrationStateStore.to.cleanSheet.value = false;
+        print('[BUSINESS DETAILS] ✅ Outlet ${outletId.value} updated');
+      } catch (e) {
+        print('[BUSINESS DETAILS] ❌ Failed to update outlet: $e');
+        Get.snackbar(
+          'Error',
+          'Failed to update outlet: ${e.toString()}',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        return;
+      } finally {
+        isLoading.value = false;
+      }
+
+      Get.to(() => const BusinessLogoStepView());
+      return;
+    }
+
     // Create or update the business with basic details BEFORE moving to logo step
     // This allows logo to be uploaded immediately in the next step
     if (businessId.value.isEmpty) {
@@ -395,6 +569,7 @@ class BusinessInfoController extends GetxController {
         }
 
         businessId.value = createdBusinessId;
+        RegistrationStateStore.to.cleanSheet.value = false;
         print('[BUSINESS DETAILS] ✅ Business created with ID: ${businessId.value}');
         
       } catch (e) {
@@ -419,7 +594,9 @@ class BusinessInfoController extends GetxController {
 
   Future<void> saveLogoAndContinue() async {
     // If logo is selected and business already exists, upload it now
-    if (logoFile.value != null && businessId.value.isNotEmpty) {
+    if (outletId.value.isEmpty &&
+        logoFile.value != null &&
+        businessId.value.isNotEmpty) {
       try {
         isLoading.value = true;
         
@@ -470,7 +647,7 @@ class BusinessInfoController extends GetxController {
 
   Future<void> saveLocationAndContinue() async {
     // Update location data if business exists
-    if (businessId.value.isNotEmpty) {
+    if (outletId.value.isEmpty && businessId.value.isNotEmpty) {
       try {
         isLoading.value = true;
         
@@ -1047,24 +1224,50 @@ class BusinessInfoController extends GetxController {
         throw Exception('Evidence photo processing failed: $e');
       }
 
-      // Update business with evidence gallery
-      if (uploadedUrls.length == 3) {
+      if (outletId.value.isEmpty) {
+        if (uploadedUrls.length != 3) {
+          throw Exception('Expected 3 photos but got ${uploadedUrls.length}');
+        }
         try {
-          print('[EVIDENCE] Updating business with evidence gallery...');
-          await _apiService.updateBusinessDetails(businessId.value, {
+          final evidenceData = {
             'evidenceGallery': {
               'buildingExterior': uploadedUrls[0],
               'storeSignage': uploadedUrls[1],
               'insideStore': uploadedUrls[2],
             },
-          });
-          print('[EVIDENCE] ✅ Evidence gallery updated');
+          };
+          
+          print('[EVIDENCE] Updating business with evidence gallery...');
+          print('[EVIDENCE] Business ID: ${businessId.value}');
+          print('[EVIDENCE] Evidence data: $evidenceData');
+          print('[EVIDENCE] URLs:');
+          print('[EVIDENCE]   - Building Exterior: ${uploadedUrls[0]}');
+          print('[EVIDENCE]   - Store Signage: ${uploadedUrls[1]}');
+          print('[EVIDENCE]   - Inside Store: ${uploadedUrls[2]}');
+          
+          final result = await _apiService.updateBusinessDetails(
+            businessId.value, 
+            evidenceData,
+          );
+          
+          print('[EVIDENCE] ✅ Evidence gallery update result: $result');
+          
+          // Update local URLs for immediate display
+          buildingExteriorUrl.value = uploadedUrls[0];
+          storeSignageUrl.value = uploadedUrls[1];
+          insideStoreUrl.value = uploadedUrls[2];
+          
+          // Clear file references since URLs are now saved
+          buildingExteriorPhoto.value = null;
+          storeSignagePhoto.value = null;
+          insideStorePhoto.value = null;
+          
+          _updatePhotoCount();
+          
         } catch (e) {
           print('[EVIDENCE] ⚠️ Evidence gallery update failed: $e');
           throw Exception('Failed to save evidence photos: $e');
         }
-      } else {
-        throw Exception('Expected 3 photos but got ${uploadedUrls.length}');
       }
 
       // Mark step as complete
@@ -1094,7 +1297,8 @@ class BusinessInfoController extends GetxController {
       // Navigate back to business docs view
       print('[NAVIGATION] Going to business docs...');
       await Future.delayed(Duration(seconds: 2));
-      
+      RegistrationStateStore.to.cleanSheet.value = false;
+
       // Navigate to business docs and clear navigation stack
       Get.offAllNamed(Routes.BUSINESS_DOCS);
       
