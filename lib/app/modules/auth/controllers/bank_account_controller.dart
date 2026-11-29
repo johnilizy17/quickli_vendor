@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../services/registration_api_service.dart';
+import '../../../services/api_service.dart';
 import '../../../constants/color_constant.dart';
 
 class BankAccountController extends GetxController {
   final formKey = GlobalKey<FormState>();
-  final _apiService = RegistrationApiService();
+  final _registrationApiService = RegistrationApiService();
+  final _apiService = ApiService.to;
 
   // Store businessId
   final businessId = ''.obs;
@@ -86,7 +88,7 @@ class BankAccountController extends GetxController {
     try {
       print('[BankAccount] Loading saved bank data...');
       
-      final response = await _apiService.getVendorBusiness();
+      final response = await _registrationApiService.getVendorBusiness();
       print('[BankAccount] API Response: $response');
       
       if (response != null) {
@@ -255,7 +257,7 @@ class BankAccountController extends GetxController {
       }
 
       // Save to API using setupBankDetails
-      final response = await _apiService.setupBankDetails(data);
+      final response = await _registrationApiService.setupBankDetails(data);
       print('[BankAccount] API Response: $response');
 
       Get.back(); // Close loading dialog
@@ -266,7 +268,7 @@ class BankAccountController extends GetxController {
         // Mark step as complete
         try {
           print('[BankAccount] Marking verification step as complete...');
-          await _apiService.updateVerificationStep({
+          await _registrationApiService.updateVerificationStep({
             'businessId': businessId.value,
             'step': 'bank-info-setup',
           });

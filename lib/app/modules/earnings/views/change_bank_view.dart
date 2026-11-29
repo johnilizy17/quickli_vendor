@@ -68,6 +68,16 @@ class ChangeBankView extends GetView<ChangeBankController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                   SizedBox(height: 8.h),
+                   Text(
+                      'Add the bank account where you want to receive withdrawals.',
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w400,
+                        color: ColorConstant.deepGrey,
+                      ),
+                    ),
+                     SizedBox(height: 34.h),
                   
                     // Bank Selection
                     Text(
