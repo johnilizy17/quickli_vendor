@@ -146,7 +146,7 @@ class EarningsView extends GetView<EarningsController> {
             ),
             SizedBox(width: 8.w),
             Text(
-              'Withdraw Funds',
+              'Withdraw Money',
               style: TextStyle(
                 fontSize: 15.sp,
                 fontWeight: FontWeight.w600,

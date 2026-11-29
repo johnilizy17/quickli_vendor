@@ -15,7 +15,9 @@ class RequestPayoutView extends GetView<RequestPayoutController> {
     
     return Container(
       constraints: BoxConstraints(
-        maxHeight: screenHeight * 0.9, // Max 90% of screen height
+        maxHeight: bottomPadding > 0 
+            ? screenHeight - bottomPadding - 50.h  // When keyboard is visible
+            : screenHeight * 0.75, // Max 75% when keyboard hidden
       ),
       decoration: BoxDecoration(
         color: Colors.white,
