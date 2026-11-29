@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../services/api_service.dart';
 import '../../../models/vendor_user.dart';
 import '../../../utils/app_logger.dart';
+import '../../../constants/color_constant.dart';
 import 'bank_account_controller.dart';
 
 class ChangeBankController extends GetxController {
@@ -184,6 +185,40 @@ class ChangeBankController extends GetxController {
       return;
     }
 
+    // Show loading dialog
+    Get.dialog(
+      WillPopScope(
+        onWillPop: () async => false,
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(ColorConstant.brandColor),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Updating bank details...',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black87,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      barrierDismissible: false,
+    );
+
     try {
       isSaving.value = true;
 
@@ -213,6 +248,7 @@ class ChangeBankController extends GetxController {
       if (response.statusCode == 200 || response.statusCode == 201) {
         appLog('[ChangeBankController] Bank details updated successfully');
         
+        Get.back(); // Close loading dialog
         Get.back(); // Close the page
         
         Get.snackbar(
@@ -230,6 +266,8 @@ class ChangeBankController extends GetxController {
       }
     } catch (e) {
       appLog('[ChangeBankController] Error saving: $e');
+      
+      Get.back(); // Close loading dialog
       
       Get.snackbar(
         'Error',
