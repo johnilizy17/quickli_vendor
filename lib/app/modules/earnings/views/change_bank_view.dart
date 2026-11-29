@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:quickli_vendor/app/modules/earnings/controllers/change_bank_controller.dart';
 import 'package:quickli_vendor/app/constants/color_constant.dart';
@@ -11,200 +11,350 @@ class ChangeBankView extends GetView<ChangeBankController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Get.back(),
-        ),
-        title: const Text(
-          'Change Bank Details',
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      body: Obx(() {
-        if (controller.isLoading.value) {
-          return Center(
-            child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(ColorConstant.brandColor),
-            ),
-          );
-        }
-
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Bank Name Field
-              const Text(
-                'Bank Name',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Color(0xFF344054),
-                ),
+      body: Column(
+        children: [
+          // Header with SafeArea
+          SafeArea(
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: 20.w,
+                right: 20.w,
+                top: 20.h,
+                bottom: 4.h,
               ),
-              const SizedBox(height: 8),
-              GestureDetector(
-                onTap: controller.showBankSelectionDialog,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: const Color(0xFFD0D5DD)),
-                    borderRadius: BorderRadius.circular(8),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => Get.back(),
+                    child: Icon(
+                      Icons.arrow_back_ios,
+                      size: 20.sp,
+                      color: ColorConstant.samantic,
+                    ),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        controller.selectedBankName.isEmpty
-                            ? 'Select Bank'
-                            : controller.selectedBankName,
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: controller.selectedBankName.isEmpty
-                              ? const Color(0xFF98A2B3)
-                              : Colors.black,
+                  SizedBox(width: 16.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Change Bank Details',
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w700,
+                            color: ColorConstant.samantic,
+                          ),
+                        ),
+                        SizedBox(height: 2.h),
+                        Text(
+                          'Update your payout account',
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: ColorConstant.black,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          Expanded(
+            child: Obx(() {
+              if (controller.isLoading.value) {
+                return Center(
+                  child: CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(ColorConstant.brandColor),
+                  ),
+                );
+              }
+
+              return SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Section Title
+                    Text(
+                      'Payouts account details',
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                        color: ColorConstant.samantic,
+                      ),
+                    ),
+                    SizedBox(height: 12.h),
+
+                    // Info banner
+                    Container(
+                      padding: EdgeInsets.all(12.w),
+                      decoration: BoxDecoration(
+                        color: ColorConstant.lightPurpleAccent,
+                        borderRadius: BorderRadius.circular(12.r),
+                        border: Border.all(
+                          color: ColorConstant.PurpleLught,
+                          width: 1,
                         ),
                       ),
-                      const Icon(
-                        Icons.keyboard_arrow_down,
-                        color: Color(0xFF667085),
+                      child: Text(
+                        'Your bank details are encrypted and only used to process vendor payouts. Quickli uses bank-grade security.',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          color: ColorConstant.indigo,
+                          height: 1.4,
+                        ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
+                    ),
+                    SizedBox(height: 16.h),
 
-              // Account Number Field
-              const Text(
-                'Account Number',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Color(0xFF344054),
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: controller.accountNumberController,
-                keyboardType: TextInputType.number,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(10),
-                ],
-                onChanged: (value) {
-                  if (value.length == 10) {
-                    controller.verifyAccountNumber(value);
-                  }
-                },
-                decoration: InputDecoration(
-                  hintText: 'Enter account number',
-                  hintStyle: const TextStyle(
-                    color: Color(0xFF98A2B3),
-                    fontSize: 16,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: Color(0xFFD0D5DD)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: Color(0xFFD0D5DD)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: ColorConstant.brandColor),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  suffixIcon: controller.isVerifying.value
-                      ? Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: SizedBox(
-                            width: 20,
-                            height: 20, 
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                ColorConstant.brandColor,
+                    // Bank Selection
+                    Text(
+                      'Bank name *',
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                        color: ColorConstant.samantic,
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+                    Obx(
+                      () => GestureDetector(
+                        onTap: controller.showBankSelectionDialog,
+                        child: Container(
+                          padding: EdgeInsets.all(16.w),
+                          decoration: BoxDecoration(
+                            color: ColorConstant.greyCard,
+                            borderRadius: BorderRadius.circular(12.r),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.account_balance,
+                                size: 20.sp,
+                                color: controller.selectedBankName.isEmpty
+                                    ? ColorConstant.lighengrey
+                                    : ColorConstant.brandColor,
                               ),
+                              SizedBox(width: 12.w),
+                              Expanded(
+                                child: Text(
+                                  controller.selectedBankName.isEmpty
+                                      ? 'Select your bank'
+                                      : controller.selectedBankName,
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    fontWeight:
+                                        controller.selectedBankName.isEmpty
+                                        ? FontWeight.w400
+                                        : FontWeight.w600,
+                                    color: controller.selectedBankName.isEmpty
+                                        ? ColorConstant.lighengrey
+                                        : ColorConstant.samantic,
+                                  ),
+                                ),
+                              ),
+                              Icon(
+                                Icons.arrow_forward_ios,
+                                size: 16.sp,
+                                color: ColorConstant.darkGrey,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+
+                    // Account Number
+                    Text(
+                      'Account number (10 digits) *',
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                        color: ColorConstant.samantic,
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+                    TextField(
+                      controller: controller.accountNumberController,
+                      keyboardType: TextInputType.number,
+                      maxLength: 10,
+                      onChanged: (value) {
+                        if (value.length == 10) {
+                          controller.verifyAccountNumber(value);
+                        }
+                      },
+                      decoration: InputDecoration(
+                        hintText: '0123456789',
+                        hintStyle: TextStyle(
+                          fontSize: 14.sp,
+                          color: ColorConstant.lighengrey,
+                        ),
+                        filled: true,
+                        fillColor: ColorConstant.greyCard,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                          borderSide: BorderSide.none,
+                        ),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 16.h,
+                        ),
+                        counterText: '', // Hide character counter
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+
+                    // Account Name (Auto-filled after verification)
+                    Obx(
+                      () => controller.isVerifying.value
+                          ? Container(
+                              padding: EdgeInsets.all(16.w),
+                              decoration: BoxDecoration(
+                                color: ColorConstant.lightestGrey,
+                                borderRadius: BorderRadius.circular(12.r),
+                              ),
+                              child: Row(
+                                children: [
+                                  SizedBox(
+                                    width: 16.w,
+                                    height: 16.w,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        ColorConstant.brandColor,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 12.w),
+                                  Text(
+                                    'Verifying account...',
+                                    style: TextStyle(
+                                      fontSize: 13.sp,
+                                      color: ColorConstant.darkGrey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : controller.accountName.value.isNotEmpty
+                          ? Container(
+                              padding: EdgeInsets.all(16.w),
+                              decoration: BoxDecoration(
+                                color: Colors.green.shade50,
+                                borderRadius: BorderRadius.circular(12.r),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.check_circle,
+                                    color: Colors.green,
+                                    size: 20.sp,
+                                  ),
+                                  SizedBox(width: 12.w),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Account verified',
+                                          style: TextStyle(
+                                            fontSize: 12.sp,
+                                            color: Colors.green.shade700,
+                                          ),
+                                        ),
+                                        SizedBox(height: 2.h),
+                                        Text(
+                                          controller.accountName.value,
+                                          style: TextStyle(
+                                            fontSize: 15.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: ColorConstant.samantic,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+
+                    // Payout schedule info
+                    SizedBox(height: 24.h),
+                    Container(
+                      padding: EdgeInsets.all(16.w),
+                      decoration: BoxDecoration(
+                        color: ColorConstant.greyCard,
+                        borderRadius: BorderRadius.circular(12.r),
+                        border: Border.all(
+                          color: ColorConstant.greyCard,
+                          width: 1,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Payout schedule:',
+                            style: TextStyle(
+                              fontSize: 13.sp,
+                              fontWeight: FontWeight.w600,
+                              color: ColorConstant.samantic,
                             ),
                           ),
-                        )
-                      : controller.accountName.value.isNotEmpty
-                          ? const Icon(
-                              Icons.check_circle,
-                              color: Colors.green,
-                            )
-                          : null,
-                ),
-              ),
-              //comment
-              // Account Name Display
-              if (controller.accountName.value.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF9FAFB),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.account_circle_outlined,
-                        color: ColorConstant.brandColor,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          controller.accountName.value,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: Color(0xFF344054),
+                          SizedBox(height: 12.h),
+                          _PayoutInfoItem('Weekly payouts every Thursday'),
+                          _PayoutInfoItem('Funds arrive in 1-2 business days'),
+                          _PayoutInfoItem('Minimum payout: ₦5,000'),
+                          _PayoutInfoItem(
+                            'Instant payout available (fee applies)',
                           ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    SizedBox(height: 80.h),
+                  ],
                 ),
-              ],
+              );
+            }),
+          ),
 
-              const SizedBox(height: 32),
-
-              // Save Button
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
+          // Save Button with SafeArea
+          SafeArea(
+            child: Container(
+              padding: EdgeInsets.all(20.w),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, -2),
+                  ),
+                ],
+              ),
+              child: Obx(
+                () => ElevatedButton(
                   onPressed: controller.canSave
                       ? controller.saveBankDetails
                       : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ColorConstant.brandColor,
-                    disabledBackgroundColor: const Color(0xFFE4E7EC),
+                    minimumSize: Size(double.infinity, 56.h),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(16.r),
                     ),
-                    elevation: 0,
+                    disabledBackgroundColor: Colors.grey.shade300,
                   ),
                   child: controller.isSaving.value
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
+                      ? SizedBox(
+                          width: 20.w,
+                          height: 20.w,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
@@ -213,19 +363,48 @@ class ChangeBankView extends GetView<ChangeBankController> {
                       : Text(
                           'Save Changes',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: 16.sp,
                             fontWeight: FontWeight.w600,
-                            color: controller.canSave
-                                ? Colors.white
-                                : const Color(0xFF98A2B3),
+                            color: ColorConstant.white,
                           ),
                         ),
                 ),
               ),
-            ],
+            ),
           ),
-        );
-      }),
+        ],
+      ),
+    );
+  }
+}
+
+class _PayoutInfoItem extends StatelessWidget {
+  final String text;
+  const _PayoutInfoItem(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 4.h),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '• ',
+            style: TextStyle(fontSize: 13.sp, color: ColorConstant.deepGrey),
+          ),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 12.sp,
+                color: ColorConstant.deepGrey,
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
