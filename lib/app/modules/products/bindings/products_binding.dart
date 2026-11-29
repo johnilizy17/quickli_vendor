@@ -10,6 +10,7 @@ class ProductsBinding extends Bindings {
       Get.put(CategoriesStore(), permanent: true);
     }
     
-    Get.lazyPut<ProductsController>(() => ProductsController());
+    // Use lazyPut with fenix: true to keep controller alive and reuse it
+    Get.lazyPut<ProductsController>(() => ProductsController(), fenix: true);
   }
 }

@@ -39,12 +39,14 @@ class ApiRoute {
   // Outlet
   static const getOutlet         = '/vendors/outlet';
   static const updateOutlet      = '/vendors/outlet';
-  static const toggleOutletOnline= '/vendors/outlet/toggle';
   static const updateOpeningHours= '/vendors/outlet/opening-hours';
-  
+  static String updateBusinessOutlet(String businessId, String outletId) =>
+      '/business/$businessId/outlets/$outletId';
+
   // Dashboard / Metrics
   static String businessOutletsMetrics(String businessId) => '/business/$businessId/outlets/all/metrics';
   static String outletMetrics(String businessId, String outletId) => '/business/$businessId/outlets/$outletId/metrics';
+  static String businessDashboardStats(String businessId) => '/business/$businessId/dashboard/stats';
 
   // Earnings / Wallet
   static const getEarnings       = '/vendors/earnings';

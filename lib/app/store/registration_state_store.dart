@@ -21,6 +21,7 @@ class RegistrationStateStore extends GetxService {
 
   final business = Rxn<Map<String, dynamic>>();
   final businessId = ''.obs;
+  final businessCategory = ''.obs;
   final stepsCompleted = <String>[].obs;
   final isRefreshing = false.obs;
   final flow = flowNewBusiness.obs;
@@ -49,6 +50,8 @@ class RegistrationStateStore extends GetxService {
   void hydrate(Map<String, dynamic> data) {
     business.value = data;
     businessId.value = (data['_id'] ?? data['id'] ?? '').toString();
+    businessCategory.value =
+        (data['businessCategory'] ?? data['category'] ?? '').toString();
 
     final verification = data['verification'];
     final steps = verification is Map

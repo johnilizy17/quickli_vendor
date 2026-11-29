@@ -18,7 +18,12 @@ class BankAccountView extends GetView<BankAccountController> {
           // Header with SafeArea
           SafeArea(
             child: Padding(
-              padding: EdgeInsets.only(left: 20.w, right: 20.w, top: 20.h, bottom: 4.h),
+              padding: EdgeInsets.only(
+                left: 20.w,
+                right: 20.w,
+                top: 20.h,
+                bottom: 4.h,
+              ),
               child: Row(
                 children: [
                   GestureDetector(
@@ -57,7 +62,7 @@ class BankAccountView extends GetView<BankAccountController> {
               ),
             ),
           ),
-          
+
           Expanded(
             child: Form(
               key: controller.formKey,
@@ -76,19 +81,23 @@ class BankAccountView extends GetView<BankAccountController> {
                       ),
                     ),
                     SizedBox(height: 12.h),
-                    
+
                     // Info banner
                     Container(
                       padding: EdgeInsets.all(12.w),
                       decoration: BoxDecoration(
-                        color: ColorConstant.fadedPurpleAccent,
+                        color: ColorConstant.lightPurpleAccent,
                         borderRadius: BorderRadius.circular(12.r),
+                        border: Border.all(
+                          color: ColorConstant.PurpleLught,
+                          width: 1,
+                        ),
                       ),
                       child: Text(
                         'Your bank details are encrypted and only used to process vendor payouts. Quickli uses bank-grade security.',
                         style: TextStyle(
                           fontSize: 12.sp,
-                          color: ColorConstant.samantic,
+                          color: ColorConstant.indigo,
                           height: 1.4,
                         ),
                       ),
@@ -131,7 +140,8 @@ class BankAccountView extends GetView<BankAccountController> {
                                       : controller.selectedBank.value,
                                   style: TextStyle(
                                     fontSize: 14.sp,
-                                    fontWeight: controller.selectedBank.value.isEmpty
+                                    fontWeight:
+                                        controller.selectedBank.value.isEmpty
                                         ? FontWeight.w400
                                         : FontWeight.w600,
                                     color: controller.selectedBank.value.isEmpty
@@ -221,83 +231,83 @@ class BankAccountView extends GetView<BankAccountController> {
                               ),
                             )
                           : controller.accountName.value.isNotEmpty
-                              ? Container(
-                                  padding: EdgeInsets.all(16.w),
-                                  decoration: BoxDecoration(
-                                    color: Colors.green.shade50,
-                                    borderRadius: BorderRadius.circular(12.r),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.check_circle,
-                                        color: Colors.green,
-                                        size: 20.sp,
-                                      ),
-                                      SizedBox(width: 12.w),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              'Account verified',
-                                              style: TextStyle(
-                                                fontSize: 12.sp,
-                                                color: Colors.green.shade700,
-                                              ),
-                                            ),
-                                            SizedBox(height: 2.h),
-                                            Text(
-                                              controller.accountName.value,
-                                              style: TextStyle(
-                                                fontSize: 15.sp,
-                                                fontWeight: FontWeight.w600,
-                                                color: ColorConstant.samantic,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : const SizedBox.shrink(),
-                    ),
-                    
-                    // Payout schedule info
-                    if (controller.accountName.value.isNotEmpty) ...[
-                      SizedBox(height: 24.h),
-                      Container(
-                        padding: EdgeInsets.all(16.w),
-                        decoration: BoxDecoration(
-                          color: ColorConstant.greyCard,
-                          borderRadius: BorderRadius.circular(12.r),
-                          border: Border.all(
-                            color: ColorConstant.greyCard,
-                            width: 1,
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Payout schedule:',
-                              style: TextStyle(
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w600,
-                                color: ColorConstant.samantic,
+                          ? Container(
+                              padding: EdgeInsets.all(16.w),
+                              decoration: BoxDecoration(
+                                color: Colors.green.shade50,
+                                borderRadius: BorderRadius.circular(12.r),
                               ),
-                            ),
-                            SizedBox(height: 12.h),
-                            _PayoutInfoItem('Weekly payouts every Thursday'),
-                            _PayoutInfoItem('Funds arrive in 1-2 business days'),
-                            _PayoutInfoItem('Minimum payout: ₦5,000'),
-                            _PayoutInfoItem('Instant payout available (fee applies)'),
-                          ],
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.check_circle,
+                                    color: Colors.green,
+                                    size: 20.sp,
+                                  ),
+                                  SizedBox(width: 12.w),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Account verified',
+                                          style: TextStyle(
+                                            fontSize: 12.sp,
+                                            color: Colors.green.shade700,
+                                          ),
+                                        ),
+                                        SizedBox(height: 2.h),
+                                        Text(
+                                          controller.accountName.value,
+                                          style: TextStyle(
+                                            fontSize: 15.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: ColorConstant.samantic,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+
+                    // Payout schedule info
+                    SizedBox(height: 24.h),
+                    Container(
+                      padding: EdgeInsets.all(16.w),
+                      decoration: BoxDecoration(
+                        color: ColorConstant.greyCard,
+                        borderRadius: BorderRadius.circular(12.r),
+                        border: Border.all(
+                          color: ColorConstant.greyCard,
+                          width: 1,
                         ),
                       ),
-                    ],
-
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Payout schedule:',
+                            style: TextStyle(
+                              fontSize: 13.sp,
+                              fontWeight: FontWeight.w600,
+                              color: ColorConstant.samantic,
+                            ),
+                          ),
+                          SizedBox(height: 12.h),
+                          _PayoutInfoItem('Weekly payouts every Thursday'),
+                          _PayoutInfoItem('Funds arrive in 1-2 business days'),
+                          _PayoutInfoItem('Minimum payout: ₦5,000'),
+                          _PayoutInfoItem(
+                            'Instant payout available (fee applies)',
+                          ),
+                        ],
+                      ),
+                    ),
                     SizedBox(height: 80.h),
                   ],
                 ),
@@ -319,27 +329,29 @@ class BankAccountView extends GetView<BankAccountController> {
                   ),
                 ],
               ),
-              child: Obx(() => ElevatedButton(
-                onPressed: controller.accountName.value.isEmpty
-                    ? null
-                    : controller.saveBankAccount,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ColorConstant.brandColor,
-                  minimumSize: Size(double.infinity, 56.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16.r),
+              child: Obx(
+                () => ElevatedButton(
+                  onPressed: controller.accountName.value.isEmpty
+                      ? null
+                      : controller.saveBankAccount,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: ColorConstant.brandColor,
+                    minimumSize: Size(double.infinity, 56.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16.r),
+                    ),
+                    disabledBackgroundColor: Colors.grey.shade300,
                   ),
-                  disabledBackgroundColor: Colors.grey.shade300,
-                ),
-                child: Text(
-                  'Save Bank Account',
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
-                    color: ColorConstant.white,
+                  child: Text(
+                    'Save Bank Account',
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                      color: ColorConstant.white,
+                    ),
                   ),
                 ),
-              )),
+              ),
             ),
           ),
         ],
@@ -368,9 +380,7 @@ class _AccountTypeCard extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
-          color: isSelected
-              ? ColorConstant.fadedPurpleAccent
-              : Colors.white,
+          color: isSelected ? ColorConstant.fadedPurpleAccent : Colors.white,
           borderRadius: BorderRadius.circular(12.r),
           border: Border.all(
             color: isSelected
@@ -430,10 +440,7 @@ class _NoticeItem extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: TextStyle(
-                fontSize: 13.sp,
-                color: ColorConstant.amber,
-              ),
+              style: TextStyle(fontSize: 13.sp, color: ColorConstant.amber),
             ),
           ),
         ],
@@ -441,7 +448,6 @@ class _NoticeItem extends StatelessWidget {
     );
   }
 }
-
 
 class _PayoutInfoItem extends StatelessWidget {
   final String text;
@@ -456,10 +462,7 @@ class _PayoutInfoItem extends StatelessWidget {
         children: [
           Text(
             '• ',
-            style: TextStyle(
-              fontSize: 13.sp,
-              color: ColorConstant.deepGrey,
-            ),
+            style: TextStyle(fontSize: 13.sp, color: ColorConstant.deepGrey),
           ),
           Expanded(
             child: Text(

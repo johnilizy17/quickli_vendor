@@ -11,12 +11,13 @@ import '../../../store/products_store.dart';
 import '../../wrapper/controllers/wrapper_controller.dart';
 
 class ProductsController extends GetxController {
-  final nameController        = TextEditingController();
-  final descriptionController = TextEditingController();
-  final priceController       = TextEditingController();
-  final prepTimeController    = TextEditingController();
-  final slugController        = TextEditingController();
-  final quantityController    = TextEditingController();
+  late final TextEditingController nameController;
+  late final TextEditingController descriptionController;
+  late final TextEditingController priceController;
+  late final TextEditingController prepTimeController;
+  late final TextEditingController slugController;
+  late final TextEditingController quantityController;
+  
   final isLoading             = false.obs;
   final isUploading           = false.obs;
   final selectedCategory      = ''.obs;
@@ -76,8 +77,24 @@ class ProductsController extends GetxController {
   final ordersChange = '↑ 0% vs last week'.obs;
 
   @override
+  void onReady() {
+    super.onReady();
+    // Reset form when view is ready (navigating to add product)
+    resetForm();
+  }
+
+  @override
   void onInit() {
     super.onInit();
+    
+    // Initialize TextEditingControllers
+    nameController = TextEditingController();
+    descriptionController = TextEditingController();
+    priceController = TextEditingController();
+    prepTimeController = TextEditingController();
+    slugController = TextEditingController();
+    quantityController = TextEditingController();
+    
     loadProducts();
     fetchProductStats();
     everAll([VendorUser.businessId, VendorUser.outletId], (_) {
@@ -96,7 +113,7 @@ class ProductsController extends GetxController {
     // Auto-generate slug from name
     nameController.addListener(_generateSlug);
     
-    // Fetch categories from store
+    // Fetch categories from store (force refresh to ensure latest data)
     _loadCategories();
   }
   
@@ -104,10 +121,50 @@ class ProductsController extends GetxController {
     try {
       final store = Get.find<CategoriesStore>();
       
-      // Load categories (uses cache if fresh)
-      await store.loadCategories();
+      // Force load categories to ensure fresh data
+      await store.loadCategories(forceRefresh: false);
+      
+      print('[ProductsController] Categories loaded: ${store.categories.length}');
     } catch (e) {
-      print('Error loading categories: $e');
+      print('[ProductsController] Error loading categories: $e');
+      // Try to initialize CategoriesStore if not found
+      try {
+        Get.put(CategoriesStore());
+        final store = Get.find<CategoriesStore>();
+        await store.loadCategories(forceRefresh: true);
+        print('[ProductsController] Categories initialized and loaded: ${store.categories.length}');
+      } catch (e2) {
+        print('[ProductsController] Failed to initialize categories store: $e2');
+      }
+    }
+  }
+
+  void resetForm() {
+    // Clear all form fields
+    nameController.clear();
+    descriptionController.clear();
+    priceController.clear();
+    slugController.clear();
+    quantityController.clear();
+    prepTimeController.text = '15';
+    
+    // Reset observables
+    selectedCategory.value = '';
+    inStock.value = true;
+    isVisible.value = true;
+    images.clear();
+    selectedImage.value = null;
+    productType.value = 'on-demand';
+    hasVariants.value = false;
+    addDiscount.value = false;
+    variants.clear();
+    discount.value = null;
+    tags.clear();
+    
+    // Reset selected branches
+    selectedBranches.clear();
+    for (var branch in branches) {
+      selectedBranches.add(branch['id']);
     }
   }
 

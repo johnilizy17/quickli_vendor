@@ -185,6 +185,7 @@ class BusinessInfoController extends GetxController {
         postalCodeController.clear();
         selectedBusinessType.value = '';
         selectedBusinessCategory.value = '';
+        RegistrationStateStore.to.businessCategory.value = '';
         logoPath.value = '';
         logoFile.value = null;
         _validateBusinessDetails();
@@ -216,6 +217,7 @@ class BusinessInfoController extends GetxController {
             selectedBusinessCategory.value = category.toString();
             businessType.value = category.toString();
             selectedBusinessType.value = category.toString();
+            RegistrationStateStore.to.businessCategory.value = category.toString();
           }
           logoPath.value = business['logoUrl']?.toString() ?? '';
         }
@@ -302,11 +304,13 @@ class BusinessInfoController extends GetxController {
         selectedBusinessCategory.value = businessData['businessCategory'];
         businessType.value = businessData['businessCategory'];
         selectedBusinessType.value = businessData['businessCategory']; // Sync to selectedBusinessType for UI
+        RegistrationStateStore.to.businessCategory.value = businessData['businessCategory'].toString();
         print('[LOAD] ✅ Business category: ${businessData['businessCategory']}');
       } else if (businessData['category'] != null) {
         selectedBusinessCategory.value = businessData['category'];
         businessType.value = businessData['category'];
         selectedBusinessType.value = businessData['category']; // Sync to selectedBusinessType for UI
+        RegistrationStateStore.to.businessCategory.value = businessData['category'].toString();
         print('[LOAD] ✅ Business category (from category field): ${businessData['category']}');
       }
       
@@ -398,6 +402,7 @@ class BusinessInfoController extends GetxController {
     selectedBusinessType.value = type;
     // Map to backend businessCategory (already correct format from view)
     selectedBusinessCategory.value = type; // 'restaurant' or 'grocery'
+    RegistrationStateStore.to.businessCategory.value = type;
   }
 
   Future<void> saveBusinessTypeAndContinue() async {
@@ -505,6 +510,16 @@ class BusinessInfoController extends GetxController {
         if (updated == null) {
           throw Exception('Failed to update outlet');
         }
+        final businessUpdated = await _apiService.updateBusinessDetails(
+          businessId.value,
+          {
+            'description': descriptionController.text.trim(),
+            'website': websiteController.text.trim(),
+          },
+        );
+        if (businessUpdated == null) {
+          throw Exception('Failed to update business details');
+        }
         RegistrationStateStore.to.selectedOutletName.value =
             businessNameController.text.trim();
         RegistrationStateStore.to.cleanSheet.value = false;
@@ -529,63 +544,71 @@ class BusinessInfoController extends GetxController {
 
     // Create or update the business with basic details BEFORE moving to logo step
     // This allows logo to be uploaded immediately in the next step
-    if (businessId.value.isEmpty) {
-      try {
-        isLoading.value = true;
-        
+    try {
+      isLoading.value = true;
+
+      final businessPayload = <String, dynamic>{
+        'name': businessNameController.text.trim(),
+        'businessCategory': selectedBusinessCategory.value,
+        'businessType': 'single',
+        'location': {
+          'lat': currentLat.value,
+          'lng': currentLng.value,
+          'address': registeredAddress.value,
+          'city': cityController.text.trim().isNotEmpty
+              ? cityController.text.trim()
+              : 'Lagos',
+          'country': 'Nigeria',
+        },
+        'description': descriptionController.text.trim(),
+        'website': websiteController.text.trim(),
+        if (businessEmailController.text.trim().isNotEmpty)
+          'email': businessEmailController.text.trim(),
+        if (businessPhoneController.text.trim().isNotEmpty)
+          'phone': businessPhoneController.text.trim(),
+      };
+
+      if (businessId.value.isEmpty) {
         print('[BUSINESS DETAILS] Creating business...');
-        final businessPayload = {
-          'name': businessNameController.text.trim(),
-          'businessCategory': selectedBusinessCategory.value, // restaurant or grocery
-          'businessType': 'single',
-          'location': {
-            'lat': currentLat.value,
-            'lng': currentLng.value,
-            'address': registeredAddress.value,
-            'city': cityController.text.trim().isNotEmpty ? cityController.text.trim() : 'Lagos',
-            'country': 'Nigeria',
-          },
-          'description': descriptionController.text.trim(),
-          if (businessEmailController.text.trim().isNotEmpty)
-            'email': businessEmailController.text.trim(),
-          if (businessPhoneController.text.trim().isNotEmpty)
-            'phone': businessPhoneController.text.trim(),
-          if (websiteController.text.trim().isNotEmpty)
-            'website': websiteController.text.trim(),
-        };
+        final businessResponse =
+            await _apiService.setupBusinessInfo(businessPayload);
 
-        final businessResponse = await _apiService.setupBusinessInfo(businessPayload);
-        
-        if (businessResponse == null || businessResponse['data'] == null) {
-          throw Exception('Failed to create business - no data in response');
+        final responseData = businessResponse?['data'];
+        final createdBusinessId = responseData is Map
+            ? (responseData['_id'] ?? responseData['business']?['_id'])
+            : businessResponse?['business']?['_id'];
+
+        if (createdBusinessId == null || createdBusinessId.toString().isEmpty) {
+          throw Exception('Failed to create business - no ID in response');
         }
 
-        // Get business ID from response
-        final createdBusinessId = businessResponse['data']?['_id'] ?? 
-                                  businessResponse['business']?['_id'];
-        
-        if (createdBusinessId == null || createdBusinessId.isEmpty) {
-          throw Exception('No business ID in response');
-        }
-
-        businessId.value = createdBusinessId;
-        RegistrationStateStore.to.cleanSheet.value = false;
+        businessId.value = createdBusinessId.toString();
         print('[BUSINESS DETAILS] ✅ Business created with ID: ${businessId.value}');
-        
-      } catch (e) {
-        isLoading.value = false;
-        print('[BUSINESS DETAILS] ❌ Failed to create business: $e');
-        Get.snackbar(
-          'Error',
-          'Failed to create business: ${e.toString()}',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
+      } else {
+        print('[BUSINESS DETAILS] Updating business ${businessId.value}...');
+        final updated = await _apiService.updateBusinessDetails(
+          businessId.value,
+          businessPayload,
         );
-        return;
-      } finally {
-        isLoading.value = false;
+        if (updated == null) {
+          throw Exception('Failed to update business details');
+        }
+        print('[BUSINESS DETAILS] ✅ Business updated');
       }
+
+      RegistrationStateStore.to.cleanSheet.value = false;
+    } catch (e) {
+      print('[BUSINESS DETAILS] ❌ Failed to save business: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to save business: ${e.toString()}',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      return;
+    } finally {
+      isLoading.value = false;
     }
 
     // Navigate to logo step

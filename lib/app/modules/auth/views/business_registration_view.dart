@@ -83,14 +83,18 @@ class BusinessRegistrationView extends GetView<BusinessRegistrationController> {
                               padding: EdgeInsets.all(16.w),
                               margin: EdgeInsets.symmetric(horizontal: 16.w),
                               decoration: BoxDecoration(
-                                color: ColorConstant.fadedPurpleAccent,
+                                color: ColorConstant.lightPurpleAccent,
                                 borderRadius: BorderRadius.circular(12.r),
+                                border: Border.all(
+                                  color: ColorConstant.PurpleLught,
+                                  width: 1,
+                                ),
                               ),
                               child: Text(
                                 'Review carefully. Our team will use this information to verify your business.',
                                 style: TextStyle(
                                   fontSize: 13.sp,
-                                  color: ColorConstant.darkPurpleAccent,
+                                  color: ColorConstant.indigo,
                                   height: 1.4,
                                 ),
                               ),
@@ -138,7 +142,7 @@ class BusinessRegistrationView extends GetView<BusinessRegistrationController> {
                                       : 'Not provided',
                                 ),
                                 _ReviewItem(
-                                  label: 'Type',
+                                  label: 'Types',
                                   value:
                                       controller.businessType.value.isNotEmpty
                                       ? controller.businessType.value
@@ -509,7 +513,20 @@ class _ReviewSection extends StatelessWidget {
           // Content
           Padding(
             padding: EdgeInsets.all(16.w),
-            child: Column(children: children),
+            child: Column(
+              children: [
+                for (var i = 0; i < children.length; i++)
+                  if (i == children.length - 1 && children[i] is _ReviewItem)
+                    _ReviewItem(
+                      label: (children[i] as _ReviewItem).label,
+                      value: (children[i] as _ReviewItem).value,
+                      valueColor: (children[i] as _ReviewItem).valueColor,
+                      showBorder: false,
+                    )
+                  else
+                    children[i],
+              ],
+            ),
           ),
         ],
       ),
@@ -521,26 +538,44 @@ class _ReviewItem extends StatelessWidget {
   final String label;
   final String value;
   final Color? valueColor;
+  final bool showBorder;
 
   const _ReviewItem({
     required this.label,
     required this.value,
     this.valueColor,
+    this.showBorder = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 12.h),
+    return Container(
+      height:44.h,
+      decoration: showBorder
+          ? BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: ColorConstant.borderColor.withOpacity(0.5),
+                  width: 1,
+                ),
+              ),
+            )
+          : null,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          SizedBox(
+          Container(
             width: 100.w,
+            alignment: Alignment.centerLeft,
             child: Text(
               label,
-              style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w500,
-                color: ColorConstant.lighengrey),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w500,
+                color: ColorConstant.lighengrey,
+              ),
             ),
           ),
           Expanded(

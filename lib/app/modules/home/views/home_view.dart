@@ -221,6 +221,54 @@ class HomeView extends GetView<HomeController> {
                         }),
 
                         SizedBox(height: 16.h),
+// ── Availability toggle ─────────────────────────────────────
+                    // Only show when onboarding is complete
+                    Obx(() {
+                      // Hide toggle if onboarding is incomplete
+                      if (controller.needsOnboarding.value) {
+                        return SizedBox.shrink();
+                      }
+                      
+                      return Column(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 2.h),
+                            decoration: BoxDecoration(
+                              color: controller.isAvailable.value ? Color(0xFFE8F5E9) : Color(0xFFFFF3E0),
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    'Are you available to take orders at the moment?',
+                                    style: TextStyle(
+                                      fontSize: 10.sp,
+                                      fontWeight: FontWeight.w500,
+                                      color: controller.isAvailable.value ? ColorConstant.green :ColorConstant.amber,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 12.w),
+                                  Switch(
+                                    value: controller.isAvailable.value,
+                                    onChanged: controller.isTogglingAvailability.value
+                                        ? null
+                                        : controller.toggleAvailability,
+
+                                  activeThumbColor: Colors.white,
+                                  activeTrackColor: Color(0xFF4CAF50),
+                                  inactiveThumbColor: Colors.white,
+                                  inactiveTrackColor: Colors.grey.shade300,
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: 20.h),
+                        ],
+                      );
+                    }),
 
                         // ── Stats Grid ─────────────────────────────────────────
                         Row(

@@ -21,6 +21,7 @@ class HomeController extends GetxController {
 
   // Availability
   final isAvailable = true.obs;
+  final isTogglingAvailability = false.obs;
 
   // Stats
   final todayRevenue = RxDouble(0.0);
@@ -86,14 +87,45 @@ class HomeController extends GetxController {
     );
   }
 
-  void toggleAvailability(bool value) async {
+  Future<void> toggleAvailability(bool value) async {
+    if (isTogglingAvailability.value) return;
+
+    final resolvedOutletId = outletId.value.isNotEmpty
+        ? outletId.value
+        : OutletsStore.to.selectedOutletId ?? OutletsStore.to.hqOutletId;
+
+    if (businessId.value.isEmpty ||
+        resolvedOutletId == null ||
+        resolvedOutletId.isEmpty) {
+      appLog(
+        'HomeController: Missing business/outlet for availability toggle: business=${businessId.value}, outlet=$resolvedOutletId',
+      );
+      Get.snackbar(
+        'Error',
+        'Missing business or outlet information',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    final previousValue = isAvailable.value;
+    isTogglingAvailability.value = true;
+    isAvailable.value = value;
+
     try {
-      isAvailable.value = value;
-      // Call API to update availability status
-      await _apiService.post(
-        ApiRoute.toggleOutletOnline,
+      final response = await _apiService.put(
+        ApiRoute.updateBusinessOutlet(businessId.value, resolvedOutletId),
         data: {'online': value},
       );
+      final responseData = response.data;
+
+      if (response.statusCode != 200 ||
+          responseData is! Map ||
+          responseData['status'] != 'success') {
+        throw Exception('Unexpected response from availability update');
+      }
+
+      _syncOutletOnlineState(resolvedOutletId, value);
       Get.snackbar(
         'Success',
         value
@@ -102,10 +134,28 @@ class HomeController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (e) {
-      // Revert on error
-      isAvailable.value = !value;
+      isAvailable.value = previousValue;
       appLog('HomeController: Error toggling availability: $e');
-      Get.snackbar('Error', 'Failed to update availability');
+      Get.snackbar(
+        'Error',
+        'Failed to update availability',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      isTogglingAvailability.value = false;
+    }
+  }
+
+  void _syncOutletOnlineState(String id, bool value) {
+    final store = OutletsStore.to;
+    final selected = store.selectedOutlet.value;
+    if (selected != null && selected['_id'] == id) {
+      store.selectedOutlet.value = {...selected, 'online': value};
+    }
+
+    final index = store.outlets.indexWhere((outlet) => outlet['_id'] == id);
+    if (index != -1) {
+      store.outlets[index] = {...store.outlets[index], 'online': value};
     }
   }
 
@@ -137,6 +187,7 @@ class HomeController extends GetxController {
         if (outletId != null && outletId.isNotEmpty) {
           this.outletId.value = outletId;
           VendorUser.outletId.value = outletId;
+          _syncOnlineFromOutlet();
 
           // Initialize orders store if needed
           if (ordersStore.businessId.value.isEmpty ||
@@ -231,56 +282,52 @@ class HomeController extends GetxController {
         return;
       }
 
-      // Use the correct API endpoint: /business/{businessId}/outlets/all/metrics
-      final url = '/business/${businessId.value}/outlets/all/metrics';
-      appLog('HomeController: Fetching metrics from: $url');
+      final url = ApiRoute.businessDashboardStats(businessId.value);
+      final Map<String, dynamic>? queryParameters =
+          outletId.value.isNotEmpty ? {'outletId': outletId.value} : null;
+      appLog(
+        'HomeController: Fetching dashboard stats from: $url for outlet: ${outletId.value}',
+      );
 
-      final response = await _apiService.get(url);
+      final response = await _apiService.get(
+        url,
+        queryParameters: queryParameters,
+      );
 
       if (response.statusCode == 200) {
         final data = response.data;
         if (data['status'] == 'success' && data['data'] != null) {
-          final metrics = data['data'];
+          final stats = data['data'];
 
-          // Parse stats with safe casting
-          todayRevenue.value = _parseDouble(
-            metrics['todayRevenue'] ?? metrics['revenue'],
-          );
+          todayRevenue.value = _parseDouble(stats['todayRevenue']);
           revenueChangePercent.value = _parseDouble(
-            metrics['revenueChange'] ?? metrics['revenueGrowth'],
+            stats['revenueChangePercent'],
           );
-          ordersToday.value = _parseInt(
-            metrics['ordersToday'] ?? metrics['totalOrders'],
-          );
-          orderChange.value = _parseInt(
-            metrics['orderChange'] ?? metrics['orderGrowth'],
-          );
-          avgRating.value = _parseDouble(
-            metrics['avgRating'] ?? metrics['rating'],
-          );
-          ratingChange.value = _parseDouble(
-            metrics['ratingChange'] ?? metrics['ratingGrowth'],
-          );
-          completionRate.value = _parseDouble(metrics['completionRate']);
+          ordersToday.value = _parseInt(stats['ordersToday']);
+          orderChange.value = _parseInt(stats['orderChange']);
+          avgRating.value = _parseDouble(stats['avgRating']);
+          ratingChange.value = _parseDouble(stats['ratingChange']);
+          completionRate.value = _parseDouble(stats['completionRate']);
           completionRateChange.value = _parseDouble(
-            metrics['completionRateChange'],
+            stats['completionRateChange'],
           );
 
-          // Parse recent activities if provided by API
-          if (metrics['recentActivity'] is List) {
+          if (stats['recentActivity'] is List) {
             recentActivities.value = List<Map<String, dynamic>>.from(
-              (metrics['recentActivity'] as List).map(
+              (stats['recentActivity'] as List).map(
                 (item) => Map<String, dynamic>.from(item),
               ),
             );
           }
 
           appLog(
-            'HomeController: Metrics loaded - Revenue: ${todayRevenue.value}, Orders: ${ordersToday.value}',
+            'HomeController: Dashboard stats loaded - Revenue: ${todayRevenue.value}, Orders: ${ordersToday.value}',
           );
         }
       } else {
-        appLog('HomeController: Metrics API returned ${response.statusCode}');
+        appLog(
+          'HomeController: Dashboard stats API returned ${response.statusCode}',
+        );
       }
 
       // Get awaiting orders from OrdersStore (first 3)
@@ -368,6 +415,28 @@ class HomeController extends GetxController {
       );
     } catch (e) {
       appLog('HomeController: Could not read ProductsStore: $e');
+    }
+  }
+
+  void _syncOnlineFromOutlet() {
+    try {
+      final store = OutletsStore.to;
+      final resolvedOutletId = outletId.value.isNotEmpty
+          ? outletId.value
+          : store.selectedOutletId ?? store.hqOutletId;
+
+      Map<String, dynamic>? outlet = store.selectedOutlet.value;
+      if ((outlet == null || outlet.isEmpty) && resolvedOutletId != null) {
+        outlet = store.outlets.firstWhere(
+          (item) => item['_id'] == resolvedOutletId,
+          orElse: () => {},
+        );
+      }
+
+      if (outlet == null || outlet.isEmpty) return;
+      isAvailable.value = outlet['online'] == true;
+    } catch (e) {
+      appLog('HomeController: Could not read online state from outlet: $e');
     }
   }
 
@@ -519,6 +588,7 @@ class HomeController extends GetxController {
       // Update outletId
       outletId.value = newOutletId;
       VendorUser.outletId.value = newOutletId;
+      _syncOnlineFromOutlet();
 
       // Reinitialize OrdersStore with new outlet
       final ordersStore = OrdersStore.to;

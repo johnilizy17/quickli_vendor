@@ -2,7 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../routes/app_pages.dart';
 import '../../../services/registration_api_service.dart';
+import '../../../store/registration_state_store.dart';
 import '../../../models/vendor_user.dart';
+
+String _formatBusinessCategory(String category) {
+  final value = category.trim().toLowerCase();
+  if (value.isEmpty || const {'single', 'multiple', 'vendor', 'business'}.contains(value)) {
+    return '';
+  }
+  switch (value) {
+    case 'restaurant':
+      return 'Restaurant';
+    case 'grocery':
+    case 'supermarket':
+    case 'grocery store':
+    case 'grocery / supermarket':
+      return 'Grocery / Supermarket';
+    case 'other':
+      return 'Other';
+    default:
+      return category.trim();
+  }
+}
 
 class BusinessRegistrationController extends GetxController {
   final _apiService = RegistrationApiService();
@@ -132,7 +153,19 @@ class BusinessRegistrationController extends GetxController {
         
       // Load business information
       businessName.value = business['name'] ?? '';
-      businessType.value = business['businessType'] ?? business['businessCategory'] ?? '';
+      businessType.value = '';
+      for (final candidate in [
+        business['businessCategory'],
+        business['category'],
+        RegistrationStateStore.to.businessCategory.value,
+      ]) {
+        final category = _formatBusinessCategory(candidate?.toString() ?? '');
+        if (category.isNotEmpty) {
+          businessType.value = category;
+          RegistrationStateStore.to.businessCategory.value = candidate.toString().toLowerCase();
+          break;
+        }
+      }
       
       // Check for logo - handle both direct URL and nested structure
       if (business['logo'] != null && business['logo'].toString().isNotEmpty) {
