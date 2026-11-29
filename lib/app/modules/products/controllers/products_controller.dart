@@ -77,13 +77,6 @@ class ProductsController extends GetxController {
   final ordersChange = '↑ 0% vs last week'.obs;
 
   @override
-  void onReady() {
-    super.onReady();
-    // Reset form when view is ready (navigating to add product)
-    resetForm();
-  }
-
-  @override
   void onInit() {
     super.onInit();
     
@@ -531,14 +524,11 @@ class ProductsController extends GetxController {
   // TODO: createProduct, updateProduct, deleteProduct, uploadImage
 
   @override
+  @override
   void onClose() {
+    // Don't dispose controllers when controller is permanent
+    // They will be reused on next navigation
     nameController.removeListener(_generateSlug);
-    nameController.dispose();
-    descriptionController.dispose();
-    priceController.dispose();
-    prepTimeController.dispose();
-    slugController.dispose();
-    quantityController.dispose();
     super.onClose();
   }
 }
