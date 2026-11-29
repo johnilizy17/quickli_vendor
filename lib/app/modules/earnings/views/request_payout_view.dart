@@ -10,7 +10,13 @@ class RequestPayoutView extends GetView<RequestPayoutController> {
 
   @override
   Widget build(BuildContext context) {
+    final bottomPadding = MediaQuery.of(context).viewInsets.bottom;
+    final screenHeight = MediaQuery.of(context).size.height;
+    
     return Container(
+      constraints: BoxConstraints(
+        maxHeight: screenHeight * 0.9, // Max 90% of screen height
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.only(
@@ -33,7 +39,7 @@ class RequestPayoutView extends GetView<RequestPayoutController> {
                   _buildAmountField(),
                   SizedBox(height: 32.h),
                   _buildWithdrawButton(),
-                  SizedBox(height: MediaQuery.of(context).viewInsets.bottom),
+                  SizedBox(height: bottomPadding > 0 ? bottomPadding : 0),
                 ],
               ),
             ),
