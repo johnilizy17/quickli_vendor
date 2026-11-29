@@ -18,6 +18,8 @@ class ProductsController extends GetxController {
   late final TextEditingController slugController;
   late final TextEditingController quantityController;
   
+  bool _isInitialized = false;
+  
   final isLoading             = false.obs;
   final isUploading           = false.obs;
   final selectedCategory      = ''.obs;
@@ -80,13 +82,33 @@ class ProductsController extends GetxController {
   void onInit() {
     super.onInit();
     
-    // Initialize TextEditingControllers
-    nameController = TextEditingController();
-    descriptionController = TextEditingController();
-    priceController = TextEditingController();
-    prepTimeController = TextEditingController();
-    slugController = TextEditingController();
-    quantityController = TextEditingController();
+    // Only initialize once to prevent re-initialization on subsequent navigations
+    if (!_isInitialized) {
+      print('[ProductsController] Initializing controllers for the first time');
+      
+      // Initialize TextEditingControllers
+      nameController = TextEditingController();
+      descriptionController = TextEditingController();
+      priceController = TextEditingController();
+      prepTimeController = TextEditingController();
+      slugController = TextEditingController();
+      quantityController = TextEditingController();
+      
+      prepTimeController.text = '15';
+      quantityController.text = '0';
+      
+      // Pre-select all branches by default
+      for (var branch in branches) {
+        selectedBranches.add(branch['id']);
+      }
+      
+      // Auto-generate slug from name
+      nameController.addListener(_generateSlug);
+      
+      _isInitialized = true;
+    } else {
+      print('[ProductsController] Controllers already initialized, skipping');
+    }
     
     loadProducts();
     fetchProductStats();
@@ -96,15 +118,6 @@ class ProductsController extends GetxController {
         fetchProductStats();
       }
     });
-    prepTimeController.text = '15';
-    quantityController.text = '0';
-    // Pre-select all branches by default
-    for (var branch in branches) {
-      selectedBranches.add(branch['id']);
-    }
-    
-    // Auto-generate slug from name
-    nameController.addListener(_generateSlug);
     
     // Fetch categories from store (force refresh to ensure latest data)
     _loadCategories();
