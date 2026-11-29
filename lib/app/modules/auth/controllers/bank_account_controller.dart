@@ -136,16 +136,41 @@ class BankAccountController extends GetxController {
       accountName.value = '';
 
       try {
-        // TODO: Call bank verification API
-        await Future.delayed(const Duration(seconds: 2));
+        final bankCode = bankCodeMap[selectedBank.value];
         
-        // Mock response
-        accountName.value = 'JOHN DOE ENTERPRISES LTD';
+        if (bankCode == null) {
+          throw Exception('Bank code not found');
+        }
+
+        print('[BankAccount] Verifying account: $value with bank code: $bankCode');
+
+        final response = await _apiService.post(
+          '/verification/banks/resolve',
+          data: {
+            'account_number': value,
+            'bank_code': bankCode,
+          },
+        );
+
+        if (response.statusCode == 200 && response.data != null) {
+          final data = response.data['data'];
+          if (data != null && data['account_name'] != null) {
+            accountName.value = data['account_name'].toString();
+            print('[BankAccount] ✅ Account verified: ${accountName.value}');
+          } else {
+            throw Exception('Invalid response format');
+          }
+        } else {
+          throw Exception('Verification failed');
+        }
       } catch (e) {
+        print('[BankAccount] ❌ Verification error: $e');
         Get.snackbar(
-          'Error',
-          'Failed to verify account number',
+          'Verification Failed',
+          'Could not verify account number. Please check and try again.',
           snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
         );
       } finally {
         isVerifying.value = false;

@@ -38,21 +38,13 @@ class ChangeBankView extends GetView<ChangeBankController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Change Bank Details',
+                          'Bank Details',
                           style: TextStyle(
                             fontSize: 18.sp,
                             fontWeight: FontWeight.w700,
                             color: ColorConstant.samantic,
                           ),
-                        ),
-                        SizedBox(height: 2.h),
-                        Text(
-                          'Update your payout account',
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: ColorConstant.black,
-                          ),
-                        ),
+                        )
                       ],
                     ),
                   ),
@@ -76,39 +68,7 @@ class ChangeBankView extends GetView<ChangeBankController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Section Title
-                    Text(
-                      'Payouts account details',
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w600,
-                        color: ColorConstant.samantic,
-                      ),
-                    ),
-                    SizedBox(height: 12.h),
-
-                    // Info banner
-                    Container(
-                      padding: EdgeInsets.all(12.w),
-                      decoration: BoxDecoration(
-                        color: ColorConstant.lightPurpleAccent,
-                        borderRadius: BorderRadius.circular(12.r),
-                        border: Border.all(
-                          color: ColorConstant.PurpleLught,
-                          width: 1,
-                        ),
-                      ),
-                      child: Text(
-                        'Your bank details are encrypted and only used to process vendor payouts. Quickli uses bank-grade security.',
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          color: ColorConstant.indigo,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-
+                  
                     // Bank Selection
                     Text(
                       'Bank name *',
