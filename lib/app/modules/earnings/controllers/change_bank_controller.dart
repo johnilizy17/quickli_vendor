@@ -4,7 +4,7 @@ import '../../../services/api_service.dart';
 import '../../../models/vendor_user.dart';
 import '../../../utils/app_logger.dart';
 import '../../../constants/color_constant.dart';
-import 'bank_account_controller.dart';
+import 'bank_account_controller.dart' as earnings_bank;
 
 class ChangeBankController extends GetxController {
   final ApiService _apiService = Get.find<ApiService>();
@@ -260,7 +260,11 @@ class ChangeBankController extends GetxController {
         );
         
         // Refresh the bank account detail page
-        Get.find<EarningsBankAccountController>().refreshBankAccount();
+        try {
+          Get.find<earnings_bank.EarningsBankAccountController>().refreshBankAccount();
+        } catch (e) {
+          appLog('[ChangeBankController] Could not refresh parent controller: $e');
+        }
       } else {
         throw Exception('Failed to update bank details');
       }
