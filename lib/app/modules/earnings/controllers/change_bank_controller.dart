@@ -3,17 +3,18 @@ import 'package:get/get.dart';
 import '../../../services/api_service.dart';
 import '../../../models/vendor_user.dart';
 import '../../../utils/app_logger.dart';
+import '../../../constants/api_route.dart';
 import '../../../constants/color_constant.dart';
 import 'bank_account_controller.dart' as earnings_bank;
 
 class ChangeBankController extends GetxController {
   final ApiService _apiService = Get.find<ApiService>();
-  final formKey = GlobalKey<FormState>();
 
   // Controllers
   final accountNumberController = TextEditingController();
 
   // Observable fields
+  final accountNumber = ''.obs;
   final selectedBank = ''.obs;
   final accountName = ''.obs;
   final isVerifying = false.obs;
@@ -23,9 +24,10 @@ class ChangeBankController extends GetxController {
 
   // Computed properties
   String get selectedBankName => selectedBank.value;
-  bool get canSave => selectedBank.value.isNotEmpty && 
-                      accountNumberController.text.length == 10 && 
-                      accountName.value.isNotEmpty;
+  bool get canSave => selectedBank.value.isNotEmpty &&
+      accountNumber.value.length == 10 &&
+      accountName.value.isNotEmpty &&
+      !isSaving.value;
 
   // Nigerian banks list with codes (same as auth controller)
   final Map<String, String> bankCodeMap = {
@@ -98,7 +100,10 @@ class ChangeBankController extends GetxController {
         final bankInfo = business['bankInfo'];
         
         if (bankInfo != null && bankInfo is Map) {
-          accountNumberController.text = bankInfo['accountNumber']?.toString() ?? '';
+          final loadedAccountNumber =
+              bankInfo['accountNumber']?.toString() ?? '';
+          accountNumberController.text = loadedAccountNumber;
+          accountNumber.value = loadedAccountNumber;
           selectedBank.value = bankInfo['bankName']?.toString() ?? '';
           accountName.value = bankInfo['accountName']?.toString() ?? '';
           
@@ -113,6 +118,8 @@ class ChangeBankController extends GetxController {
   }
 
   Future<void> verifyAccountNumber(String value) async {
+    accountNumber.value = value;
+
     if (value.length == 10 && selectedBank.value.isNotEmpty) {
       isVerifying.value = true;
       accountName.value = '';
@@ -124,10 +131,12 @@ class ChangeBankController extends GetxController {
           throw Exception('Bank code not found');
         }
 
-        appLog('[ChangeBankController] Verifying account: $value with bank code: $bankCode');
+        appLog(
+          '[ChangeBankController] Verifying account ending ${value.substring(6)} with bank code: $bankCode',
+        );
 
         final response = await _apiService.post(
-          '/verification/banks/resolve',
+          ApiRoute.resolveBankAccount,
           data: {
             'account_number': value,
             'bank_code': bankCode,
@@ -162,33 +171,42 @@ class ChangeBankController extends GetxController {
     }
   }
 
-  Future<void> saveBankDetails() async {
-    if (!formKey.currentState!.validate()) {
-      return;
+  void _showSaveError(String message) {
+    Get.snackbar(
+      'Error',
+      message,
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: Colors.red,
+      colorText: Colors.white,
+    );
+  }
+
+  bool _validateBeforeSave() {
+    if (selectedBank.value.isEmpty) {
+      _showSaveError('Please select a bank');
+      return false;
     }
 
-    if (selectedBank.value.isEmpty) {
-      Get.snackbar(
-        'Error',
-        'Please select a bank',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return;
+    if (accountNumber.value.length != 10) {
+      _showSaveError('Please enter a 10-digit account number');
+      return false;
     }
 
     if (accountName.value.isEmpty) {
-      Get.snackbar(
-        'Error',
-        'Please wait for account verification',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return;
+      _showSaveError('Please wait for account verification');
+      return false;
     }
 
-    // Show loading dialog
+    return true;
+  }
+
+  Future<void> saveBankDetails() async {
+    if (isSaving.value || !_validateBeforeSave()) return;
+
+    isSaving.value = true;
     Get.dialog(
-      WillPopScope(
-        onWillPop: () async => false,
+      PopScope(
+        canPop: false,
         child: Center(
           child: Container(
             padding: const EdgeInsets.all(24),
@@ -220,59 +238,67 @@ class ChangeBankController extends GetxController {
     );
 
     try {
-      isSaving.value = true;
-
       final businessId = VendorUser.businessId.value;
-      
       if (businessId.isEmpty) {
         throw Exception('Business ID not found');
       }
 
-      // Prepare data for API
+      final resolvedAccountNumber = accountNumber.value.trim();
+      if (resolvedAccountNumber.length != 10) {
+        throw Exception('Please enter a 10-digit account number');
+      }
+
       final data = {
         'businessId': businessId,
         'accountName': accountName.value,
-        'accountNumber': accountNumberController.text,
+        'accountNumber': resolvedAccountNumber,
         'bankName': selectedBank.value,
         'bankCode': bankCodeMap[selectedBank.value] ?? '',
       };
 
-      appLog('[ChangeBankController] Updating bank details: $data');
+      appLog(
+        '[ChangeBankController] Updating bank details for ${selectedBank.value} ending ${resolvedAccountNumber.substring(6)}',
+      );
 
-      // Update bank details via API
       final response = await _apiService.post(
-        '/business/onboarding/setup-bank-details',
+        ApiRoute.setupBankDetails,
         data: data,
       );
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        appLog('[ChangeBankController] Bank details updated successfully');
-        
-        Get.back(); // Close loading dialog
-        Get.back(); // Close the page
-        
-        Get.snackbar(
-          'Success',
-          'Bank details updated successfully',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.green,
-          colorText: Colors.white,
-        );
-        
-        // Refresh the bank account detail page
-        try {
-          Get.find<earnings_bank.EarningsBankAccountController>().refreshBankAccount();
-        } catch (e) {
-          appLog('[ChangeBankController] Could not refresh parent controller: $e');
-        }
-      } else {
-        throw Exception('Failed to update bank details');
+      final responseData = response.data;
+      final isSuccess =
+          (response.statusCode == 200 || response.statusCode == 201) &&
+          responseData is Map &&
+          responseData['status'] == 'success';
+
+      if (!isSuccess) {
+        final message = responseData is Map
+            ? responseData['message']?.toString()
+            : null;
+        throw Exception(message ?? 'Failed to update bank details');
       }
+
+      Get.back();
+
+      try {
+        await Get.find<
+          earnings_bank.EarningsBankAccountController
+        >().refreshBankAccount();
+      } catch (e) {
+        appLog('[ChangeBankController] Could not refresh parent controller: $e');
+      }
+
+      Get.back();
+      Get.snackbar(
+        'Success',
+        'Bank details updated successfully',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
     } catch (e) {
       appLog('[ChangeBankController] Error saving: $e');
-      
-      Get.back(); // Close loading dialog
-      
+      Get.back();
       Get.snackbar(
         'Error',
         'Failed to update bank details: ${e.toString()}',
@@ -362,8 +388,8 @@ class ChangeBankController extends GetxController {
                           Get.back();
                           
                           // Re-verify account if number already entered
-                          if (accountNumberController.text.length == 10) {
-                            verifyAccountNumber(accountNumberController.text);
+                          if (accountNumber.value.length == 10) {
+                            verifyAccountNumber(accountNumber.value);
                           }
                         },
                       );

@@ -24,12 +24,10 @@ class RequestPayoutView extends GetView<RequestPayoutController> {
           _buildHeader(),
           Flexible(
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 20.h),
+              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 20.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildDescription(),
-                  SizedBox(height: 24.h),
                   _buildAvailableBalance(),
                   SizedBox(height: 24.h),
                   _buildAmountField(),
@@ -57,16 +55,32 @@ class RequestPayoutView extends GetView<RequestPayoutController> {
         ),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            'Request Payout',
-            style: TextStyle(
-              fontSize: 18.sp,
-              fontWeight: FontWeight.w700,
-              color: ColorConstant.black,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Request Payout',
+                  style: TextStyle(
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.w700,
+                    color: ColorConstant.black,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Text(
+                  'Withdraw money to your saved bank account',
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w400,
+                    color: ColorConstant.grey,
+                  ),
+                ),
+              ],
             ),
           ),
+          SizedBox(width: 12.w),
           GestureDetector(
             onTap: () => Get.back(),
             child: Container(
@@ -79,17 +93,6 @@ class RequestPayoutView extends GetView<RequestPayoutController> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildDescription() {
-    return Text(
-      'Withdraw money to your saved bank account',
-      style: TextStyle(
-        fontSize: 14.sp,
-        fontWeight: FontWeight.w400,
-        color: ColorConstant.grey,
       ),
     );
   }

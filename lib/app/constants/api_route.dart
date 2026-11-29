@@ -90,6 +90,7 @@ class ApiRoute {
 
   // Location / Address
   static const getAddressByLatLng = '/address/get-address-by-latlng';
+  static const resolveBankAccount = '/verification/banks/resolve';
 
   // Business Information / Registration
   static const setupBusinessInfo  = '/business/onboarding/setup-business-info';

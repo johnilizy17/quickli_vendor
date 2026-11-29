@@ -152,6 +152,7 @@ class ChangeBankView extends GetView<ChangeBankController> {
                       keyboardType: TextInputType.number,
                       maxLength: 10,
                       onChanged: (value) {
+                        controller.accountNumber.value = value;
                         if (value.length == 10) {
                           controller.verifyAccountNumber(value);
                         }
