@@ -11,6 +11,18 @@ class AddProductView extends GetView<ProductsController> {
 
   @override
   Widget build(BuildContext context) {
+    // Ensure controller is initialized before building
+    if (!controller.isControllerInitialized) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        body: Center(
+          child: CircularProgressIndicator(
+            color: ColorConstant.brandColor,
+          ),
+        ),
+      );
+    }
+    
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(

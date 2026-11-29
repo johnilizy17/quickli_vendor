@@ -18,7 +18,7 @@ class ProductsController extends GetxController {
   late final TextEditingController slugController;
   late final TextEditingController quantityController;
   
-  bool _isInitialized = false;
+  bool isControllerInitialized = false;
   
   final isLoading             = false.obs;
   final isUploading           = false.obs;
@@ -83,7 +83,7 @@ class ProductsController extends GetxController {
     super.onInit();
     
     // Only initialize once to prevent re-initialization on subsequent navigations
-    if (!_isInitialized) {
+    if (!isControllerInitialized) {
       print('[ProductsController] Initializing controllers for the first time');
       
       // Initialize TextEditingControllers
@@ -105,7 +105,7 @@ class ProductsController extends GetxController {
       // Auto-generate slug from name
       nameController.addListener(_generateSlug);
       
-      _isInitialized = true;
+      isControllerInitialized = true;
     } else {
       print('[ProductsController] Controllers already initialized, skipping');
     }
