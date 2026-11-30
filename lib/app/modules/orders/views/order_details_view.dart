@@ -51,7 +51,11 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
             onTap: () => Get.back(),
             child: Container(
               padding: EdgeInsets.all(8.w),
-              child: Icon(Icons.arrow_back_ios_new, size: 20.sp, color: ColorConstant.black),
+              child: Icon(
+                Icons.arrow_back_ios_new,
+                size: 20.sp,
+                color: ColorConstant.black,
+              ),
             ),
           ),
           SizedBox(width: 8.w),
@@ -89,10 +93,10 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
   }
   
   String _getShortOrderId() {
-    final id = controller.orderId;
-    if (id == null || id == 'N/A' || id.isEmpty) return 'N/A';
-    // Take last 8 characters if ID is longer than 8
-    return id.length > 8 ? id.substring(id.length - 8) : id;
+    final number = controller.orderNumber;
+    if (number == null || number == 'N/A' || number.isEmpty) return 'N/A';
+    // Return the full order code/number without truncation
+    return number;
   }
 
   String _getStatusDisplayText() {
@@ -168,7 +172,9 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
             child: LinearProgressIndicator(
               value: controller.progressPercentage,
               backgroundColor: const Color(0xFFE8EAF6),
-              valueColor: AlwaysStoppedAnimation<Color>(ColorConstant.brandColor),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                ColorConstant.brandColor,
+              ),
               minHeight: 6.h,
             ),
           ),
@@ -267,15 +273,28 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
         children: [
           _buildDetailRow('Order Type', controller.orderType, isFirst: true),
           _buildDetailRow('Items', '${controller.itemsCount} items'),
-          _buildDetailRow('Total', '₦${_formatAmount(controller.totalAmount)}', isBold: true),
-          _buildDetailRow('Payment', '${controller.paymentMethod} · ${controller.paymentStatus}'),
+          _buildDetailRow(
+            'Total',
+            '₦${_formatAmount(controller.totalAmount)}',
+            isBold: true,
+          ),
+          _buildDetailRow(
+            'Payment',
+            '${controller.paymentMethod} · ${controller.paymentStatus}',
+          ),
           _buildDetailRow('Rider ETA', controller.riderEta, isLast: true),
         ],
       ),
     );
   }
 
-  Widget _buildDetailRow(String label, String value, {bool isBold = false, bool isFirst = false, bool isLast = false}) {
+  Widget _buildDetailRow(
+    String label,
+    String value, {
+    bool isBold = false,
+    bool isFirst = false,
+    bool isLast = false,
+  }) {
     return Column(
       children: [
         if (!isFirst) Divider(height: 1, color: const Color(0xFFF0F0F0)),
@@ -307,7 +326,9 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
   }
 
   String _formatAmount(num amount) {
-    return amount.toStringAsFixed(0).replaceAllMapped(
+    return amount
+        .toStringAsFixed(0)
+        .replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]},',
     );
@@ -318,32 +339,58 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
       children: [
         Row(
           children: [
-            Expanded(child: _buildActionButton('📋', 'Order Items', _showOrderItems)),
+            Expanded(
+              child: _buildActionButton('📋', 'Order Items', _showOrderItems),
+            ),
             SizedBox(width: 12.w),
-            Expanded(child: _buildActionButton('⏱️', 'Timeline', _showTimeline)),
+            Expanded(
+              child: _buildActionButton('⏱️', 'Timeline', _showTimeline),
+            ),
           ],
         ),
         SizedBox(height: 12.h),
         Row(
           children: [
-            Expanded(child: _buildActionButton('👤', 'Customer Info', _showCustomerInfo)),
+            Expanded(
+              child: _buildActionButton(
+                '👤',
+                'Customer Info',
+                _showCustomerInfo,
+              ),
+            ),
             SizedBox(width: 12.w),
-            Expanded(child: _buildActionButton('🏍️', 'Rider Info', _showRiderInfo)),
+            Expanded(
+              child: _buildActionButton('🏍️', 'Rider Info', _showRiderInfo),
+            ),
           ],
         ),
         SizedBox(height: 12.h),
         Row(
           children: [
-            Expanded(child: _buildActionButton('💳', 'Payment Info', _showPaymentInfo)),
+            Expanded(
+              child: _buildActionButton('💳', 'Payment Info', _showPaymentInfo),
+            ),
             SizedBox(width: 12.w),
-            Expanded(child: _buildActionButton('⚠️', 'Report Item Issue', () {}, isWarning: true)),
+            Expanded(
+              child: _buildActionButton(
+                '⚠️',
+                'Report Item Issue',
+                () {},
+                isWarning: true,
+              ),
+            ),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildActionButton(String emoji, String label, VoidCallback onTap, {bool isWarning = false}) {
+  Widget _buildActionButton(
+    String emoji,
+    String label,
+    VoidCallback onTap, {
+    bool isWarning = false,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -356,10 +403,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              emoji,
-              style: TextStyle(fontSize: 16.sp),
-            ),
+            Text(emoji, style: TextStyle(fontSize: 16.sp)),
             SizedBox(width: 6.w),
             Flexible(
               child: Text(
@@ -410,7 +454,18 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                   ),
                   GestureDetector(
                     onTap: () => Get.back(),
-                    child: Icon(Icons.close, size: 24.sp),
+                    child: Container(
+                      padding: EdgeInsets.all(8.w),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF5F5F5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.close,
+                        size: 20.sp,
+                        color: ColorConstant.black,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -434,7 +489,9 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                     ),
                     SizedBox(height: 16.h),
                     // Order items
-                    ...controller.items.map((item) => _buildOrderItem(item)).toList(),
+                    ...controller.items
+                        .map((item) => _buildOrderItem(item))
+                        .toList(),
                     SizedBox(height: 24.h),
                     // Order summary
                     Text(
@@ -451,7 +508,11 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                     SizedBox(height: 8.h),
                     _buildSummaryRow('Delivery Fee', 600), // Example fee
                     Divider(height: 24.h, color: const Color(0xFFF0F0F0)),
-                    _buildSummaryRow('Total', controller.totalAmount + 600, isBold: true),
+                    _buildSummaryRow(
+                      'Total',
+                      controller.totalAmount + 600,
+                      isBold: true,
+                    ),
                     SizedBox(height: 20.h),
                   ],
                 ),
@@ -516,7 +577,9 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                             height: 20.w,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(ColorConstant.brandColor),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                ColorConstant.brandColor,
+                              ),
                             ),
                           ),
                         );
@@ -554,7 +617,10 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                 if (variant != null) ...[
                   SizedBox(height: 4.h),
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8.w,
+                      vertical: 4.h,
+                    ),
                     decoration: BoxDecoration(
                       color: ColorConstant.brandColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4.r),
@@ -625,34 +691,20 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
   // Show customer info bottom sheet
   void _showCustomerInfo() {
     final customer = controller.order['customer'];
-    final customerName = customer?['name'] ?? customer?['fullname'] ?? controller.customerName;
-    final customerPhone = customer?['phone'] ?? customer?['phoneNumber'] ?? 'N/A';
-    final deliveryAddress = controller.order['deliveryAddress']?['address'] ?? 
-                           controller.order['deliveryAddress']?['formattedAddress'] ?? 
-                           controller.customerLocation;
-    final memberSince = customer?['createdAt'] ?? customer?['joinedAt'];
-    
-    // Format member since date
-    String memberSinceText = 'N/A';
-    if (memberSince != null) {
-      try {
-        DateTime date;
-        if (memberSince is String) {
-          date = DateTime.parse(memberSince);
-        } else if (memberSince is DateTime) {
-          date = memberSince;
-        } else {
-          date = DateTime.now();
-        }
-        memberSinceText = DateFormat('MMM yyyy').format(date);
-      } catch (e) {
-        memberSinceText = 'N/A';
-      }
-    }
-    
+    final customerName = customer is Map
+        ? (customer['name'] ?? customer['fullname'] ?? controller.customerName)
+        : controller.customerName;
+    final customerPhone = customer is Map
+        ? (customer['phone'] ?? customer['phoneNumber'] ?? 'N/A')
+        : 'N/A';
+    final deliveryAddress = controller.customerLocation;
+    final memberSinceText = controller.customerMemberSince;
+
     // Get customer initial
-    final initial = customerName.isNotEmpty ? customerName.substring(0, 1).toUpperCase() : 'C';
-    
+    final initial = customerName.isNotEmpty
+        ? customerName.substring(0, 1).toUpperCase()
+        : 'C';
+
     Get.bottomSheet(
       Container(
         decoration: BoxDecoration(
@@ -681,7 +733,18 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                   ),
                   GestureDetector(
                     onTap: () => Get.back(),
-                    child: Icon(Icons.close, size: 24.sp),
+                    child: Container(
+                      padding: EdgeInsets.all(8.w),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF5F5F5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.close,
+                        size: 20.sp,
+                        color: ColorConstant.black,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -700,7 +763,9 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                         width: 48.w,
                         height: 48.w,
                         decoration: BoxDecoration(
-                          color: ColorConstant.brandColor.withValues(alpha: 0.1),
+                          color: ColorConstant.brandColor.withValues(
+                            alpha: 0.1,
+                          ),
                           shape: BoxShape.circle,
                         ),
                         child: Center(
@@ -757,7 +822,9 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                           width: 40.w,
                           height: 40.w,
                           decoration: BoxDecoration(
-                            color: ColorConstant.darkGrey.withValues(alpha: 0.1),
+                            color: ColorConstant.darkGrey.withValues(
+                              alpha: 0.1,
+                            ),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -788,7 +855,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
       isScrollControlled: true,
     );
   }
-  
+
   // Show rider info bottom sheet
   void _showRiderInfo() {
     final rider = controller.order['rider'];
@@ -861,7 +928,18 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                   ),
                   GestureDetector(
                     onTap: () => Get.back(),
-                    child: Icon(Icons.close, size: 24.sp),
+                    child: Container(
+                      padding: EdgeInsets.all(8.w),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF5F5F5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.close,
+                        size: 20.sp,
+                        color: ColorConstant.black,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -884,10 +962,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                           shape: BoxShape.circle,
                         ),
                         child: Center(
-                          child: Text(
-                            '🏍️',
-                            style: TextStyle(fontSize: 24.sp),
-                          ),
+                          child: Text('🏍️', style: TextStyle(fontSize: 24.sp)),
                         ),
                       ),
                       SizedBox(width: 12.w),
@@ -931,7 +1006,9 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                           width: 40.w,
                           height: 40.w,
                           decoration: BoxDecoration(
-                            color: ColorConstant.darkGrey.withValues(alpha: 0.1),
+                            color: ColorConstant.darkGrey.withValues(
+                              alpha: 0.1,
+                            ),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -979,7 +1056,9 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                               Icon(
                                 Icons.map_outlined,
                                 size: 48.sp,
-                                color: ColorConstant.green.withValues(alpha: 0.3),
+                                color: ColorConstant.green.withValues(
+                                  alpha: 0.3,
+                                ),
                               ),
                               SizedBox(height: 8.h),
                               Text(
@@ -1174,8 +1253,8 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20.r),
-            topRight: Radius.circular(20.r),
+            topLeft: Radius.circular(16.r),
+            topRight: Radius.circular(16.r),
           ),
         ),
         child: Column(
@@ -1197,12 +1276,22 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                   ),
                   GestureDetector(
                     onTap: () => Get.back(),
-                    child: Icon(Icons.close, size: 24.sp),
+                    child: Container(
+                      padding: EdgeInsets.all(8.w),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF5F5F5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.close,
+                        size: 20.sp,
+                        color: ColorConstant.black,
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
-            Divider(height: 1, color: const Color(0xFFF0F0F0)),
             // Payment info content
             Flexible(
               child: SingleChildScrollView(
@@ -1210,13 +1299,26 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Amount Paid Section
+                    // Amount Paid Card
+                    Container(
+                      padding: EdgeInsets.all(16.w),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12.r),
+                        border: Border.all(
+                          color: const Color(0xFFE0E0E0),
+                          width: 1,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                     Text(
                       'Amount Paid',
                       style: TextStyle(
-                        fontSize: 12.sp,
+                              fontSize: 11.sp,
                         fontWeight: FontWeight.w400,
-                        color: ColorConstant.grey,
+                              color: ColorConstant.lighengrey,
                       ),
                     ),
                     SizedBox(height: 8.h),
@@ -1226,9 +1328,9 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                         Text(
                           '₦${_formatAmount(amountPaid)}',
                           style: TextStyle(
-                            fontSize: 28.sp,
+                                  fontSize: 24.sp,
                             fontWeight: FontWeight.w700,
-                            color: ColorConstant.black,
+                                  color: ColorConstant.blackGrey,
                           ),
                         ),
                         Container(
@@ -1237,7 +1339,9 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                             vertical: 6.h,
                           ),
                           decoration: BoxDecoration(
-                            color: ColorConstant.green.withValues(alpha: 0.1),
+                                  color: ColorConstant.green.withValues(
+                                    alpha: 0.1,
+                                  ),
                             borderRadius: BorderRadius.circular(20.r),
                           ),
                           child: Text(
@@ -1251,15 +1355,39 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                         ),
                       ],
                     ),
-                    SizedBox(height: 24.h),
-                    // Payment details
-                    _buildPaymentInfoRow('Method', _getPaymentMethodDisplay(paymentMethod)),
+                          Divider(height: 24.h, color: const Color(0xFFE0E0E0)),
+                          _buildPaymentInfoRow(
+                            'Order Number',
+                            controller.orderNumber,
+                          ),
+                          SizedBox(height: 12.h),
+                          _buildPaymentInfoRow(
+                            'Method',
+                            _getPaymentMethodDisplay(paymentMethod),
+                          ),
+                          SizedBox(height: 12.h),
+                          _buildPaymentInfoRow('Reference', reference),
+                          SizedBox(height: 12.h),
+                          _buildPaymentInfoRow('Paid At', paidAtText),
+                        ],
+                      ),
+                    ),
                     SizedBox(height: 16.h),
-                    _buildPaymentInfoRow('Reference', reference),
-                    SizedBox(height: 16.h),
-                    _buildPaymentInfoRow('Paid At', paidAtText),
-                    SizedBox(height: 32.h),
-                    // Price Breakdown
+
+                    // Price Breakdown Card
+                    Container(
+                      padding: EdgeInsets.all(16.w),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12.r),
+                        border: Border.all(
+                          color: const Color(0xFFE0E0E0),
+                          width: 1,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -1278,21 +1406,42 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                         ),
                       ],
                     ),
-                    SizedBox(height: 16.h),
-                    _buildPaymentInfoRow('Subtotal', '₦${_formatAmount(subtotal.toInt())}'),
+                          Divider(height: 24.h, color: const Color(0xFFE0E0E0)),
+                          _buildPaymentInfoRow(
+                            'Subtotal',
+                            '₦${_formatAmount(subtotal.toInt())}',
+                          ),
                     SizedBox(height: 12.h),
-                    _buildPaymentInfoRow('Delivery Fee', '₦${_formatAmount(deliveryFee)}'),
-                    SizedBox(height: 12.h),
-                    Divider(height: 1, color: const Color(0xFFF0F0F0)),
-                    SizedBox(height: 12.h),
+                          _buildPaymentInfoRow(
+                            'Delivery Fee',
+                            '₦${_formatAmount(deliveryFee)}',
+                          ),
+                          Divider(height: 24.h, color: const Color(0xFFE0E0E0)),
                     _buildPaymentInfoRow(
                       'Total',
                       '₦${_formatAmount(total.toInt())}',
                       labelBold: true,
-                      valueColor: const Color(0xFF6366F1), // Purple
+                            valueColor: const Color(0xFF6366F1),
                     ),
-                    SizedBox(height: 32.h),
-                    // Settlement Section
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+
+                    // Settlement Card
+                    Container(
+                      padding: EdgeInsets.all(16.w),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12.r),
+                        border: Border.all(
+                          color: const Color(0xFFE0E0E0),
+                          width: 1,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                     Text(
                       'SETTLEMENT',
                       style: TextStyle(
@@ -1302,18 +1451,18 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                         letterSpacing: 0.5,
                       ),
                     ),
-                    SizedBox(height: 16.h),
+                          Divider(height: 24.h, color: const Color(0xFFE0E0E0)),
                     _buildPaymentInfoRow(
                       'Vendor Earnings',
                       '₦${_formatAmount(vendorEarnings)}',
-                      valueColor: const Color(0xFF6366F1), // Purple
+                            valueColor: const Color(0xFF6366F1),
                     ),
                     SizedBox(height: 12.h),
                     _buildPaymentInfoRow(
                       'Platform Fee ($platformFeePercent%)',
                       '₦${_formatAmount(platformFee)}',
                     ),
-                    SizedBox(height: 12.h),
+                          Divider(height: 24.h, color: const Color(0xFFE0E0E0)),
                     _buildPaymentInfoRow(
                       'Payout Status',
                       'Pending settlement',
@@ -1323,6 +1472,9 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                     _buildPaymentInfoRow(
                       'Settlement Date',
                       settlementDateText,
+                          ),
+                        ],
+                      ),
                     ),
                     SizedBox(height: 20.h),
                   ],
@@ -1449,7 +1601,18 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                   ),
                   GestureDetector(
                     onTap: () => Get.back(),
-                    child: Icon(Icons.close, size: 24.sp),
+                    child: Container(
+                      padding: EdgeInsets.all(8.w),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF5F5F5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.close,
+                        size: 20.sp,
+                        color: ColorConstant.black,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -1568,8 +1731,8 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                         title,
                         style: TextStyle(
                           fontSize: 15.sp,
-                          fontWeight: FontWeight.w500,
-                          color: ColorConstant.black, // ALWAYS BLACK
+                          fontWeight: FontWeight.w700,
+                          color: ColorConstant.black,
                         ),
                       ),
                     ),
@@ -1618,12 +1781,14 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
     return GetBuilder<OrderDetailsController>(
       builder: (_) {
         final status = controller.status;
-        
-        // Only show buttons for awaiting and accepted statuses
-        if (status != 'awaiting' && status != 'accepted') {
+        final canCompletePickup = status == 'ready' && controller.isPickupOrder;
+
+        if (status != 'awaiting' &&
+            status != 'accepted' &&
+            !canCompletePickup) {
           return const SizedBox.shrink();
         }
-        
+
         return Container(
           padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 20.h),
           decoration: BoxDecoration(
@@ -1641,32 +1806,48 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
             children: [
               // Primary action button
               if (status == 'awaiting')
-                Obx(() => _buildPrimaryButton(
-                  'Accept Order',
-                  ColorConstant.brandColor,
-                  controller.acceptOrder,
-                ))
+                Obx(
+                  () => _buildPrimaryButton(
+                    'Accept Order',
+                    ColorConstant.brandColor,
+                    controller.acceptOrder,
+                  ),
+                )
               else if (status == 'accepted')
-                Obx(() => _buildPrimaryButton(
-                  'Mark as Ready',
-                  ColorConstant.brandColor,
-                  controller.showReadinessChecklist,
-                )),
-              
+                Obx(
+                  () => _buildPrimaryButton(
+                    'Mark as Ready',
+                    ColorConstant.brandColor,
+                    controller.showReadinessChecklist,
+                  ),
+                )
+              else if (canCompletePickup)
+                Obx(
+                  () => _buildPrimaryButton(
+                    'Complete Order',
+                    ColorConstant.green,
+                    controller.showCompleteOrderDialog,
+                  ),
+                ),
+
               // Cancel button
               if (status == 'awaiting' || status == 'accepted') ...[
                 SizedBox(height: 12.h),
-                Obx(() => GestureDetector(
-                  onTap: controller.isLoading.value ? null : controller.cancelOrder,
-                  child: Text(
-                    'Cancel Order',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600,
-                      color: ColorConstant.red,
+                Obx(
+                  () => GestureDetector(
+                    onTap: controller.isLoading.value
+                        ? null
+                        : controller.cancelOrder,
+                    child: Text(
+                      'Cancel Order',
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w600,
+                        color: ColorConstant.red,
+                      ),
                     ),
                   ),
-                )),
+                ),
               ],
             ],
           ),

@@ -10,7 +10,7 @@ import '../controllers/tax_info_controller.dart';
 class AuthBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<AuthController>(() => AuthController());
+    Get.put<AuthController>(AuthController(), permanent: true);
     Get.lazyPut<BusinessRegistrationController>(() => BusinessRegistrationController());
     Get.lazyPut<BusinessInfoController>(() => BusinessInfoController());
     Get.lazyPut<OwnerVerificationController>(() => OwnerVerificationController());

@@ -117,6 +117,8 @@ import '../modules/account_settings/views/password_updated_view.dart';
 import '../modules/account_settings/views/activity_log_view.dart';
 import '../modules/account_settings/views/activity_detail_view.dart';
 import '../modules/account_settings/views/legal_policies_view.dart';
+import '../modules/policy/bindings/policy_binding.dart';
+import '../modules/policy/views/policy_view.dart';
 import '../modules/help_support/bindings/help_support_binding.dart';
 import '../modules/help_support/views/help_support_dashboard_view.dart';
 import '../modules/help_support/views/report_issue_view.dart';
@@ -521,6 +523,11 @@ class AppPages {
       name: _Paths.LEGAL_POLICIES,
       page: () => const LegalPoliciesView(),
       binding: AccountSettingsBinding(),
+    ),
+    GetPage(
+      name: _Paths.POLICY,
+      page: () => const PolicyView(),
+      binding: PolicyBinding(),
     ),
     GetPage(
       name: _Paths.HELP_SUPPORT,

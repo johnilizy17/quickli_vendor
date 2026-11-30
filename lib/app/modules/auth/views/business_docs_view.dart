@@ -7,7 +7,7 @@ import '../../../store/registration_state_store.dart';
 import '../controllers/business_docs_controller.dart';
 import '../controllers/business_info_controller.dart';
 import '../../owner_verification/controllers/owner_verification_controller.dart';
-import '../../owner_verification/views/id_type_selection_view.dart';
+import '../../owner_verification/views/owner_verification_view.dart';
 import '../../business_documents/controllers/business_documents_controller.dart';
 import '../../business_documents/views/business_documents_upload_view.dart';
 import '../controllers/bank_account_controller.dart';
@@ -220,8 +220,8 @@ class BusinessDocsView extends GetView<BusinessDocsController> {
                           };
                           print('[BusinessDocs] Controller created: ${ownerController.runtimeType}');
                           
-                          print('[BusinessDocs] Navigating to IdTypeSelectionView...');
-                          await Get.to(() => const IdTypeSelectionView());
+                          print('[BusinessDocs] Navigating to OwnerVerificationView (Personal Information)...');
+                          await Get.to(() => const OwnerVerificationView());
                           
                           print('[BusinessDocs] Returned from owner verification, refreshing data...');
                           // Refresh verification status when returning

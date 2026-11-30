@@ -1,19 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/help_support_controller.dart';
+import '../../../constants/color_constant.dart';
 
 class HelpSupportDashboardView extends GetView<HelpSupportController> {
   const HelpSupportDashboardView({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    // Load tickets on view open
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.loadTickets(refresh: true);
+    });
+    
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: ColorConstant.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
           onPressed: () => Get.back(),
         ),
         title: const Text(
@@ -32,11 +38,7 @@ class HelpSupportDashboardView extends GetView<HelpSupportController> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF6B46C1), Color(0xFF8B66E1)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: ColorConstant.gradientStart,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
@@ -48,9 +50,13 @@ class HelpSupportDashboardView extends GetView<HelpSupportController> {
                     color: Colors.white.withOpacity(0.2),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.headset_mic_outlined,
-                    color: Colors.white,
+                  child: Padding(
+                    padding: EdgeInsets.all(12),
+                    child: Image.asset(
+                      'asset/img/chat.png',
+                      width: 24,
+                      height: 24,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -81,9 +87,10 @@ class HelpSupportDashboardView extends GetView<HelpSupportController> {
                   children: [
                     IconButton(
                       onPressed: controller.openChat,
-                      icon: const Icon(
-                        Icons.chat_bubble_outline,
-                        color: Colors.white,
+                      icon: Image.asset(
+                        'asset/img/message.png',
+                        width: 24,
+                        height: 24,
                       ),
                       style: IconButton.styleFrom(
                         backgroundColor: Colors.white.withOpacity(0.2),
@@ -92,9 +99,10 @@ class HelpSupportDashboardView extends GetView<HelpSupportController> {
                     const SizedBox(width: 8),
                     IconButton(
                       onPressed: controller.callSupport,
-                      icon: const Icon(
-                        Icons.phone_outlined,
-                        color: Colors.white,
+                      icon: Image.asset(
+                        'asset/img/call.png',
+                        width: 24,
+                        height: 24,
                       ),
                       style: IconButton.styleFrom(
                         backgroundColor: Colors.white.withOpacity(0.2),
@@ -170,6 +178,15 @@ class HelpSupportDashboardView extends GetView<HelpSupportController> {
           const SizedBox(height: 12),
           
           Obx(() {
+            if (controller.store.isLoading.value && controller.openTickets.isEmpty) {
+              return const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(32),
+                  child: CircularProgressIndicator(),
+                ),
+              );
+            }
+            
             if (controller.openTickets.isEmpty) {
               return Container(
                 padding: const EdgeInsets.all(32),
@@ -242,7 +259,7 @@ class HelpSupportDashboardView extends GetView<HelpSupportController> {
           children: [
             Text(
               icon,
-              style: const TextStyle(fontSize: 32),
+              style: const TextStyle(fontSize: 24),
             ),
             const SizedBox(height: 8),
             Text(
@@ -259,9 +276,9 @@ class HelpSupportDashboardView extends GetView<HelpSupportController> {
     );
   }
 
-  Widget _buildTicketCard(SupportTicket ticket) {
+  Widget _buildTicketCard(ticket) {
     return InkWell(
-      onTap: () => Get.toNamed('/help-support/chat', arguments: ticket.id),
+      onTap: () => Get.toNamed('/help-support/chat', arguments: ticket),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -275,7 +292,7 @@ class HelpSupportDashboardView extends GetView<HelpSupportController> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    ticket.title,
+                    ticket.subject,
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -283,15 +300,28 @@ class HelpSupportDashboardView extends GetView<HelpSupportController> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${ticket.ticketNumber} · ${ticket.date}',
+                    '${ticket.formattedTicketNumber} · ${ticket.formattedDate}',
                     style: TextStyle(
                       fontSize: 13,
                       color: Colors.grey[600],
                     ),
                   ),
+                  if (ticket.lastMessage != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      ticket.lastMessage!.message,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.grey[500],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
+            const SizedBox(width: 12),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(

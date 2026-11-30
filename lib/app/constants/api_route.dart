@@ -4,7 +4,7 @@ class ApiRoute {
   static const requestOtp  = '/vendors/auth/login/request-code';
   static const verifyOtp   = '/vendors/auth/login';
   static const signup      = '/vendors/auth/signup';
-  static const setupAccount= '/vendors/auth/setup-account';
+  static const setupAccount = '/vendors/auth/setup-account';
   static const refreshAuth = '/vendors/auth/refresh-token';
   static const userProfile = '/vendors/my-profile';
   static const updateProfile = '/vendors/update';
@@ -22,6 +22,11 @@ class ApiRoute {
   static String acceptOrder(String id)  => '/vendors/orders/$id/accept';
   static String rejectOrder(String id)  => '/vendors/orders/$id/reject';
   static String readyOrder(String id)   => '/vendors/orders/$id/ready';
+  static String completeOrder(
+    String businessId,
+    String outletId,
+    String orderId,
+  ) => '/business/$businessId/outlets/$outletId/orders/$orderId/complete';
 
   // Products / Menu
   static const getProducts       = '/vendors/products';
@@ -39,14 +44,27 @@ class ApiRoute {
   // Outlet
   static const getOutlet         = '/vendors/outlet';
   static const updateOutlet      = '/vendors/outlet';
-  static const updateOpeningHours= '/vendors/outlet/opening-hours';
+  static const updateOpeningHours = '/vendors/outlet/opening-hours';
   static String updateBusinessOutlet(String businessId, String outletId) =>
       '/business/$businessId/outlets/$outletId';
 
   // Dashboard / Metrics
-  static String businessOutletsMetrics(String businessId) => '/business/$businessId/outlets/all/metrics';
-  static String outletMetrics(String businessId, String outletId) => '/business/$businessId/outlets/$outletId/metrics';
-  static String businessDashboardStats(String businessId) => '/business/$businessId/dashboard/stats';
+  static String businessOutletsMetrics(String businessId) =>
+      '/business/$businessId/outlets/all/metrics';
+  static String outletMetrics(String businessId, String outletId) =>
+      '/business/$businessId/outlets/$outletId/metrics';
+  static String businessDashboardStats(String businessId) =>
+      '/business/$businessId/dashboard/stats';
+
+  // Vendor Activity Logs
+  static const vendorActivityLogs = '/vendor-activity-logs';
+  static String businessActivityLogs(String businessId) =>
+      '/vendor-activity-logs/business/$businessId';
+  static String activityLogById(String id) => '/vendor-activity-logs/$id';
+  static String activityStats(String businessId) =>
+      '/vendor-activity-logs/stats/$businessId';
+  static String entityHistory(String entityType, String entityId) =>
+      '/vendor-activity-logs/entity/$entityType/$entityId';
 
   // Earnings / Wallet
   static const getEarnings       = '/vendors/earnings';
@@ -82,8 +100,10 @@ class ApiRoute {
   static String assignStaffToOutlet(String businessId, String outletId) =>
       '/business/$businessId/outlets/$outletId/staff';
   static String removeStaffFromOutlet(
-          String businessId, String outletId, String staffId) =>
-      '/business/$businessId/outlets/$outletId/staff/$staffId';
+    String businessId,
+    String outletId,
+    String staffId,
+  ) => '/business/$businessId/outlets/$outletId/staff/$staffId';
 
   // Roles
   static String getRoles(String businessId) => '/business/$businessId/roles';

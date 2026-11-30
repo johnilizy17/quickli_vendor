@@ -8,6 +8,8 @@ class Review {
   final String date;
   final String time;
   final String orderId;
+  final int replyCount;
+  final bool hasReplies;
 
   Review({
     required this.id,
@@ -17,6 +19,8 @@ class Review {
     required this.date,
     required this.time,
     required this.orderId,
+    this.replyCount = 0,
+    this.hasReplies = false,
   });
 }
 

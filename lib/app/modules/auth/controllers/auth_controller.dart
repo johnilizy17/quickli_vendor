@@ -951,8 +951,63 @@ class AuthController extends GetxController {
 
   // TODO: implement googleLogin
 
+  /// Cleanup method - call this when auth flow is complete or user logs out
+  void cleanup() {
+    // Cancel timers
+    _resendTimer?.cancel();
+    _resendEmailTimer?.cancel();
+    _emailCheckDebounce?.cancel();
+    
+    // Clear text controllers
+    phoneController.clear();
+    firstNameController.clear();
+    lastNameController.clear();
+    emailController.clear();
+    phoneNumberController.clear();
+    passwordController.clear();
+    otpController.clear();
+    emailOtpController.clear();
+    loginUsernameController.clear();
+    loginPasswordController.clear();
+    
+    // Reset observables
+    isAuthEmail.value = false;
+    isLoading.value = false;
+    errorText.value = '';
+    obscurePassword.value = true;
+    obscureLoginPassword.value = true;
+    canResendOtp.value = false;
+    resendTimer.value = 60;
+    canResendEmailOtp.value = false;
+    resendEmailTimer.value = 60;
+    firstNameError.value = '';
+    lastNameError.value = '';
+    emailError.value = '';
+    phoneError.value = '';
+    passwordError.value = '';
+    loginUsernameError.value = '';
+    loginPasswordError.value = '';
+    isCheckingEmail.value = false;
+    emailAvailable.value = true;
+    passwordStrength.value = '';
+    passwordStrengthColor.value = Colors.transparent;
+    isEmailOtpValid.value = false;
+  }
+
   @override
   void onClose() {
+    // Cancel timers first
+    _resendTimer?.cancel();
+    _resendEmailTimer?.cancel();
+    _emailCheckDebounce?.cancel();
+    
+    // Remove listeners before disposal
+    passwordController.removeListener(_checkPasswordStrength);
+    emailController.removeListener(_handleEmailChange);
+    phoneNumberController.removeListener(_validatePhoneLive);
+    emailOtpController.removeListener(_validateEmailOtpLive);
+    
+    // Dispose controllers
     phoneController.dispose();
     firstNameController.dispose();
     lastNameController.dispose();
@@ -965,9 +1020,7 @@ class AuthController extends GetxController {
     loginPasswordController.dispose();
     otpFocusNode.dispose();
     emailOtpFocusNode.dispose();
-    _emailCheckDebounce?.cancel();
-    _resendTimer?.cancel();
-    _resendEmailTimer?.cancel();
+    
     super.onClose();
   }
 }

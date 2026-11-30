@@ -18,6 +18,7 @@ import 'app/store/outlets_store.dart';
 import 'app/store/products_store.dart';
 import 'app/store/registration_state_store.dart';
 import 'app/store/earnings_store.dart';
+import 'app/store/support_tickets_store.dart';
 import 'app/utils/app_logger.dart';
 import 'app/widgets/startup/startup_failure_screen.dart';
 import 'firebase_options.dart';
@@ -33,6 +34,7 @@ class InitialBindings extends Bindings {
     Get.put(OrdersStore(), permanent: true);
     Get.put(ProductsStore(), permanent: true);
     Get.put(EarningsStore(), permanent: true);
+    Get.put(SupportTicketsStore(), permanent: true);
   }
 }
 

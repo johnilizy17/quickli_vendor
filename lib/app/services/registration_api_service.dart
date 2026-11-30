@@ -307,7 +307,7 @@ class RegistrationApiService {
 
   /// Update business details
   Future<Map<String, dynamic>?> updateBusinessDetails(
-      String businessId, Map<String, dynamic> data) async {
+      String businessId, Map<String, dynamic> data, {bool showErrorSnackbar = false}) async {
     try {
       // Add businessId to the payload
       final payload = {
@@ -324,7 +324,9 @@ class RegistrationApiService {
       return response.data;
     } catch (e) {
       print('[API] ❌ Business update error: $e');
-      _handleError(e);
+      if (showErrorSnackbar) {
+        _handleError(e);
+      }
       return null;
     }
   }

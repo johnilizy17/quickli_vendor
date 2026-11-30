@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:quickli_vendor/app/constants/color_constant.dart';
 import '../../../routes/app_pages.dart';
-import '../controllers/staff_controller.dart';
 
-class StaffDashboardView extends GetView<StaffController> {
-  const StaffDashboardView({super.key});
+class StaffDashboardView extends StatelessWidget {
+  const StaffDashboardView({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: ColorConstant.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
           onPressed: () => Get.back(),
         ),
         title: const Text(
@@ -29,126 +29,51 @@ class StaffDashboardView extends GetView<StaffController> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Obx(() => _buildSummary()),
-          const SizedBox(height: 20),
-          const Text(
-            'MANAGE STAFF',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey,
-              letterSpacing: 0.5,
+          Card(
+            elevation: 0,
+            color: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: ColorConstant.borderColor, width: 1),
             ),
-          ),
-          const SizedBox(height: 12),
-          Obx(() => _buildMenuItem(
-                'Staff List',
-                Icons.people_outline,
-                controller.totalStaffCount,
-                () => Get.toNamed(Routes.STAFF_LIST),
-              )),
-          const SizedBox(height: 12),
-          Obx(() => _buildMenuItem(
-                'Invite Staff',
-                Icons.person_add_alt_1_outlined,
-                0,
-                () => Get.toNamed(Routes.INVITE_STAFF),
-              )),
-          const SizedBox(height: 12),
-          Obx(() => _buildMenuItem(
-                'Pending Staff Invites',
-                Icons.mail_outline,
-                controller.pendingInvitesCount,
-                () => Get.toNamed(Routes.PENDING_STAFF_INVITES),
-              )),
-          const SizedBox(height: 12),
-          Obx(() => _buildMenuItem(
-                'Approval Workflow Settings',
-                Icons.settings_outlined,
-                0,
-                () => Get.toNamed(Routes.APPROVAL_WORKFLOW_SETTINGS),
-              )),
-          const SizedBox(height: 12),
-          Obx(() => _buildMenuItem(
-                'Staff Action Approval Queue',
-                Icons.fact_check_outlined,
-                controller.pendingApprovalsCount,
-                () => Get.toNamed(Routes.APPROVAL_QUEUE),
-              )),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSummary() {
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: 1.6,
-      children: [
-        _buildSummaryCard(
-          'Total Staff',
-          '${controller.totalStaffCount}',
-          Icons.people_outline,
-          const Color(0xFF6B46C1),
-        ),
-        _buildSummaryCard(
-          'Active Now',
-          '${controller.activeStaffCount}',
-          Icons.online_prediction_outlined,
-          Colors.green,
-        ),
-        _buildSummaryCard(
-          'Pending Invites',
-          '${controller.pendingInvitesCount}',
-          Icons.mail_outline,
-          Colors.orange,
-        ),
-        _buildSummaryCard(
-          'Approvals Due',
-          '${controller.pendingApprovalsCount}',
-          Icons.approval_outlined,
-          Colors.red,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSummaryCard(
-    String label,
-    String value,
-    IconData icon,
-    Color color,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                label,
-                style: TextStyle(color: Colors.grey[600], fontSize: 12),
-              ),
-              Icon(icon, size: 18, color: color),
-            ],
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              color: color,
-              fontSize: 24,
-              fontWeight: FontWeight.w700,
+            child: Column(
+              children: [
+                _buildMenuItem(
+                  title: 'Staff List',
+                  subtitle: 'View and manage all staff members',
+                  icon: Icons.people_outline,
+                  onTap: () => Get.toNamed(Routes.STAFF_LIST),
+                  showBorder: true,
+                ),
+                _buildMenuItem(
+                  title: 'Invite Staff',
+                  subtitle: 'Send invitation to new staff members',
+                  icon: Icons.person_add_outlined,
+                  onTap: () => Get.toNamed(Routes.INVITE_STAFF),
+                  showBorder: true,
+                ),
+                _buildMenuItem(
+                  title: 'Pending Staff Invites',
+                  subtitle: 'View all pending staff invitations',
+                  icon: Icons.pending_actions_outlined,
+                  onTap: () => Get.toNamed(Routes.PENDING_STAFF_INVITES),
+                  showBorder: true,
+                ),
+                _buildMenuItem(
+                  title: 'Approval Workflow Settings',
+                  subtitle: 'Configure approval requirements',
+                  icon: Icons.settings_outlined,
+                  onTap: () => Get.toNamed(Routes.APPROVAL_WORKFLOW_SETTINGS),
+                  showBorder: true,
+                ),
+                _buildMenuItem(
+                  title: 'Staff Action Approval Queue',
+                  subtitle: 'Review pending approval requests',
+                  icon: Icons.approval_outlined,
+                  onTap: () => Get.toNamed(Routes.APPROVAL_QUEUE),
+                  showBorder: false,
+                ),
+              ],
             ),
           ),
         ],
@@ -156,48 +81,48 @@ class StaffDashboardView extends GetView<StaffController> {
     );
   }
 
-  Widget _buildMenuItem(
-    String title,
-    IconData icon,
-    int count,
-    VoidCallback onTap,
-  ) {
+  Widget _buildMenuItem({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required VoidCallback onTap,
+    required bool showBorder,
+  }) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        border: showBorder
+            ? Border(
+                bottom: BorderSide(
+                  color: Colors.grey[200]!,
+                  width: 1,
+                ),
+              )
+            : null,
       ),
       child: ListTile(
-        leading: Icon(icon, color: const Color(0xFF6B46C1)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         title: Text(
           title,
           style: const TextStyle(
             fontSize: 16,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
           ),
         ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (count > 0)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF6B46C1).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '$count',
-                  style: const TextStyle(
-                    color: Color(0xFF6B46C1),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            const SizedBox(width: 8),
-            Icon(Icons.chevron_right, color: Colors.grey[400]),
-          ],
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            subtitle,
+            style: TextStyle(
+              fontSize: 13,
+              color: Colors.grey[600],
+            ),
+          ),
+        ),
+        trailing: Icon(
+          Icons.chevron_right,
+          color: Colors.grey[400],
+          size: 24,
         ),
         onTap: onTap,
       ),

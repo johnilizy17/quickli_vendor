@@ -271,21 +271,37 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  'Toggle to pause ordering across all branches',
+                  controller.isAvailable.value
+                      ? 'Customers can order this product'
+                      : 'Product is paused from ordering',
                   style: TextStyle(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w400,
-                    color: ColorConstant.grey,
+                    color: controller.isAvailable.value 
+                        ? ColorConstant.green 
+                        : ColorConstant.grey,
                   ),
                 ),
               ],
             ),
           ),
-          Switch(
-            value: controller.isAvailable.value,
-            onChanged: (value) => controller.toggleAvailability(),
-            activeColor: ColorConstant.brandColor,
-          ),
+          if (controller.isTogglingAvailability.value)
+            SizedBox(
+              width: 20.w,
+              height: 20.h,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  ColorConstant.brandColor,
+                ),
+              ),
+            )
+          else
+            Switch(
+              value: controller.isAvailable.value,
+              onChanged: (value) => controller.toggleAvailability(),
+              activeColor: ColorConstant.brandColor,
+            ),
         ],
       ),
     ));

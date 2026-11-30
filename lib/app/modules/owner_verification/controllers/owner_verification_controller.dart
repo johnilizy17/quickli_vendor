@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../../../services/file_upload_service.dart';
 import '../../../services/registration_api_service.dart';
+import '../../../models/vendor_user.dart';
 import '../../auth/controllers/business_info_controller.dart';
 
 class OwnerVerificationController extends GetxController {
@@ -23,8 +24,11 @@ class OwnerVerificationController extends GetxController {
   final idNumberController = TextEditingController();
   final bvnController = TextEditingController();
   final ninController = TextEditingController();
+  final nationalityController = TextEditingController();
+  final homeAddressController = TextEditingController();
 
   // Observable fields
+  final gender = ''.obs;
   final idType = ''.obs;
   final idFrontPath = ''.obs;
   final idBackPath = ''.obs;
@@ -50,6 +54,8 @@ class OwnerVerificationController extends GetxController {
     idNumberController.dispose();
     bvnController.dispose();
     ninController.dispose();
+    nationalityController.dispose();
+    homeAddressController.dispose();
     super.onClose();
   }
 
@@ -58,15 +64,24 @@ class OwnerVerificationController extends GetxController {
       isLoading.value = true;
       print('[OWNER VERIFICATION] 🔄 Starting to load saved data...');
       
-      // Try to get businessId from BusinessInfoController first
-      try {
-        final businessInfoController = Get.find<BusinessInfoController>();
-        if (businessInfoController.businessId.value.isNotEmpty) {
-          businessId.value = businessInfoController.businessId.value;
-          print('[OWNER VERIFICATION] ✅ Loaded businessId from BusinessInfoController: ${businessId.value}');
+      // Try multiple sources for businessId
+      // 1. Try VendorUser first (most reliable)
+      if (businessId.value.isEmpty && VendorUser.businessId.value.isNotEmpty) {
+        businessId.value = VendorUser.businessId.value;
+        print('[OWNER VERIFICATION] ✅ Loaded businessId from VendorUser: ${businessId.value}');
+      }
+      
+      // 2. Try BusinessInfoController
+      if (businessId.value.isEmpty) {
+        try {
+          final businessInfoController = Get.find<BusinessInfoController>();
+          if (businessInfoController.businessId.value.isNotEmpty) {
+            businessId.value = businessInfoController.businessId.value;
+            print('[OWNER VERIFICATION] ✅ Loaded businessId from BusinessInfoController: ${businessId.value}');
+          }
+        } catch (e) {
+          print('[OWNER VERIFICATION] ⚠️ BusinessInfoController not found');
         }
-      } catch (e) {
-        print('[OWNER VERIFICATION] ⚠️ BusinessInfoController not found, will try API...');
       }
 
       // Get vendor business from API to load all data
@@ -85,7 +100,7 @@ class OwnerVerificationController extends GetxController {
       final business = response['data'] ?? response;
       print('[OWNER VERIFICATION] 📦 Business data structure keys: ${business.keys.toList()}');
       
-      // Load businessId if not already loaded
+      // 3. Load businessId from API if still not loaded
       if (businessId.value.isEmpty) {
         if (business['_id'] != null) {
           businessId.value = business['_id'];
@@ -135,6 +150,24 @@ class OwnerVerificationController extends GetxController {
           } catch (e) {
             print('[OWNER VERIFICATION] ⚠️ Failed to parse DOB: $e');
           }
+        }
+        
+        // Load gender
+        if (identity['gender'] != null && identity['gender'].toString().isNotEmpty) {
+          gender.value = identity['gender'];
+          print('[OWNER VERIFICATION] ✅ Gender: ${identity['gender']}');
+        }
+        
+        // Load nationality
+        if (identity['nationality'] != null && identity['nationality'].toString().isNotEmpty) {
+          nationalityController.text = identity['nationality'];
+          print('[OWNER VERIFICATION] ✅ Nationality: ${identity['nationality']}');
+        }
+        
+        // Load home address
+        if (identity['homeAddress'] != null && identity['homeAddress'].toString().isNotEmpty) {
+          homeAddressController.text = identity['homeAddress'];
+          print('[OWNER VERIFICATION] ✅ Home Address: ${identity['homeAddress']}');
         }
         
         // Load uploaded document URLs
@@ -279,12 +312,24 @@ class OwnerVerificationController extends GetxController {
       print('[OWNER VERIFICATION] Starting submission...');
       isUploading.value = true;
 
-      // Ensure businessId is loaded
+      // Ensure businessId is loaded - try multiple sources
       if (businessId.value.isEmpty) {
-        print('[OWNER VERIFICATION] Business ID empty, loading...');
-        await loadSavedData();
-        if (_isClosed) return;
+        print('[OWNER VERIFICATION] Business ID empty, trying multiple sources...');
         
+        // Try VendorUser first
+        if (VendorUser.businessId.value.isNotEmpty) {
+          businessId.value = VendorUser.businessId.value;
+          print('[OWNER VERIFICATION] ✅ Loaded businessId from VendorUser: ${businessId.value}');
+        }
+        
+        // If still empty, load from API
+        if (businessId.value.isEmpty) {
+          print('[OWNER VERIFICATION] Loading from API...');
+          await loadSavedData();
+          if (_isClosed) return;
+        }
+        
+        // Final check
         if (businessId.value.isEmpty) {
           throw Exception('Business ID not found. Please complete business information first.');
         }
@@ -374,6 +419,12 @@ class OwnerVerificationController extends GetxController {
           'fullName': fullNameController.text.trim().isNotEmpty ? fullNameController.text.trim() : 'Business Owner',
           if (selectedDob != null)
             'dateOfBirth': selectedDob?.toIso8601String(),
+          if (gender.value.isNotEmpty)
+            'gender': gender.value,
+          if (nationalityController.text.trim().isNotEmpty)
+            'nationality': nationalityController.text.trim(),
+          if (homeAddressController.text.trim().isNotEmpty)
+            'homeAddress': homeAddressController.text.trim(),
           'idFrontUrl': idFrontUrl,
           'idBackUrl': idBackUrl,
           'selfieUrl': selfieUrl,

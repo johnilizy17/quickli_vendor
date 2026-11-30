@@ -10,15 +10,12 @@ class RequestPayoutView extends GetView<RequestPayoutController> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.of(context).viewInsets.bottom;
-    final screenHeight = MediaQuery.of(context).size.height;
+    final mediaQuery = MediaQuery.of(context);
+    final keyboardHeight = mediaQuery.viewInsets.bottom;
+    final bottomSafeArea = mediaQuery.padding.bottom;
+    final bottomPadding = keyboardHeight > 0 ? keyboardHeight : bottomSafeArea;
     
     return Container(
-      constraints: BoxConstraints(
-        maxHeight: bottomPadding > 0 
-            ? screenHeight - bottomPadding - 50.h  // When keyboard is visible
-            : screenHeight * 0.75, // Max 75% when keyboard hidden
-      ),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.only(
@@ -31,17 +28,16 @@ class RequestPayoutView extends GetView<RequestPayoutController> {
         children: [
           _buildHeader(),
           Flexible(
+            fit: FlexFit.loose,
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 20.h),
+              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 20.h + bottomPadding),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  _buildAvailableBalance(),
-                  SizedBox(height: 24.h),
                   _buildAmountField(),
                   SizedBox(height: 32.h),
                   _buildWithdrawButton(),
-                  SizedBox(height: bottomPadding > 0 ? bottomPadding : 0),
                 ],
               ),
             ),
@@ -167,13 +163,30 @@ class RequestPayoutView extends GetView<RequestPayoutController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Amount',
-          style: TextStyle(
-            fontSize: 14.sp,
-            fontWeight: FontWeight.w600,
-            color: ColorConstant.black,
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Amount to Withdraw',
+              style: TextStyle(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w600,
+                color: ColorConstant.black,
+              ),
+            ),
+            Obx(() => controller.isRefreshing.value
+                ? SizedBox(
+                    width: 12.w,
+                    height: 12.w,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 1.5,
+                      valueColor: AlwaysStoppedAnimation(
+                        ColorConstant.brandColor,
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink()),
+          ],
         ),
         SizedBox(height: 8.h),
         Container(
@@ -222,6 +235,29 @@ class RequestPayoutView extends GetView<RequestPayoutController> {
           ),
         ),
         SizedBox(height: 8.h),
+        Row(
+          children: [
+            Obx(() => Text(
+              'Available balance: ₦${_formatAmount(controller.withdrawableBalance)}',
+              style: TextStyle(
+                fontSize: 12.sp,
+                color: ColorConstant.grey,
+              ),
+            )),
+            SizedBox(width: 8.w),
+            Obx(() => GestureDetector(
+              onTap: controller.isRefreshing.value ? null : controller.refreshBalance,
+              child: Icon(
+                Icons.refresh,
+                size: 16.sp,
+                color: controller.isRefreshing.value
+                    ? ColorConstant.grey.withOpacity(0.4)
+                    : ColorConstant.brandColor,
+              ),
+            )),
+          ],
+        ),
+        SizedBox(height: 4.h),
         Obx(() {
           if (!controller.isValidAmount.value &&
               controller.amountController.text.isNotEmpty) {

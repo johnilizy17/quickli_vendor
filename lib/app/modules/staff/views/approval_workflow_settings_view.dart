@@ -13,7 +13,7 @@ class ApprovalWorkflowSettingsView extends GetView<StaffController> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
           onPressed: () => Get.back(),
         ),
         title: const Text(
@@ -39,10 +39,12 @@ class ApprovalWorkflowSettingsView extends GetView<StaffController> {
           ),
           const SizedBox(height: 12),
           
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
+          Card(
+            elevation: 0,
+            color: Colors.white,
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: Colors.grey[200]!, width: 1),
             ),
             child: Column(
               children: [
@@ -51,41 +53,41 @@ class ApprovalWorkflowSettingsView extends GetView<StaffController> {
                   controller.priceChangesRequireApproval.value,
                   (value) =>
                       controller.updateApprovalSetting('priceChanges', value),
+                  showBorder: true,
                 )),
-                Divider(height: 1, color: Colors.grey[200]),
                 Obx(() => _buildSwitchTile(
                   'Bulk product edits',
                   controller.bulkEditsRequireApproval.value,
                   (value) => controller.updateApprovalSetting('bulkEdits', value),
+                  showBorder: true,
                 )),
-                Divider(height: 1, color: Colors.grey[200]),
                 Obx(() => _buildSwitchTile(
                   'Staff role changes',
                   controller.roleChangesRequireApproval.value,
                   (value) =>
                       controller.updateApprovalSetting('roleChanges', value),
+                  showBorder: true,
                 )),
-                Divider(height: 1, color: Colors.grey[200]),
                 Obx(() => _buildSwitchTile(
                   'Promotion creation',
                   controller.promotionCreationRequireApproval.value,
                   (value) => controller.updateApprovalSetting(
                       'promotionCreation', value),
+                  showBorder: true,
                 )),
-                Divider(height: 1, color: Colors.grey[200]),
                 Obx(() => _buildSwitchTile(
                   'Order cancellations > ₦5,000',
                   controller.largeOrderCancellationsRequireApproval.value,
                   (value) => controller.updateApprovalSetting(
                       'largeCancellations', value),
+                  showBorder: true,
                 )),
-                Divider(height: 1, color: Colors.grey[200]),
                 Obx(() => _buildSwitchTile(
                   'Inventory adjustments',
                   controller.inventoryAdjustmentsRequireApproval.value,
                   (value) => controller.updateApprovalSetting(
                       'inventoryAdjustments', value),
-                  isLast: true,
+                  showBorder: false,
                 )),
               ],
             ),
@@ -103,10 +105,12 @@ class ApprovalWorkflowSettingsView extends GetView<StaffController> {
           ),
           const SizedBox(height: 12),
           
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
+          Card(
+            elevation: 0,
+            color: Colors.white,
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: Colors.grey[200]!, width: 1),
             ),
             child: Obx(() {
               final approver = controller.selectedApprover.value;
@@ -172,10 +176,12 @@ class ApprovalWorkflowSettingsView extends GetView<StaffController> {
           ),
           const SizedBox(height: 12),
           
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
+          Card(
+            elevation: 0,
+            color: Colors.white,
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: Colors.grey[200]!, width: 1),
             ),
             child: Column(
               children: [
@@ -184,14 +190,14 @@ class ApprovalWorkflowSettingsView extends GetView<StaffController> {
                   controller.notifyApproverViaPush.value,
                   (value) =>
                       controller.updateApprovalSetting('notifyApprover', value),
+                  showBorder: true,
                 )),
-                Divider(height: 1, color: Colors.grey[200]),
                 Obx(() => _buildSwitchTile(
                   'Notify requester on decision',
                   controller.notifyRequesterOnDecision.value,
                   (value) =>
                       controller.updateApprovalSetting('notifyRequester', value),
-                  isLast: true,
+                  showBorder: false,
                 )),
               ],
             ),
@@ -250,32 +256,40 @@ class ApprovalWorkflowSettingsView extends GetView<StaffController> {
     String title,
     bool value,
     Function(bool) onChanged, {
-    bool isLast = false,
+    required bool showBorder,
   }) {
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
-        top: 12,
-        bottom: isLast ? 12 : 12,
+    return Container(
+      decoration: BoxDecoration(
+        border: showBorder
+            ? Border(
+                bottom: BorderSide(
+                  color: Colors.grey[200]!,
+                  width: 1,
+                ),
+              )
+            : null,
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontSize: 16,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  color: Colors.black87,
+                ),
               ),
             ),
-          ),
-          Switch(
-            value: value,
-            onChanged: onChanged,
-            activeThumbColor: const Color(0xFF6B46C1),
-          ),
-        ],
+            Switch(
+              value: value,
+              onChanged: onChanged,
+              activeColor: const Color(0xFF6B46C1),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -64,8 +64,16 @@ class BusinessProfileController extends GetxController {
         supportEmailController.text = supportEmail.value;
       }
     } catch (e) {
-      Get.snackbar('Error', 'Failed to load business profile',
-          snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar(
+        'Error',
+        'Failed to load business profile',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade50,
+        colorText: Colors.red.shade900,
+        icon: Icon(Icons.error_outline, color: Colors.red.shade900),
+        margin: EdgeInsets.all(16),
+        borderRadius: 12,
+      );
       print('Error loading business profile: $e');
     } finally {
       isLoading.value = false;
@@ -77,8 +85,16 @@ class BusinessProfileController extends GetxController {
       isLoading.value = true;
 
       if (businessId.value.isEmpty) {
-        Get.snackbar('Error', 'Business ID not found',
-            snackPosition: SnackPosition.BOTTOM);
+        Get.snackbar(
+          'Error',
+          'Business ID not found',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red.shade50,
+          colorText: Colors.red.shade900,
+          icon: Icon(Icons.error_outline, color: Colors.red.shade900),
+          margin: EdgeInsets.all(16),
+          borderRadius: 12,
+        );
         return;
       }
 
@@ -90,19 +106,61 @@ class BusinessProfileController extends GetxController {
           'phone': contactPhoneController.text,
           'email': supportEmailController.text,
         },
+        showErrorSnackbar: false, // We handle our own errors
       );
 
-      if (response != null) {
-        Get.snackbar('Success', 'Business profile updated successfully',
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.green.shade100);
+      print('[BusinessProfile] Save response: $response');
+
+      if (response != null && (response['status'] == true || response['data'] != null)) {
+        // Update local values
+        businessName.value = businessNameController.text;
+        description.value = descriptionController.text;
+        contactPhone.value = contactPhoneController.text;
+        supportEmail.value = supportEmailController.text;
+
+        Get.snackbar(
+          'Success',
+          'Business profile updated successfully',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green.shade50,
+          colorText: Colors.green.shade900,
+          icon: Icon(Icons.check_circle_outline, color: Colors.green.shade900),
+          margin: EdgeInsets.all(16),
+          borderRadius: 12,
+          duration: Duration(seconds: 3),
+        );
+        
+        // Wait a bit for user to see the notification
+        await Future.delayed(Duration(milliseconds: 500));
+        
         Get.back();
         await loadBusinessProfile();
+      } else {
+        // API returned but with error status
+        final message = response?['message'] ?? 'Failed to update business profile';
+        Get.snackbar(
+          'Error',
+          message,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red.shade50,
+          colorText: Colors.red.shade900,
+          icon: Icon(Icons.error_outline, color: Colors.red.shade900),
+          margin: EdgeInsets.all(16),
+          borderRadius: 12,
+        );
       }
     } catch (e) {
-      Get.snackbar('Error', 'Failed to update business profile',
-          snackPosition: SnackPosition.BOTTOM);
-      print('Error updating business profile: $e');
+      print('[BusinessProfile] Error updating: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to update business profile. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade50,
+        colorText: Colors.red.shade900,
+        icon: Icon(Icons.error_outline, color: Colors.red.shade900),
+        margin: EdgeInsets.all(16),
+        borderRadius: 12,
+      );
     } finally {
       isLoading.value = false;
     }
@@ -157,19 +215,40 @@ class BusinessProfileController extends GetxController {
         final response = await _apiService.updateBusinessDetails(
           businessId.value,
           {'logo': uploadedUrl},
+          showErrorSnackbar: false,
         );
 
-        if (response != null) {
+        if (response != null && (response['status'] == true || response['data'] != null)) {
           logoUrl.value = uploadedUrl;
-          Get.snackbar('Success', 'Logo updated successfully',
-              snackPosition: SnackPosition.BOTTOM,
-              backgroundColor: Colors.green.shade100);
+          Get.snackbar(
+            'Success',
+            'Logo updated successfully',
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.green.shade50,
+            colorText: Colors.green.shade900,
+            icon: Icon(Icons.check_circle_outline, color: Colors.green.shade900),
+            margin: EdgeInsets.all(16),
+            borderRadius: 12,
+            duration: Duration(seconds: 2),
+          );
+        } else {
+          throw Exception('Failed to update logo');
         }
+      } else {
+        throw Exception('Failed to upload logo');
       }
     } catch (e) {
-      Get.snackbar('Error', 'Failed to upload logo',
-          snackPosition: SnackPosition.BOTTOM);
-      print('Error uploading logo: $e');
+      print('[BusinessProfile] Logo upload error: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to upload logo. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade50,
+        colorText: Colors.red.shade900,
+        icon: Icon(Icons.error_outline, color: Colors.red.shade900),
+        margin: EdgeInsets.all(16),
+        borderRadius: 12,
+      );
     } finally {
       isUploadingLogo.value = false;
     }
@@ -184,18 +263,37 @@ class BusinessProfileController extends GetxController {
       final response = await _apiService.updateBusinessDetails(
         businessId.value,
         {'logo': ''},
+        showErrorSnackbar: false,
       );
 
-      if (response != null) {
+      if (response != null && (response['status'] == true || response['data'] != null)) {
         logoUrl.value = '';
-        Get.snackbar('Success', 'Logo removed successfully',
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.green.shade100);
+        Get.snackbar(
+          'Success',
+          'Logo removed successfully',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green.shade50,
+          colorText: Colors.green.shade900,
+          icon: Icon(Icons.check_circle_outline, color: Colors.green.shade900),
+          margin: EdgeInsets.all(16),
+          borderRadius: 12,
+          duration: Duration(seconds: 2),
+        );
+      } else {
+        throw Exception('Failed to remove logo');
       }
     } catch (e) {
-      Get.snackbar('Error', 'Failed to remove logo',
-          snackPosition: SnackPosition.BOTTOM);
-      print('Error removing logo: $e');
+      print('[BusinessProfile] Logo removal error: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to remove logo. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade50,
+        colorText: Colors.red.shade900,
+        icon: Icon(Icons.error_outline, color: Colors.red.shade900),
+        margin: EdgeInsets.all(16),
+        borderRadius: 12,
+      );
     } finally {
       isUploadingLogo.value = false;
     }
@@ -225,19 +323,40 @@ class BusinessProfileController extends GetxController {
         final response = await _apiService.updateBusinessDetails(
           businessId.value,
           {'coverImage': uploadedUrl},
+          showErrorSnackbar: false,
         );
 
-        if (response != null) {
+        if (response != null && (response['status'] == true || response['data'] != null)) {
           coverImageUrl.value = uploadedUrl;
-          Get.snackbar('Success', 'Cover image updated successfully',
-              snackPosition: SnackPosition.BOTTOM,
-              backgroundColor: Colors.green.shade100);
+          Get.snackbar(
+            'Success',
+            'Cover image updated successfully',
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.green.shade50,
+            colorText: Colors.green.shade900,
+            icon: Icon(Icons.check_circle_outline, color: Colors.green.shade900),
+            margin: EdgeInsets.all(16),
+            borderRadius: 12,
+            duration: Duration(seconds: 2),
+          );
+        } else {
+          throw Exception('Failed to update cover image');
         }
+      } else {
+        throw Exception('Failed to upload cover image');
       }
     } catch (e) {
-      Get.snackbar('Error', 'Failed to upload cover image',
-          snackPosition: SnackPosition.BOTTOM);
-      print('Error uploading cover: $e');
+      print('[BusinessProfile] Cover upload error: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to upload cover image. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade50,
+        colorText: Colors.red.shade900,
+        icon: Icon(Icons.error_outline, color: Colors.red.shade900),
+        margin: EdgeInsets.all(16),
+        borderRadius: 12,
+      );
     } finally {
       isUploadingCover.value = false;
     }
@@ -252,18 +371,37 @@ class BusinessProfileController extends GetxController {
       final response = await _apiService.updateBusinessDetails(
         businessId.value,
         {'coverImage': ''},
+        showErrorSnackbar: false,
       );
 
-      if (response != null) {
+      if (response != null && (response['status'] == true || response['data'] != null)) {
         coverImageUrl.value = '';
-        Get.snackbar('Success', 'Cover image removed successfully',
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.green.shade100);
+        Get.snackbar(
+          'Success',
+          'Cover image removed successfully',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green.shade50,
+          colorText: Colors.green.shade900,
+          icon: Icon(Icons.check_circle_outline, color: Colors.green.shade900),
+          margin: EdgeInsets.all(16),
+          borderRadius: 12,
+          duration: Duration(seconds: 2),
+        );
+      } else {
+        throw Exception('Failed to remove cover image');
       }
     } catch (e) {
-      Get.snackbar('Error', 'Failed to remove cover image',
-          snackPosition: SnackPosition.BOTTOM);
-      print('Error removing cover: $e');
+      print('[BusinessProfile] Cover removal error: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to remove cover image. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade50,
+        colorText: Colors.red.shade900,
+        icon: Icon(Icons.error_outline, color: Colors.red.shade900),
+        margin: EdgeInsets.all(16),
+        borderRadius: 12,
+      );
     } finally {
       isUploadingCover.value = false;
     }

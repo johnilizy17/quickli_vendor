@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../services/api_service.dart';
+import '../../../constants/api_route.dart';
 
 class ActivityLogItem {
   final String id;
@@ -183,56 +185,208 @@ class AccountSettingsController extends GetxController {
 
   void sendResetLink() {
     if (emailController.text.isEmpty) {
-      Get.snackbar('Error', 'Please enter your email or phone number');
+      Get.snackbar(
+        'Error',
+        'Please enter your email or phone number',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
       return;
     }
     
     isLoading.value = true;
-    // Simulate API call
-    Future.delayed(const Duration(seconds: 2), () {
+    
+    // Import ApiService and ApiRoute at the top of the file
+    final ApiService apiService = Get.find<ApiService>();
+    
+    apiService.post(
+      '/vendors/auth/request-password-reset',
+      data: {'email': emailController.text.trim()},
+    ).then((response) {
       isLoading.value = false;
-      Get.toNamed('/change-password/verify');
+      
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        Get.snackbar(
+          'Success',
+          'A verification code has been sent to your email',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+        
+        // Navigate to verification screen
+        Get.toNamed('/password-reset/verify');
+      } else {
+        Get.snackbar(
+          'Error',
+          response.data['message'] ?? 'Failed to send reset code',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+      }
+    }).catchError((error) {
+      isLoading.value = false;
+      
+      Get.snackbar(
+        'Error',
+        'An error occurred. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
     });
   }
 
   void verifyCode() {
     final code = verificationCode.join();
     if (code.length != 4) {
-      Get.snackbar('Error', 'Please enter the 4-digit code');
+      Get.snackbar(
+        'Error',
+        'Please enter the 4-digit code',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
       return;
     }
     
-    isLoading.value = true;
-    Future.delayed(const Duration(seconds: 1), () {
-      isLoading.value = false;
-      Get.toNamed('/change-password/create');
-    });
+    // Store the code and navigate to create new password
+    // The code will be verified when updating password
+    Get.toNamed('/change-password/create');
   }
 
   void resendCode() {
-    Get.snackbar('Success', 'Verification code sent');
+    if (emailController.text.isEmpty) {
+      Get.snackbar(
+        'Error',
+        'Email not found. Please restart the process.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      return;
+    }
+    
+    final ApiService apiService = Get.find<ApiService>();
+    
+    apiService.post(
+      ApiRoute.requestPasswordReset,
+      data: {'email': emailController.text.trim()},
+    ).then((response) {
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        Get.snackbar(
+          'Success',
+          'Verification code has been resent',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+      }
+    }).catchError((error) {
+      Get.snackbar(
+        'Error',
+        'Failed to resend code. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    });
   }
 
   void updatePassword() {
     if (newPasswordController.text.isEmpty || confirmPasswordController.text.isEmpty) {
-      Get.snackbar('Error', 'Please fill in all fields');
+      Get.snackbar(
+        'Error',
+        'Please fill in all fields',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
       return;
     }
     
     if (newPasswordController.text != confirmPasswordController.text) {
-      Get.snackbar('Error', 'Passwords do not match');
+      Get.snackbar(
+        'Error',
+        'Passwords do not match',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
       return;
     }
     
     if (passwordStrength.value < 1.0) {
-      Get.snackbar('Error', 'Password does not meet all requirements');
+      Get.snackbar(
+        'Error',
+        'Password does not meet all requirements',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      return;
+    }
+    
+    final code = verificationCode.join();
+    if (code.length != 4) {
+      Get.snackbar(
+        'Error',
+        'Invalid verification code',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
       return;
     }
     
     isLoading.value = true;
-    Future.delayed(const Duration(seconds: 2), () {
+    
+    final ApiService apiService = Get.find<ApiService>();
+    
+    apiService.post(
+      ApiRoute.resetPassword,
+      data: {
+        'email': emailController.text.trim(),
+        'code': code,
+        'newPassword': newPasswordController.text,
+      },
+    ).then((response) {
       isLoading.value = false;
-      Get.toNamed('/change-password/success');
+      
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        Get.snackbar(
+          'Success',
+          'Password updated successfully',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+        
+        // Navigate to success screen or back to settings
+        Future.delayed(const Duration(seconds: 2), () {
+          Get.until((route) => route.settings.name == '/settings');
+        });
+      } else {
+        Get.snackbar(
+          'Error',
+          response.data['message'] ?? 'Failed to update password',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+      }
+    }).catchError((error) {
+      isLoading.value = false;
+      
+      Get.snackbar(
+        'Error',
+        'An error occurred. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
     });
   }
 

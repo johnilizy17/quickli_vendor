@@ -13,6 +13,7 @@ class RequestPayoutController extends GetxController {
   final amountController = TextEditingController();
   final isLoading = false.obs;
   final isValidAmount = false.obs;
+  final isRefreshing = false.obs;
 
   double get withdrawableBalance => _earningsStore.withdrawableBalance.value;
 
@@ -21,6 +22,21 @@ class RequestPayoutController extends GetxController {
     super.onInit();
     // Listen to amount changes for validation
     amountController.addListener(_validateAmount);
+    // Refresh balance when modal opens
+    refreshBalance();
+  }
+
+  Future<void> refreshBalance() async {
+    if (isRefreshing.value) return;
+    
+    try {
+      isRefreshing.value = true;
+      await _earningsStore.refreshEarnings();
+    } catch (e) {
+      appLog('[RequestPayoutController] Error refreshing balance: $e');
+    } finally {
+      isRefreshing.value = false;
+    }
   }
 
   void _validateAmount() {
@@ -49,10 +65,13 @@ class RequestPayoutController extends GetxController {
       return;
     }
 
+    // Refresh balance before validation
+    await refreshBalance();
+
     if (amount > withdrawableBalance) {
       Get.snackbar(
         'Insufficient Balance',
-        'Amount exceeds withdrawable balance',
+        'Amount cannot exceed your withdrawable balance of ₦${_formatAmount(withdrawableBalance)}',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: ColorConstant.red.withOpacity(0.1),
         colorText: ColorConstant.red,
@@ -105,6 +124,13 @@ class RequestPayoutController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  String _formatAmount(double amount) {
+    return amount.toStringAsFixed(0).replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]},',
+    );
   }
 
   void setMaxAmount() {

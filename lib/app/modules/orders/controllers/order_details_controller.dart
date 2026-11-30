@@ -32,18 +32,76 @@ class OrderDetailsController extends GetxController {
   // Get order ID
   String get orderId => order['_id'] ?? order['id'] ?? 'N/A';
   
+  // Get order number (human-readable)
+  String get orderNumber =>
+      order['orderNumber'] ?? order['orderCode'] ?? order['code'] ?? orderId;
+
   // Get order status
   String get status => order['status'] ?? 'unknown';
-  
+
   // Get customer name
-  String get customerName => order['customer']?['name'] ?? order['customer'] ?? order['customerName'] ?? 'Guest';
-  
+  String get customerName =>
+      order['customer']?['name'] ??
+      order['customer'] ??
+      order['customerName'] ??
+      'Guest';
+
   // Get customer initial
   String get customerInitial => customerName.substring(0, 1).toUpperCase();
-  
-  // Get customer location
-  String get customerLocation => order['deliveryAddress']?['address'] ?? order['location'] ?? 'No address';
-  
+
+  // Get customer address (backend stores it under dropoff for delivery orders
+  // and pickup for walk-in orders)
+  String get customerLocation =>
+      _addressFromMap(order['dropoff']) ??
+      _addressFromMap(order['deliveryAddress']) ??
+      _addressFromMap(order['pickup']) ??
+      order['address']?.toString() ??
+      order['location']?.toString() ??
+      'No address';
+
+  String? _addressFromMap(dynamic value) {
+    if (value is! Map) return null;
+    final address = value['address'] ?? value['formattedAddress'];
+    if (address == null || address.toString().isEmpty) return null;
+    return address.toString();
+  }
+
+  // Get the date the customer joined, exposed by the API on the customer object
+  String get customerMemberSince {
+    final customer = order['customer'];
+    final value = customer is Map
+        ? (customer['createdAt'] ??
+              customer['joinedAt'] ??
+              customer['memberSince'])
+        : null;
+    final source = value ?? order['customerCreatedAt'] ?? order['memberSince'];
+    if (source == null) return 'N/A';
+
+    try {
+      final DateTime date;
+      if (source is DateTime) {
+        date = source;
+      } else {
+        date = DateTime.parse(source.toString());
+      }
+      return DateFormat('MMM yyyy').format(date);
+    } catch (_) {
+      return 'N/A';
+    }
+  }
+
+  // Walk-in / pickup orders must not show the delivery-only rider timeline
+  bool get isPickupOrder {
+    final deliveryType = (order['deliveryType'] ?? '').toString().toLowerCase();
+    final orderType = (order['orderType'] ?? order['type'] ?? '')
+        .toString()
+        .toLowerCase();
+    return deliveryType == 'walk-in' ||
+        deliveryType == 'pickup' ||
+        orderType == 'walk-in' ||
+        orderType == 'pickup';
+  }
+
   // Get order time
   String get orderTime {
     try {
@@ -66,8 +124,10 @@ class OrderDetailsController extends GetxController {
   }
   
   // Get order type
-  String get orderType => order['orderType'] ?? order['type'] ?? 'Delivery';
-  
+  String get orderType => isPickupOrder
+      ? 'Pickup'
+      : (order['orderType'] ?? order['type'] ?? 'Delivery');
+
   // Get items count
   int get itemsCount => (order['items']?.length ?? order['itemsCount'] ?? order['totalItems'] ?? 0);
   
@@ -162,22 +222,74 @@ class OrderDetailsController extends GetxController {
     return [];
   }
   
-  // Get timeline events - Titles are HARDCODED in frontend, backend only provides completion status
+  // Titles are defined in the app; backend timeline events only supply timestamps/details
   List<Map<String, dynamic>> get timeline {
-    // ALWAYS use hardcoded frontend titles
-    final frontendTimeline = _getFrontendTimelineTitles();
-    
-    // If backend provides timeline data, merge completion status
+    final baseTimeline = _determineCompletionFromStatus(
+      _getFrontendTimelineTitles(),
+    );
     if (order['timeline'] is List && (order['timeline'] as List).isNotEmpty) {
-      return _mergeBackendCompletionStatus(frontendTimeline);
+      return _mergeBackendTimeline(baseTimeline);
     }
-    
-    // Otherwise, determine completion based on order status
-    return _determineCompletionFromStatus(frontendTimeline);
+    return baseTimeline;
   }
-  
-  // HARDCODED FRONTEND TITLES - These NEVER change
+
+  static const Map<String, List<String>> _timelineStatusAliases = {
+    'created': ['created', 'awaiting', 'order_created'],
+    'payment_confirmed': ['payment_confirmed', 'payment:confirmed', 'paid'],
+    'accepted': ['accepted', 'order_accepted'],
+    'rider_assigned': ['rider_assigned', 'rider:searching', 'rider:accepted'],
+    'ready': ['ready', 'order_ready'],
+    'customer_notified': ['customer_notified', 'ready'],
+    'rider_arrived': ['rider_arrived', 'rider:at-vendor', 'rider:arrived'],
+    'pickup_verified': ['pickup_verified', 'pickup:verified'],
+    'handed_to_rider': ['handed_to_rider', 'rider:picked-up-order'],
+    'delivered': ['delivered', 'rider:dropped-off-order'],
+    'completed': ['completed', 'delivered'],
+  };
+
   List<Map<String, dynamic>> _getFrontendTimelineTitles() {
+    if (isPickupOrder) {
+      return [
+        {
+          'status': 'created',
+          'title': 'Order created',
+          'defaultActor': 'System',
+          'defaultDescription': 'Customer placed order via Quickli app',
+        },
+        {
+          'status': 'payment_confirmed',
+          'title': 'Payment confirmed',
+          'defaultActor': 'System',
+          'defaultDescription':
+              '₦${_formatAmount(totalAmount)} via ${paymentMethod}',
+        },
+        {
+          'status': 'accepted',
+          'title': 'Order accepted',
+          'defaultActor': VendorUser.userFullname.value,
+          'defaultDescription': 'Prep time set to $prepTime',
+        },
+        {
+          'status': 'ready',
+          'title': 'Order marked ready',
+          'defaultActor': VendorUser.userFullname.value,
+          'defaultDescription': 'Order is ready for pickup',
+        },
+        {
+          'status': 'customer_notified',
+          'title': 'Customer notified',
+          'defaultActor': 'System',
+          'defaultDescription': 'Pickup details shared with customer',
+        },
+        {
+          'status': 'completed',
+          'title': 'Order completed',
+          'defaultActor': VendorUser.userFullname.value,
+          'defaultDescription': 'Customer picked up the order',
+        },
+      ];
+    }
+
     return [
       {
         'status': 'created',
@@ -189,7 +301,8 @@ class OrderDetailsController extends GetxController {
         'status': 'payment_confirmed',
         'title': 'Payment confirmed',
         'defaultActor': 'System',
-        'defaultDescription': '₦${_formatAmount(totalAmount)} via ${paymentMethod}',
+        'defaultDescription':
+            '₦${_formatAmount(totalAmount)} via ${paymentMethod}',
       },
       {
         'status': 'accepted',
@@ -235,77 +348,85 @@ class OrderDetailsController extends GetxController {
       },
     ];
   }
-  
-  // Merge backend completion status with frontend titles
-  List<Map<String, dynamic>> _mergeBackendCompletionStatus(List<Map<String, dynamic>> frontendTimeline) {
-    final backendTimeline = (order['timeline'] as List).cast<Map<String, dynamic>>();
-    
-    // Create a map of backend events by status
-    final backendMap = <String, Map<String, dynamic>>{};
-    for (var event in backendTimeline) {
-      final statusKey = event['status'] ?? '';
-      if (statusKey.isNotEmpty) {
-        backendMap[statusKey] = event;
+
+  List<Map<String, dynamic>> _mergeBackendTimeline(
+    List<Map<String, dynamic>> baseTimeline,
+  ) {
+    final backendTimeline = (order['timeline'] as List)
+        .whereType<Map>()
+        .map((event) => Map<String, dynamic>.from(event))
+        .toList();
+
+    Map<String, dynamic>? backendEventFor(String statusKey) {
+      final aliases = _timelineStatusAliases[statusKey] ?? [statusKey];
+      for (final alias in aliases) {
+        for (final event in backendTimeline) {
+          if ((event['status'] ?? '').toString() == alias) return event;
+        }
       }
+      return null;
     }
-    
-    // Merge: Use frontend titles, backend provides completion, timestamp, actor, description
-    return frontendTimeline.map((frontendEvent) {
-      final statusKey = frontendEvent['status'];
-      final backendEvent = backendMap[statusKey];
-      
+
+    return baseTimeline.map((event) {
+      final statusKey = event['status'];
+      final backendEvent = backendEventFor(statusKey);
       return {
-        'status': statusKey,
-        'title': frontendEvent['title'], // ALWAYS from frontend
-        'actor': backendEvent?['actor'] ?? frontendEvent['defaultActor'],
-        'description': backendEvent?['description'] ?? frontendEvent['defaultDescription'],
-        'timestamp': backendEvent?['timestamp'],
-        'completed': backendEvent?['completed'] ?? false,
+        ...event,
+        'actor': backendEvent?['actor'] ?? event['actor'],
+        'description': backendEvent?['description'] ?? event['description'],
+        'timestamp': backendEvent?['timestamp'] ?? event['timestamp'],
+        'completed': event['completed'] == true || backendEvent != null,
       };
     }).toList();
   }
-  
-  // Determine completion status based on current order status
-  List<Map<String, dynamic>> _determineCompletionFromStatus(List<Map<String, dynamic>> frontendTimeline) {
+
+  List<Map<String, dynamic>> _determineCompletionFromStatus(
+    List<Map<String, dynamic>> frontendTimeline,
+  ) {
     final currentStatus = status;
-    
-    // Determine which events are completed based on current status
-    final completedStatuses = <String>{};
-    
-    // Always completed
-    completedStatuses.add('created');
-    completedStatuses.add('payment_confirmed');
-    
-    // Progressive completion based on status
+    final completedStatuses = <String>{'created', 'payment_confirmed'};
+
     if (['accepted', 'ready', 'completed'].contains(currentStatus)) {
       completedStatuses.add('accepted');
     }
-    if (['ready', 'completed'].contains(currentStatus)) {
-      completedStatuses.add('rider_assigned');
-      completedStatuses.add('ready');
+    if (isPickupOrder) {
+      if (['ready', 'completed'].contains(currentStatus)) {
+        completedStatuses.addAll(['ready', 'customer_notified']);
+      }
+      if (currentStatus == 'completed') completedStatuses.add('completed');
+    } else {
+      if (['ready', 'completed'].contains(currentStatus)) {
+        completedStatuses.addAll(['rider_assigned', 'ready']);
+      }
+      if (currentStatus == 'completed') {
+        completedStatuses.addAll([
+          'rider_arrived',
+          'pickup_verified',
+          'handed_to_rider',
+          'delivered',
+        ]);
+      }
     }
-    if (currentStatus == 'completed') {
-      completedStatuses.addAll(['rider_arrived', 'pickup_verified', 'handed_to_rider', 'delivered']);
-    }
-    
-    // Map frontend titles with completion status
-    return frontendTimeline.map((frontendEvent) {
-      final statusKey = frontendEvent['status'];
+
+    return frontendTimeline.map((event) {
+      final statusKey = event['status'];
       final isCompleted = completedStatuses.contains(statusKey);
-      
       return {
-        'status': statusKey,
-        'title': frontendEvent['title'], // ALWAYS from frontend
-        'actor': isCompleted ? frontendEvent['defaultActor'] : null,
-        'description': isCompleted ? frontendEvent['defaultDescription'] : '',
-        'timestamp': isCompleted ? (order[statusKey + 'At'] ?? order['updatedAt']) : null,
+        ...event,
+        'actor': isCompleted ? event['defaultActor'] : null,
+        'description': isCompleted ? event['defaultDescription'] : '',
+        'timestamp': isCompleted
+            ? (order[statusKey + 'At'] ?? order['updatedAt'])
+            : null,
         'completed': isCompleted,
       };
     }).toList();
   }
-  
+
   String _formatAmount(double amount) {
-    return amount.toStringAsFixed(0).replaceAllMapped(
+    return amount
+        .toStringAsFixed(0)
+        .replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]},',
     );
@@ -372,7 +493,8 @@ class OrderDetailsController extends GetxController {
               'All condiments and add-ons packed',
             ),
             SizedBox(height: 32),
-            Obx(() => SizedBox(
+            Obx(
+              () => SizedBox(
               width: double.infinity,
               height: 52,
               child: ElevatedButton(
@@ -394,7 +516,8 @@ class OrderDetailsController extends GetxController {
                   ),
                 ),
               ),
-            )),
+              ),
+            ),
             SizedBox(height: 16),
           ],
         ),
@@ -406,7 +529,8 @@ class OrderDetailsController extends GetxController {
   }
   
   Widget _buildChecklistItem(int index, String title, String subtitle) {
-    return Obx(() => GestureDetector(
+    return Obx(
+      () => GestureDetector(
       onTap: () => checklistItems[index].value = !checklistItems[index].value,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -453,7 +577,8 @@ class OrderDetailsController extends GetxController {
           ),
         ],
       ),
-    ));
+      ),
+    );
   }
   
   // Confirm and mark order as ready (after checklist)
@@ -479,10 +604,7 @@ class OrderDetailsController extends GetxController {
       final url = '/business/$businessId/outlets/$outletId/orders/$orderId/status';
       appLog('[OrderDetailsController] PATCH $url');
       
-      final response = await _apiService.patch(
-        url,
-        data: {'status': 'ready'},
-      );
+      final response = await _apiService.patch(url, data: {'status': 'ready'});
       
       if (response.statusCode == 200) {
         appLog('[OrderDetailsController] ✅ Order marked as ready');
@@ -578,7 +700,106 @@ class OrderDetailsController extends GetxController {
       isLoading.value = false;
     }
   }
-  
+
+  // Ask for the customer's pickup code before completing a walk-in order
+  void showCompleteOrderDialog() {
+    final codeController = TextEditingController();
+
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Complete Order'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Enter the pickup code shared with the customer.'),
+            const SizedBox(height: 16),
+            TextField(
+              controller: codeController,
+              keyboardType: TextInputType.number,
+              maxLength: 6,
+              decoration: const InputDecoration(
+                hintText: 'Pickup code',
+                border: OutlineInputBorder(),
+                counterText: '',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () {
+              final code = codeController.text.trim();
+              if (!RegExp(r'^\d{4,6}$').hasMatch(code)) {
+                Get.snackbar(
+                  'Error',
+                  'Enter the 4-6 digit pickup code',
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+                return;
+              }
+              Get.back();
+              completeOrder(code);
+            },
+            child: const Text('Complete Order'),
+          ),
+        ],
+      ),
+      barrierDismissible: false,
+    );
+  }
+
+  Future<void> completeOrder(String code) async {
+    try {
+      if (businessId.isEmpty || outletId.isEmpty) {
+        Get.snackbar(
+          'Error',
+          'Missing business or outlet ID',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        return;
+      }
+
+      isLoading.value = true;
+      final url = ApiRoute.completeOrder(businessId, outletId, orderId);
+      appLog('[OrderDetailsController] PATCH $url');
+
+      final response = await _apiService.patch(url, data: {'code': code});
+
+      if (response.statusCode == 200) {
+        appLog('[OrderDetailsController] ✅ Order completed');
+        Get.snackbar(
+          'Success',
+          'Order completed successfully',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+
+        order['status'] = 'completed';
+        update();
+        OrdersStore.to.fetchOrders(silentFetch: true);
+        Get.back(result: true);
+      } else {
+        throw Exception('Failed to complete order');
+      }
+    } catch (e) {
+      appLog('[OrderDetailsController] ❌ Error completing order: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to complete order. Check the pickup code and try again.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
   // Cancel order
   Future<void> cancelOrder() async {
     try {
@@ -631,7 +852,10 @@ class OrderDetailsController extends GetxController {
                 }
                 Get.back(result: true);
               },
-              child: const Text('Yes, Cancel Order', style: TextStyle(color: Colors.red)),
+              child: const Text(
+                'Yes, Cancel Order',
+                style: TextStyle(color: Colors.red),
+              ),
             ),
           ],
         ),

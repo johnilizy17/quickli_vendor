@@ -1,40 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-
-class SupportTicket {
-  final String id;
-  final String title;
-  final String ticketNumber;
-  final String date;
-  final String status; // 'under_review', 'resolved', 'in_progress'
-  final String category;
-
-  SupportTicket({
-    required this.id,
-    required this.title,
-    required this.ticketNumber,
-    required this.date,
-    required this.status,
-    required this.category,
-  });
-}
-
-class ChatMessage {
-  final String id;
-  final String message;
-  final String timestamp;
-  final bool isVendor; // true if from vendor, false if from support
-
-  ChatMessage({
-    required this.id,
-    required this.message,
-    required this.timestamp,
-    required this.isVendor,
-  });
-}
+import 'package:dio/dio.dart';
+import '../../../models/support_ticket.dart';
+import '../../../services/support_tickets_api_service.dart';
+import '../../../services/api_service.dart';
+import '../../../models/vendor_user.dart';
+import '../../../utils/app_logger.dart';
+import '../../../store/support_tickets_store.dart';
 
 class HelpSupportController extends GetxController {
+  late final SupportTicketsApiService _supportApi;
+  final store = SupportTicketsStore.to;
+  
+  @override
+  void onInit() {
+    super.onInit();
+    _supportApi = SupportTicketsApiService(ApiService.to);
+  }
   final issueDescriptionController = TextEditingController();
   final chatMessageController = TextEditingController();
   
@@ -42,78 +25,74 @@ class HelpSupportController extends GetxController {
   final selectedImages = <XFile>[].obs;
   final ImagePicker _picker = ImagePicker();
 
-  // Sample tickets
-  final openTickets = <SupportTicket>[
-    SupportTicket(
-      id: '1',
-      title: 'Payout issue',
-      ticketNumber: '#TKT-4821',
-      date: 'Today 10:15 AM',
-      status: 'under_review',
-      category: 'payment',
-    ),
-    SupportTicket(
-      id: '2',
-      title: 'Payout issue',
-      ticketNumber: '#TKT-4790',
-      date: 'Yesterday',
-      status: 'under_review',
-      category: 'payment',
-    ),
-  ].obs;
+  // Chat messages for current ticket
+  final chatMessages = <ConversationMessage>[].obs;
+  final currentTicket = Rx<SupportTicket?>(null);
 
-  final resolvedTickets = <SupportTicket>[
-    SupportTicket(
-      id: '3',
-      title: 'Payout issue',
-      ticketNumber: '#TKT-4750',
-      date: 'Jun 20',
-      status: 'resolved',
-      category: 'payment',
-    ),
-    SupportTicket(
-      id: '4',
-      title: 'Payout issue',
-      ticketNumber: '#TKT-4750',
-      date: 'Jun 20',
-      status: 'resolved',
-      category: 'payment',
-    ),
-  ].obs;
+  // Use store for tickets list - make them observable
+  List<SupportTicket> get allTickets => store.tickets;
+  List<SupportTicket> get openTickets => store.openTickets;
+  List<SupportTicket> get resolvedTickets => store.resolvedTickets;
+  bool get isTicketsLoading => store.isLoading.value;
 
-  // Sample chat messages
-  final chatMessages = <ChatMessage>[
-    ChatMessage(
-      id: '1',
-      message: 'Hi, I haven\'t received my payout for the week of Aug 26–Sep 1. It shows as \'Pending\' since Sep 3.',
-      timestamp: 'Delivered 8:11 PM',
-      isVendor: true,
-    ),
-    ChatMessage(
-      id: '2',
-      message: 'Hi! I can see your payout for that period. It\'s currently under review due to our automated compliance check. I\'ll escalate this now.',
-      timestamp: 'Sent 8:11 PM',
-      isVendor: false,
-    ),
-    ChatMessage(
-      id: '3',
-      message: 'Update: Your payout has been cleared and will be processed within 24 hours. You\'ll receive a notification once it\'s sent. Ref: PAY-2026090200142.',
-      timestamp: 'Sent 8:11 PM',
-      isVendor: false,
-    ),
-    ChatMessage(
-      id: '4',
-      message: 'Thank you! Appreciate the quick help.',
-      timestamp: 'Delivered 8:11 PM',
-      isVendor: true,
-    ),
-  ].obs;
+  @override
+  void onReady() {
+    super.onReady();
+    // Initialize store with business and outlet IDs
+    final businessId = VendorUser.businessId.value;
+    final outletId = VendorUser.outletId.value;
+    if (businessId.isNotEmpty && outletId.isNotEmpty) {
+      store.initialize(businessId, outletId);
+      store.fetchTickets();
+    }
+  }
 
   @override
   void onClose() {
     issueDescriptionController.dispose();
     chatMessageController.dispose();
     super.onClose();
+  }
+
+  /// Load support tickets from store
+  Future<void> loadTickets({bool refresh = false}) async {
+    await store.fetchTickets(refresh: refresh);
+  }
+
+  /// Load more tickets (pagination)
+  Future<void> loadMoreTickets() async {
+    await store.loadMoreTickets();
+  }
+
+  /// Load conversation for a specific ticket
+  Future<void> loadTicketConversation(SupportTicket ticket) async {
+    try {
+      isLoading.value = true;
+      currentTicket.value = ticket;
+      chatMessages.clear();
+
+      final businessId = VendorUser.businessId.value;
+      final outletId = VendorUser.outletId.value;
+
+      if (businessId.isEmpty || outletId.isEmpty) {
+        throw Exception('Business ID or Outlet ID not found');
+      }
+
+      final conversation = await _supportApi.getTicketConversation(
+        businessId: businessId,
+        outletId: outletId,
+        ticketId: ticket.id,
+      );
+
+      chatMessages.value = conversation['messages'] as List<ConversationMessage>;
+      currentTicket.value = conversation['ticket'] as SupportTicket;
+
+    } catch (e) {
+      appLog('Error loading conversation: $e');
+      Get.snackbar('Error', 'Failed to load conversation');
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   Future<void> pickImageFromCamera() async {
@@ -144,65 +123,175 @@ class HelpSupportController extends GetxController {
     Get.toNamed('/help-support/report-issue', arguments: category);
   }
 
-  void submitTicket() {
+  Future<void> submitTicket() async {
+    final category = Get.arguments as String? ?? 'other';
+    
     if (issueDescriptionController.text.isEmpty) {
       Get.snackbar('Error', 'Please describe the issue');
       return;
     }
 
-    isLoading.value = true;
-    Future.delayed(const Duration(seconds: 2), () {
-      isLoading.value = false;
-      Get.snackbar('Success', 'Support ticket created successfully');
-      Get.back();
+    try {
+      isLoading.value = true;
+
+      final businessId = VendorUser.businessId.value;
+      final outletId = VendorUser.outletId.value;
+
+      if (businessId.isEmpty || outletId.isEmpty) {
+        throw Exception('Business ID or Outlet ID not found');
+      }
+
+      final ticket = await _supportApi.createSupportTicket(
+        businessId: businessId,
+        outletId: outletId,
+        category: category,
+        subject: getCategoryName(category),
+        description: issueDescriptionController.text,
+        priority: 'medium',
+      );
+
+      // Add ticket to store
+      store.addTicket(ticket);
+
+      // Clear form
       issueDescriptionController.clear();
       selectedImages.clear();
-    });
+      
+      // Navigate back FIRST
+      Get.back();
+      
+      // Show success message after navigation
+      Future.delayed(const Duration(milliseconds: 300), () {
+        Get.showSnackbar(
+          GetSnackBar(
+            message: 'Support ticket created successfully',
+            backgroundColor: Colors.green.shade100,
+            messageText: Text(
+              'Support ticket created successfully',
+              style: TextStyle(color: Colors.green.shade900),
+            ),
+            duration: const Duration(seconds: 2),
+            margin: const EdgeInsets.all(16),
+            borderRadius: 8,
+          ),
+        );
+      });
+    } on DioException catch (e) {
+      appLog('DioException submitting ticket: ${e.response?.data}');
+      
+      // Extract backend error message from response
+      String backendMessage = '';
+      if (e.response?.data is Map && e.response?.data['message'] != null) {
+        backendMessage = e.response!.data['message'].toString();
+      }
+      
+      // Check for specific backend error messages
+      final errorLower = backendMessage.toLowerCase();
+      String userMessage = 'Failed to create support ticket. Please try again.';
+      
+      if (errorLower.contains('can\'t open a new ticket') || 
+          errorLower.contains('cannot open a new ticket')) {
+        userMessage = 'You have an open ticket. Please wait before creating another one.';
+      } else if (errorLower.contains('invalid category')) {
+        userMessage = 'Invalid category selected. Please try again.';
+      } else if (backendMessage.isNotEmpty) {
+        // Use the backend message if it's available and not generic
+        userMessage = backendMessage;
+      }
+      
+      Get.snackbar(
+        'Error',
+        userMessage,
+        backgroundColor: Colors.red.shade100,
+        colorText: Colors.red.shade900,
+        duration: const Duration(seconds: 4),
+      );
+    } catch (e) {
+      appLog('Error submitting ticket: $e');
+      
+      // Extract the actual error message
+      String errorMessage = e.toString();
+      if (errorMessage.startsWith('Exception: ')) {
+        errorMessage = errorMessage.substring('Exception: '.length);
+      }
+      
+      Get.snackbar(
+        'Error',
+        errorMessage.isNotEmpty ? errorMessage : 'Failed to create support ticket',
+        backgroundColor: Colors.red.shade100,
+        colorText: Colors.red.shade900,
+        duration: const Duration(seconds: 4),
+      );
+    } finally {
+      isLoading.value = false;
+    }
   }
 
-  void sendMessage() {
-    if (chatMessageController.text.isEmpty) return;
+  Future<void> sendMessage() async {
+    if (chatMessageController.text.isEmpty || currentTicket.value == null) return;
 
-    final message = ChatMessage(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      message: chatMessageController.text,
-      timestamp: 'Sending...',
-      isVendor: true,
-    );
-
-    chatMessages.add(message);
+    final messageText = chatMessageController.text;
     chatMessageController.clear();
 
-    // Simulate message sent
-    Future.delayed(const Duration(seconds: 1), () {
-      final index = chatMessages.indexWhere((m) => m.id == message.id);
-      if (index != -1) {
-        chatMessages[index] = ChatMessage(
-          id: message.id,
-          message: message.message,
-          timestamp: 'Delivered ${TimeOfDay.now().format(Get.context!)}',
-          isVendor: true,
-        );
+    // Optimistically add message
+    final tempMessage = ConversationMessage(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      message: messageText,
+      sender: VendorUser.userId.value,
+      senderType: 'outlet',
+      createdAt: DateTime.now().toIso8601String(),
+      updatedAt: DateTime.now().toIso8601String(),
+    );
+    chatMessages.add(tempMessage);
+
+    try {
+      final businessId = VendorUser.businessId.value;
+      final outletId = VendorUser.outletId.value;
+
+      if (businessId.isEmpty || outletId.isEmpty) {
+        throw Exception('Business ID or Outlet ID not found');
       }
-    });
+
+      final sentMessage = await _supportApi.replyToTicket(
+        businessId: businessId,
+        outletId: outletId,
+        ticketId: currentTicket.value!.id,
+        message: messageText,
+      );
+
+      // Replace temp message with real one
+      final index = chatMessages.indexWhere((m) => m.id == tempMessage.id);
+      if (index != -1) {
+        chatMessages[index] = sentMessage;
+      }
+    } catch (e) {
+      appLog('Error sending message: $e');
+      // Remove temp message on error
+      chatMessages.removeWhere((m) => m.id == tempMessage.id);
+      Get.snackbar('Error', 'Failed to send message');
+    }
   }
 
   void openChat() {
-    // Open live chat
-    Get.snackbar('Info', 'Opening chat with support team...');
+    // Open report issue with 'other' category
+    reportIssue('other');
   }
 
   void callSupport() {
-    // Make phone call
-    Get.snackbar('Info', 'Calling support: +234 800 123 4567');
+    // Open report issue with 'other' category
+    reportIssue('other');
   }
 
   String getCategoryName(String category) {
-    switch (category) {
-      case 'order':
-        return 'Order Issue';
+    switch (category.toLowerCase()) {
+      case 'payout':
+        return 'Payment/Payout';
       case 'payment':
         return 'Payment/Payout';
+      case 'order':
+        return 'Order Issue';
+      case 'delivery':
+        return 'Delivery Issue';
       case 'product':
         return 'Product Issue';
       case 'technical':
@@ -217,26 +306,30 @@ class HelpSupportController extends GetxController {
   }
 
   String getStatusText(String status) {
-    switch (status) {
-      case 'under_review':
+    switch (status.toLowerCase()) {
+      case 'open':
         return 'Under review';
-      case 'resolved':
-        return 'Resolved';
       case 'in_progress':
         return 'In progress';
+      case 'resolved':
+        return 'Resolved';
+      case 'closed':
+        return 'Closed';
       default:
         return status;
     }
   }
 
   Color getStatusColor(String status) {
-    switch (status) {
-      case 'under_review':
+    switch (status.toLowerCase()) {
+      case 'open':
         return Colors.orange;
-      case 'resolved':
-        return Colors.green;
       case 'in_progress':
         return Colors.blue;
+      case 'resolved':
+        return Colors.green;
+      case 'closed':
+        return Colors.grey;
       default:
         return Colors.grey;
     }

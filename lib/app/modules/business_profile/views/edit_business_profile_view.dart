@@ -37,50 +37,98 @@ class EditBusinessProfileView extends GetView<BusinessProfileController> {
                   Center(
                     child: Column(
                       children: [
-                        GestureDetector(
-                          onTap: controller.goToBusinessLogo,
-                          child: Container(
-                            width: 100.w,
-                            height: 100.w,
-                            decoration: BoxDecoration(
-                              color: ColorConstant.brandColor,
-                              borderRadius: BorderRadius.circular(20.r),
+                        Obx(() => Stack(
+                          children: [
+                            GestureDetector(
+                              onTap: controller.uploadLogo,
+                              child: Container(
+                                width: 100.w,
+                                height: 100.w,
+                                decoration: BoxDecoration(
+                                  color: ColorConstant.brandColor,
+                                  borderRadius: BorderRadius.circular(20.r),
+                                ),
+                                child: controller.isUploadingLogo.value
+                                    ? Center(
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : controller.logoUrl.value.isNotEmpty
+                                        ? ClipRRect(
+                                            borderRadius: BorderRadius.circular(20.r),
+                                            child: Image.network(
+                                              controller.logoUrl.value,
+                                              fit: BoxFit.cover,
+                                            ),
+                                          )
+                                        : Center(
+                                            child: Text(
+                                              controller.businessName.value
+                                                  .split(' ')
+                                                  .take(2)
+                                                  .map((e) => e.isNotEmpty ? e[0] : '')
+                                                  .join()
+                                                  .toUpperCase(),
+                                              style: TextStyle(
+                                                fontSize: 36.sp,
+                                                fontWeight: FontWeight.w700,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ),
+                              ),
                             ),
-                            child: controller.logoUrl.value.isNotEmpty
-                                ? ClipRRect(
-                                    borderRadius: BorderRadius.circular(20.r),
-                                    child: Image.network(
-                                      controller.logoUrl.value,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  )
-                                : Center(
+                            if (!controller.isUploadingLogo.value)
+                              Positioned(
+                                bottom: 0,
+                                right: 0,
+                                child: Container(
+                                  padding: EdgeInsets.all(8.w),
+                                  decoration: BoxDecoration(
+                                    color: ColorConstant.brandColor,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: Colors.white, width: 2),
+                                  ),
+                                  child: Icon(
+                                    Icons.camera_alt,
+                                    size: 16.sp,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        )),
+                        SizedBox(height: 8.h),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            TextButton(
+                              onPressed: controller.uploadLogo,
+                              child: Text(
+                                'Change',
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  color: ColorConstant.brandColor,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            Obx(() => controller.logoUrl.value.isNotEmpty
+                                ? TextButton(
+                                    onPressed: controller.removeLogo,
                                     child: Text(
-                                      controller.businessName.value
-                                          .split(' ')
-                                          .take(2)
-                                          .map((e) => e.isNotEmpty ? e[0] : '')
-                                          .join()
-                                          .toUpperCase(),
+                                      'Remove',
                                       style: TextStyle(
-                                        fontSize: 36.sp,
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.white,
+                                        fontSize: 14.sp,
+                                        color: Colors.red.shade400,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                  ),
-                          ),
-                        ),
-                        SizedBox(height: 8.h),
-                        TextButton(
-                          onPressed: controller.goToBusinessLogo,
-                          child: Text(
-                            'Change',
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              color: Colors.grey.shade500,
-                            ),
-                          ),
+                                  )
+                                : SizedBox.shrink()),
+                          ],
                         ),
                       ],
                     ),
@@ -89,54 +137,99 @@ class EditBusinessProfileView extends GetView<BusinessProfileController> {
                   SizedBox(height: 24.h),
 
                   // Cover Image
-                  GestureDetector(
-                    onTap: controller.goToCoverImage,
-                    child: Container(
-                      height: 100.h,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16.r),
-                        gradient: LinearGradient(
-                          colors: [
-                            Color(0xFF9B8FF5),
-                            Color(0xFFE8A87C),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
+                  Obx(() => Stack(
+                    children: [
+                      GestureDetector(
+                        onTap: controller.uploadCover,
+                        child: Container(
+                          height: 100.h,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16.r),
+                            gradient: LinearGradient(
+                              colors: [
+                                Color(0xFF9B8FF5),
+                                Color(0xFFE8A87C),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                          ),
+                          child: controller.isUploadingCover.value
+                              ? Center(
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : controller.coverImageUrl.value.isNotEmpty
+                                  ? ClipRRect(
+                                      borderRadius: BorderRadius.circular(16.r),
+                                      child: Image.network(
+                                        controller.coverImageUrl.value,
+                                        fit: BoxFit.cover,
+                                        width: double.infinity,
+                                      ),
+                                    )
+                                  : Center(
+                                      child: Text(
+                                        controller.businessName.value,
+                                        style: TextStyle(
+                                          fontSize: 18.sp,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
                         ),
                       ),
-                      child: controller.coverImageUrl.value.isNotEmpty
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(16.r),
-                              child: Image.network(
-                                controller.coverImageUrl.value,
-                                fit: BoxFit.cover,
-                                width: double.infinity,
-                              ),
-                            )
-                          : Center(
+                      if (!controller.isUploadingCover.value)
+                        Positioned(
+                          bottom: 8.h,
+                          right: 8.w,
+                          child: Container(
+                            padding: EdgeInsets.all(8.w),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.5),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.camera_alt,
+                              size: 16.sp,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                    ],
+                  )),
+                  SizedBox(height: 8.h),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      TextButton(
+                        onPressed: controller.uploadCover,
+                        child: Text(
+                          'Change Cover',
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            color: ColorConstant.brandColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      Obx(() => controller.coverImageUrl.value.isNotEmpty
+                          ? TextButton(
+                              onPressed: controller.removeCover,
                               child: Text(
-                                controller.businessName.value,
+                                'Remove',
                                 style: TextStyle(
-                                  fontSize: 18.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
+                                  fontSize: 14.sp,
+                                  color: Colors.red.shade400,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                            ),
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  Center(
-                    child: TextButton(
-                      onPressed: controller.goToCoverImage,
-                      child: Text(
-                        'Change',
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          color: Colors.grey.shade500,
-                        ),
-                      ),
-                    ),
+                            )
+                          : SizedBox.shrink()),
+                    ],
                   ),
 
                   SizedBox(height: 24.h),

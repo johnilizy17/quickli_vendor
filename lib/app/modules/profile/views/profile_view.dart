@@ -21,12 +21,97 @@ class ProfileView extends GetView<ProfileController> {
         padding: EdgeInsets.all(20.w),
         child: Column(
           children: [
-            // ── Avatar ────────────────────────────────────────────
-            Container(
-              width: 80.w, height: 80.w,
-              decoration: BoxDecoration(color: ColorConstant.fadedPurpleAccent, shape: BoxShape.circle),
-              child: Icon(Icons.store_rounded, size: 36.sp, color: ColorConstant.brandColor),
-            ),
+            // ── Avatar / Business Logo ────────────────────────────────────────────
+            Obx(() {
+              final hasLogo = controller.businessLogo.value.isNotEmpty;
+              final businessName = controller.businessName.value.isNotEmpty 
+                  ? controller.businessName.value 
+                  : controller.outlet;
+
+              if (hasLogo) {
+                // Show business logo
+                return Container(
+                  width: 80.w,
+                  height: 80.w,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: ColorConstant.lightGrey,
+                      width: 2,
+                    ),
+                  ),
+                  child: ClipOval(
+                    child: Image.network(
+                      controller.businessLogo.value,
+                      width: 80.w,
+                      height: 80.w,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        // Fallback to initial if image fails to load
+                        return Container(
+                          color: ColorConstant.brandColor,
+                          child: Center(
+                            child: Text(
+                              businessName.isNotEmpty
+                                  ? businessName[0].toUpperCase()
+                                  : 'V',
+                              style: TextStyle(
+                                fontSize: 32.sp,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return Container(
+                          color: ColorConstant.lightestGrey,
+                          child: Center(
+                            child: SizedBox(
+                              width: 24.w,
+                              height: 24.w,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: ColorConstant.brandColor,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                );
+              } else {
+                // Show initial letter or default store icon
+                return Container(
+                  width: 80.w,
+                  height: 80.w,
+                  decoration: BoxDecoration(
+                    color: ColorConstant.fadedPurpleAccent,
+                    shape: BoxShape.circle,
+                  ),
+                  child: businessName.isNotEmpty
+                      ? Center(
+                          child: Text(
+                            businessName[0].toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 32.sp,
+                              fontWeight: FontWeight.w700,
+                              color: ColorConstant.brandColor,
+                            ),
+                          ),
+                        )
+                      : Icon(
+                          Icons.store_rounded,
+                          size: 36.sp,
+                          color: ColorConstant.brandColor,
+                        ),
+                );
+              }
+            }),
             SizedBox(height: 12.h),
             Text(controller.fullname.isNotEmpty ? controller.fullname : 'My Store',
                 style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w800, color: ColorConstant.samantic)),

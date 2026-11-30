@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../constants/api_route.dart';
 import '../../../constants/color_constant.dart';
+import '../../../services/api_service.dart';
+import '../../../store/products_store.dart';
+import '../../../utils/app_logger.dart';
 
 class ProductDetailsController extends GetxController {
+  final ApiService _apiService = Get.find<ApiService>();
+  final ProductsStore _productsStore = Get.find<ProductsStore>();
+  
   final isLoading = false.obs;
   final isAvailable = true.obs;
+  final isTogglingAvailability = false.obs;
   
   late Map<String, dynamic> product;
   
@@ -14,7 +22,8 @@ class ProductDetailsController extends GetxController {
     // Get product from arguments
     if (Get.arguments != null) {
       product = Get.arguments as Map<String, dynamic>;
-      isAvailable.value = product['isAvailable'] ?? true;
+      // Check the 'live' field for product availability
+      isAvailable.value = product['live'] ?? true;
     } else {
       // Mock data for testing
       product = {
@@ -25,6 +34,7 @@ class ProductDetailsController extends GetxController {
         'image': '',
         'status': 'Active',
         'isAvailable': true,
+        'live': true,
         'orders': 142,
         'revenue': 639000,
         'prepTime': 18,
@@ -64,15 +74,67 @@ class ProductDetailsController extends GetxController {
     }
   }
   
-  void toggleAvailability() {
-    isAvailable.value = !isAvailable.value;
-    // TODO: Call API to update product availability
-    Get.snackbar(
-      'Success',
-      'Product availability updated',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: ColorConstant.green.withValues(alpha: 0.1),
-    );
+  Future<void> toggleAvailability() async {
+    if (isTogglingAvailability.value) return;
+    
+    try {
+      isTogglingAvailability.value = true;
+      
+      final productId = product['_id'] ?? product['id'];
+      if (productId == null) {
+        throw Exception('Product ID not found');
+      }
+      
+      // Toggle the value optimistically
+      final newValue = !isAvailable.value;
+      
+      // Call API to update product availability (live field)
+      final response = await _apiService.patch(
+        ApiRoute.updateProduct(productId),
+        data: {
+          'live': newValue,
+        },
+      );
+      
+      if (response.statusCode == 200) {
+        // Update local state
+        isAvailable.value = newValue;
+        product['live'] = newValue;
+        
+        // Update product in store
+        _productsStore.updateProduct(productId, {
+          ...product,
+          'live': newValue,
+        });
+        
+        Get.snackbar(
+          'Success',
+          newValue 
+            ? 'Product is now available for ordering'
+            : 'Product is now paused from ordering',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: ColorConstant.green.withValues(alpha: 0.1),
+          colorText: ColorConstant.black,
+          duration: const Duration(seconds: 2),
+        );
+        
+        appLog('[ProductDetails] Product availability toggled to: $newValue');
+      } else {
+        throw Exception('Failed to update product availability');
+      }
+    } catch (e) {
+      appLog('[ProductDetails] Error toggling availability: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to update product availability. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: ColorConstant.red.withValues(alpha: 0.1),
+        colorText: ColorConstant.black,
+        duration: const Duration(seconds: 3),
+      );
+    } finally {
+      isTogglingAvailability.value = false;
+    }
   }
   
   void editProduct() {

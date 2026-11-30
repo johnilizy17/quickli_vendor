@@ -85,6 +85,7 @@ class ProductsStore extends GetxController {
               'category': product['category'],
               'inStock': product['inStock'] ?? true,
               'isVisible': product['isVisible'] ?? true,
+              'live': product['live'] ?? false,
               'availableQuantity': product['availableQuantity'] ?? 0,
               'productType': product['productType'] ?? 'on-demand',
               'tags': product['tags'] ?? [],
@@ -146,10 +147,10 @@ class ProductsStore extends GetxController {
   void _calculateStatistics() {
     allProductsCount.value = products.length;
     activeProductsCount.value = products.where((p) => 
-      p['inStock'] == true && p['isVisible'] == true
+      p['inStock'] == true && p['isVisible'] == true && p['live'] == true
     ).length;
     inactiveProductsCount.value = products.where((p) => 
-      p['isVisible'] == false
+      p['isVisible'] == false || p['live'] == false
     ).length;
     outOfStockCount.value = products.where((p) => 
       p['inStock'] == false

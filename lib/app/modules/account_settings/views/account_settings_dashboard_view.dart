@@ -46,7 +46,7 @@ class AccountSettingsDashboardView extends StatelessWidget {
             icon: Icons.gavel_outlined,
             iconColor: Colors.grey,
             title: 'Legal & Policies',
-            onTap: () => Get.toNamed('/legal-policies'),
+            onTap: () => Get.toNamed('/policy'),
           ),
           const SizedBox(height: 100),
           Center(

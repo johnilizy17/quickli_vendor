@@ -80,6 +80,7 @@ abstract class Routes {
   static const ACTIVITY_LOG = _Paths.ACTIVITY_LOG;
   static const ACTIVITY_DETAIL = _Paths.ACTIVITY_DETAIL;
   static const LEGAL_POLICIES = _Paths.LEGAL_POLICIES;
+  static const POLICY = _Paths.POLICY;
   static const HELP_SUPPORT = _Paths.HELP_SUPPORT;
   static const HELP_SUPPORT_REPORT = _Paths.HELP_SUPPORT_REPORT;
   static const HELP_SUPPORT_CHAT = _Paths.HELP_SUPPORT_CHAT;
@@ -165,6 +166,7 @@ abstract class _Paths {
   static const ACTIVITY_LOG = '/activity-log';
   static const ACTIVITY_DETAIL = '/activity-detail';
   static const LEGAL_POLICIES = '/legal-policies';
+  static const POLICY = '/policy';
   static const HELP_SUPPORT = '/help-support';
   static const HELP_SUPPORT_REPORT = '/help-support/report-issue';
   static const HELP_SUPPORT_CHAT = '/help-support/chat';

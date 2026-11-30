@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import '../../../constants/color_constant.dart';
 import '../controllers/owner_verification_controller.dart';
-import '../../../widgets/custom_text_field.dart';
-import '../../../widgets/custom_button.dart';
+import 'id_type_selection_view.dart';
 
+/// First step of owner verification - collects personal information
 class OwnerVerificationView extends GetView<OwnerVerificationController> {
   const OwnerVerificationView({super.key});
 
@@ -13,289 +14,207 @@ class OwnerVerificationView extends GetView<OwnerVerificationController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_ios, size: 20.sp, color: ColorConstant.samantic),
+          onPressed: () => Get.back(),
+        ),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Owner information',
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w600,
+                color: ColorConstant.samantic,
+              ),
+            ),
+            Text(
+              'Your personal details as the business owner',
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w400,
+                color: ColorConstant.grey,
+              ),
+            ),
+          ],
+        ),
+      ),
       body: Column(
         children: [
-          // Header with SafeArea
-          SafeArea(
-            child: Padding(
-              padding: EdgeInsets.all(20.w),
-              child: Row(
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  GestureDetector(
-                    onTap: () => Get.back(),
-                    child: Icon(
-                      Icons.arrow_back_ios,
-                      size: 20.sp,
+                  SizedBox(height: 24.h),
+
+                  // Section Title
+                  Text(
+                    'Tell us about your business?',
+                    style: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w700,
                       color: ColorConstant.samantic,
                     ),
                   ),
-                  SizedBox(width: 16.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Owner Verification',
+                  SizedBox(height: 16.h),
+
+                  // Info Banner
+                  Container(
+                    padding: EdgeInsets.all(12.w),
+                    decoration: BoxDecoration(
+                      color: ColorConstant.yellowCard,
+                      borderRadius: BorderRadius.circular(8.r),
+                      border:Border.all(
+          color: ColorConstant.lightAmber, width: 1),
+                    ),
+                    child: Text(
+                      'Your personal information is encrypted and only used for identity verification. It is never shared with customers.',
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: ColorConstant.amber,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 24.h),
+
+                  // Full Legal Name
+                  _buildLabel('Full legal name', isRequired: true),
+                  SizedBox(height: 8.h),
+                  _buildTextField(
+                    controller: controller.fullNameController,
+                    hint: 'Lena Okonkwo',
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    'Must match your government-issued ID exactly',
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      color: ColorConstant.grey,
+                    ),
+                  ),
+                  SizedBox(height: 20.h),
+
+                  // Date of Birth
+                  _buildLabel('Date of birth', isRequired: true),
+                  SizedBox(height: 8.h),
+                  GestureDetector(
+                    onTap: () => _selectDateOfBirth(context),
+                    child: AbsorbPointer(
+                      child: _buildTextField(
+                        controller: controller.dobController,
+                        hint: 'DD/MM/YYYY',
+                        readOnly: true,
+                        suffixIcon: Icons.calendar_today,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    'Must be 18 years or older',
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      color: ColorConstant.grey,
+                    ),
+                  ),
+                  SizedBox(height: 20.h),
+
+                  // Gender
+                  _buildLabel('Gender', isRequired: true),
+                  SizedBox(height: 8.h),
+                  Obx(() => Row(
+                    children: [
+                      Expanded(
+                        child: _GenderButton(
+                          label: 'Male',
+                          isSelected: controller.gender.value == 'Male',
+                          onTap: () => controller.gender.value = 'Male',
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                      Expanded(
+                        child: _GenderButton(
+                          label: 'Female',
+                          isSelected: controller.gender.value == 'Female',
+                          onTap: () => controller.gender.value = 'Female',
+                        ),
+                      ),
+                    ],
+                  )),
+                  SizedBox(height: 20.h),
+
+                  // Nationality
+                  _buildLabel('Nationality', isRequired: true),
+                  SizedBox(height: 8.h),
+                  _buildTextField(
+                    controller: controller.nationalityController,
+                    hint: 'Nigerian',
+                  ),
+                  SizedBox(height: 20.h),
+
+                  // Home Address
+                  _buildLabel('Home address'),
+                  SizedBox(height: 8.h),
+                  _buildTextField(
+                    controller: controller.homeAddressController,
+                    hint: 'Your personal home address',
+                    maxLines: 2,
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    'Different from your business address',
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      color: ColorConstant.grey,
+                    ),
+                  ),
+                  SizedBox(height: 40.h),
+                ],
+              ),
+            ),
+          ),
+
+          // Continue Button
+          SafeArea(
+            child: Padding(
+              padding: EdgeInsets.all(20.w),
+              child: SizedBox(
+                width: double.infinity,
+                height: 50.h,
+                child: Obx(() => ElevatedButton(
+                  onPressed: controller.isLoading.value ? null : _handleContinue,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: ColorConstant.brandColor,
+                    disabledBackgroundColor: ColorConstant.brandColor.withOpacity(0.6),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: controller.isLoading.value
+                      ? SizedBox(
+                          width: 20.w,
+                          height: 20.w,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Text(
+                          'Continue',
                           style: TextStyle(
                             fontSize: 16.sp,
                             fontWeight: FontWeight.w600,
-                            color: ColorConstant.samantic,
+                            color: Colors.white,
                           ),
                         ),
-                        SizedBox(height: 2.h),
-                        Text(
-                          'Verify your identity',
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: ColorConstant.black,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          
-          Expanded(
-            child: Form(
-              key: controller.formKey,
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Info banner
-                    Container(
-                      padding: EdgeInsets.all(16.w),
-                      decoration: BoxDecoration(
-                        color: ColorConstant.fadedPurpleAccent,
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.info_outline,
-                            color: ColorConstant.brandColor,
-                            size: 20.sp,
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Text(
-                              'We need to verify your identity. Please provide valid government-issued ID documents.',
-                              style: TextStyle(
-                                fontSize: 13.sp,
-                                color: ColorConstant.samantic,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 24.h),
-
-                    // Full Name
-                    CustomTextField(
-                      controller: controller.fullNameController,
-                      label: 'Full Name (as on ID)',
-                      hint: 'Enter your full name',
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your full name';
-                        }
-                        return null;
-                      },
-                    ),
-                    SizedBox(height: 16.h),
-
-                    // Date of Birth
-                    GestureDetector(
-                      onTap: () => controller.selectDateOfBirth(context),
-                      child: AbsorbPointer(
-                        child: CustomTextField(
-                          controller: controller.dobController,
-                          label: 'Date of Birth',
-                          hint: 'Select date of birth',
-                          suffixIcon: Icons.calendar_today_outlined,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Please select date of birth';
-                            }
-                            return null;
-                          },
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-
-                    // ID Type
-                    Text(
-                      'ID Type',
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w600,
-                        color: ColorConstant.samantic,
-                      ),
-                    ),
-                    SizedBox(height: 8.h),
-                    Obx(
-                      () => Container(
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: ColorConstant.borderColor),
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                        child: DropdownButtonHideUnderline(
-                          child: DropdownButton<String>(
-                            value: controller.idType.value.isEmpty
-                                ? null
-                                : controller.idType.value,
-                            hint: Text(
-                              'Select ID type',
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                color: ColorConstant.darkGrey,
-                              ),
-                            ),
-                            isExpanded: true,
-                            items: [
-                              'National ID',
-                              'Driver\'s License',
-                              'Passport',
-                              'Voter\'s Card',
-                            ].map((String value) {
-                              return DropdownMenuItem<String>(
-                                value: value,
-                                child: Text(value),
-                              );
-                            }).toList(),
-                            onChanged: (value) {
-                              if (value != null) {
-                                controller.idType.value = value;
-                              }
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-
-                    // ID Number
-                    CustomTextField(
-                      controller: controller.idNumberController,
-                      label: 'ID Number',
-                      hint: 'Enter ID number',
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter ID number';
-                        }
-                        return null;
-                      },
-                    ),
-                    SizedBox(height: 24.h),
-
-                    // Document Uploads
-                    Text(
-                      'Upload Documents',
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w700,
-                        color: ColorConstant.samantic,
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-
-                    // ID Front
-                    _DocumentUploadCard(
-                      title: 'ID Front',
-                      subtitle: 'Upload the front of your ID',
-                      iconData: Icons.badge_outlined,
-                      imagePath: controller.idFrontPath,
-                      onTap: controller.uploadIdFront,
-                    ),
-                    SizedBox(height: 12.h),
-
-                    // ID Back
-                    _DocumentUploadCard(
-                      title: 'ID Back',
-                      subtitle: 'Upload the back of your ID',
-                      iconData: Icons.badge_outlined,
-                      imagePath: controller.idBackPath,
-                      onTap: controller.uploadIdBack,
-                    ),
-                    SizedBox(height: 12.h),
-
-                    // Selfie
-                    _DocumentUploadCard(
-                      title: 'Selfie',
-                      subtitle: 'Upload a clear selfie holding your ID',
-                      iconData: Icons.camera_alt_outlined,
-                      imagePath: controller.selfiePath,
-                      onTap: controller.uploadSelfie,
-                    ),
-                    SizedBox(height: 24.h),
-
-                    // Tips
-                    Container(
-                      padding: EdgeInsets.all(16.w),
-                      decoration: BoxDecoration(
-                        color: ColorConstant.lightGreen,
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.tips_and_updates_outlined,
-                                color: ColorConstant.green,
-                                size: 20.sp,
-                              ),
-                              SizedBox(width: 8.w),
-                              Text(
-                                'Tips for better verification',
-                                style: TextStyle(
-                                  fontSize: 14.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: ColorConstant.green,
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 12.h),
-                          _TipItem('Ensure all text is clearly visible'),
-                          _TipItem('Use good lighting'),
-                          _TipItem('Avoid glare or shadows'),
-                          _TipItem('Keep documents flat and in frame'),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // Save Button with SafeArea
-          SafeArea(
-            child: Container(
-              padding: EdgeInsets.all(20.w),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, -2),
-                  ),
-                ],
-              ),
-              child: CustomButton(
-                text: 'Save & Continue',
-                onPressed: controller.saveVerification,
+                )),
               ),
             ),
           ),
@@ -303,129 +222,196 @@ class OwnerVerificationView extends GetView<OwnerVerificationController> {
       ),
     );
   }
+
+  Widget _buildLabel(String text, {bool isRequired = false}) {
+    return RichText(
+      text: TextSpan(
+        style: TextStyle(
+          fontSize: 12.sp,
+          fontWeight: FontWeight.w600,
+          color: ColorConstant.darkColor,
+        ),
+        children: [
+          TextSpan(text: text),
+          if (isRequired)
+            TextSpan(
+              text: ' *',
+              style: TextStyle(color: Colors.red),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String hint,
+    bool readOnly = false,
+    IconData? suffixIcon,
+    int maxLines = 1,
+  }) {
+    return TextField(
+      controller: controller,
+      readOnly: readOnly,
+      maxLines: maxLines,
+      style: TextStyle(
+        fontSize: 14.sp,
+        color: ColorConstant.samantic,
+        fontWeight: FontWeight.w500,
+      ),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: TextStyle(
+          fontSize: 14.sp,
+          color: ColorConstant.grey.withOpacity(0.5),
+          fontWeight: FontWeight.w400,
+        ),
+        suffixIcon: suffixIcon != null
+            ? Icon(suffixIcon, color: ColorConstant.grey, size: 20.sp)
+            : null,
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.r),
+          borderSide: BorderSide(color: ColorConstant.borderColor, width: 1),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.r),
+          borderSide: BorderSide(color: ColorConstant.borderColor, width: 1),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.r),
+          borderSide: BorderSide(color: ColorConstant.brandColor, width: 1.5),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _selectDateOfBirth(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime(2000),
+      firstDate: DateTime(1940),
+      lastDate: DateTime.now().subtract(Duration(days: 365 * 18)),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.light(
+              primary: ColorConstant.brandColor,
+              onPrimary: Colors.white,
+              onSurface: ColorConstant.samantic,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      controller.selectedDob = picked;
+      controller.dobController.text = DateFormat('dd/MM/yyyy').format(picked);
+    }
+  }
+
+  void _handleContinue() {
+    // Validate required fields
+    if (controller.fullNameController.text.trim().isEmpty) {
+      Get.snackbar(
+        'Required Field',
+        'Please enter your full legal name',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade50,
+        colorText: Colors.red.shade900,
+        icon: Icon(Icons.error_outline, color: Colors.red.shade900),
+        margin: EdgeInsets.all(16),
+        borderRadius: 12,
+      );
+      return;
+    }
+
+    if (controller.dobController.text.trim().isEmpty) {
+      Get.snackbar(
+        'Required Field',
+        'Please select your date of birth',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade50,
+        colorText: Colors.red.shade900,
+        icon: Icon(Icons.error_outline, color: Colors.red.shade900),
+        margin: EdgeInsets.all(16),
+        borderRadius: 12,
+      );
+      return;
+    }
+
+    if (controller.gender.value.isEmpty) {
+      Get.snackbar(
+        'Required Field',
+        'Please select your gender',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade50,
+        colorText: Colors.red.shade900,
+        icon: Icon(Icons.error_outline, color: Colors.red.shade900),
+        margin: EdgeInsets.all(16),
+        borderRadius: 12,
+      );
+      return;
+    }
+
+    if (controller.nationalityController.text.trim().isEmpty) {
+      Get.snackbar(
+        'Required Field',
+        'Please enter your nationality',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade50,
+        colorText: Colors.red.shade900,
+        icon: Icon(Icons.error_outline, color: Colors.red.shade900),
+        margin: EdgeInsets.all(16),
+        borderRadius: 12,
+      );
+      return;
+    }
+
+    // Navigate to ID type selection
+    Get.to(() => const IdTypeSelectionView());
+  }
 }
 
-class _DocumentUploadCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final IconData iconData;
-  final RxString imagePath;
+class _GenderButton extends StatelessWidget {
+  final String label;
+  final bool isSelected;
   final VoidCallback onTap;
 
-  const _DocumentUploadCard({
-    required this.title,
-    required this.subtitle,
-    required this.iconData,
-    required this.imagePath,
+  const _GenderButton({
+    required this.label,
+    required this.isSelected,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Obx(
-      () => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: EdgeInsets.all(16.w),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(
-              color: imagePath.value.isEmpty
-                  ? ColorConstant.borderColor
-                  : ColorConstant.green,
-              width: imagePath.value.isEmpty ? 1 : 2,
-            ),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(vertical: 14.h),
+        decoration: BoxDecoration(
+          color:  Colors.white,
+          border: Border.all(
+            color: isSelected ? ColorConstant.gradientStart : ColorConstant.borderColor,
+            width: 1,
           ),
-          child: Row(
-            children: [
-              Container(
-                width: 48.w,
-                height: 48.w,
-                decoration: BoxDecoration(
-                  color: imagePath.value.isEmpty
-                      ? ColorConstant.lightestGrey
-                      : ColorConstant.lightGreen,
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-                child: Icon(
-                  imagePath.value.isEmpty ? iconData : Icons.check_circle,
-                  color: imagePath.value.isEmpty
-                      ? ColorConstant.darkGrey
-                      : ColorConstant.green,
-                  size: 24.sp,
-                ),
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.w600,
-                        color: ColorConstant.samantic,
-                      ),
-                    ),
-                    SizedBox(height: 2.h),
-                    Text(
-                      imagePath.value.isEmpty ? subtitle : 'Uploaded',
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: imagePath.value.isEmpty
-                            ? ColorConstant.darkGrey
-                            : ColorConstant.green,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                imagePath.value.isEmpty ? Icons.upload_outlined : Icons.edit,
-                color: ColorConstant.brandColor,
-                size: 20.sp,
-              ),
-            ],
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w600,
+              color: isSelected ? ColorConstant.brandColor : ColorConstant.samantic,
+            ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _TipItem extends StatelessWidget {
-  final String text;
-  const _TipItem(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 6.h),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            margin: EdgeInsets.only(top: 6.h),
-            width: 4.w,
-            height: 4.w,
-            decoration: BoxDecoration(
-              color: ColorConstant.green,
-              shape: BoxShape.circle,
-            ),
-          ),
-          SizedBox(width: 8.w),
-          Expanded(
-            child: Text(
-              text,
-              style: TextStyle(
-                fontSize: 13.sp,
-                color: ColorConstant.green,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -95,43 +95,62 @@ class BusinessLogoView extends GetView<BusinessProfileController> {
             Spacer(),
 
             // Upload Button
-            SizedBox(
+            Obx(() => SizedBox(
               width: double.infinity,
               height: 50.h,
               child: ElevatedButton(
-                onPressed: controller.uploadLogo,
+                onPressed: controller.isUploadingLogo.value ? null : controller.uploadLogo,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: ColorConstant.brandColor,
+                  disabledBackgroundColor: ColorConstant.brandColor.withOpacity(0.6),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                   elevation: 0,
                 ),
-                child: Text(
-                  'Upload New Logo',
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
+                child: controller.isUploadingLogo.value
+                    ? SizedBox(
+                        width: 20.w,
+                        height: 20.w,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : Text(
+                        'Upload New Logo',
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
               ),
-            ),
+            )),
 
             SizedBox(height: 16.h),
 
             // Remove Button
             Obx(() => controller.logoUrl.value.isNotEmpty
                 ? TextButton(
-                    onPressed: controller.removeLogo,
-                    child: Text(
-                      'Remove Logo',
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
-                        color: ColorConstant.samantic,
-                      ),
-                    ),
+                    onPressed: controller.isUploadingLogo.value ? null : controller.removeLogo,
+                    child: controller.isUploadingLogo.value
+                        ? SizedBox(
+                            width: 16.w,
+                            height: 16.w,
+                            child: CircularProgressIndicator(
+                              color: ColorConstant.samantic,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : Text(
+                            'Remove Logo',
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w600,
+                              color: ColorConstant.samantic,
+                            ),
+                          ),
                   )
                 : SizedBox.shrink()),
 
