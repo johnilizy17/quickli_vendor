@@ -191,6 +191,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             width: 40.w,
@@ -215,15 +216,29 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  controller.customerName,
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
-                    color: ColorConstant.black,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        controller.customerName,
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w600,
+                          color: ColorConstant.black,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      controller.orderTime,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w400,
+                        color: ColorConstant.grey,
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(height: 4.h),
+                SizedBox(height: 6.h),
                 Row(
                   children: [
                     Icon(
@@ -240,21 +255,32 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                           fontWeight: FontWeight.w400,
                           color: ColorConstant.grey,
                         ),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
                 ),
+                SizedBox(height: 4.h),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.calendar_today_outlined,
+                      size: 14.sp,
+                      color: ColorConstant.grey,
+                    ),
+                    SizedBox(width: 4.w),
+                    Text(
+                      'Member since ${controller.customerMemberSince}',
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w400,
+                        color: ColorConstant.grey,
+                      ),
+                    ),
+                  ],
+                ),
               ],
-            ),
-          ),
-          Text(
-            controller.orderTime,
-            style: TextStyle(
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w400,
-              color: ColorConstant.grey,
             ),
           ),
         ],
