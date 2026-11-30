@@ -758,7 +758,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                       style: TextStyle(
                         fontSize: 20.sp,
                         fontWeight: FontWeight.w600,
-                        color: ColorConstant.black,
+                        color: ColorConstant.samantic,
                       ),
                     ),
                     GestureDetector(
@@ -766,7 +766,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                       child: Container(
                         padding: EdgeInsets.all(8.w),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF5F5F5),
+                          color: ColorConstant.white,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -786,110 +786,128 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                   padding: EdgeInsets.all(20.w),
                   child: Column(
                     children: [
-                      // Customer avatar and name with action buttons
-                      Row(
-                        children: [
-                          // Avatar
-                          Container(
-                            width: 48.w,
-                            height: 48.w,
-                            decoration: BoxDecoration(
-                              color: ColorConstant.brandColor.withValues(
-                                alpha: 0.1,
-                              ),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Center(
-                              child: Text(
-                                initial,
-                                style: TextStyle(
-                                  fontSize: 20.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: ColorConstant.brandColor,
+                      // Single unified customer card
+                      Container(
+                        padding: EdgeInsets.all(20.w),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8F9FA),
+                          borderRadius: BorderRadius.circular(16.r),
+                          border: Border.all(
+                            color: const Color(0xFFE8EAF6),
+                            width: 1,
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            // Customer avatar and name with action buttons
+                            Row(
+                              children: [
+                                // Avatar
+                                Container(
+                                  width: 56.w,
+                                  height: 56.w,
+                                  decoration: BoxDecoration(
+                                    color: ColorConstant.brandColor.withValues(
+                                      alpha: 0.1,
+                                    ),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      initial,
+                                      style: TextStyle(
+                                        fontSize: 24.sp,
+                                        fontWeight: FontWeight.w700,
+                                        color: ColorConstant.brandColor,
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                          // Name
-                          Expanded(
-                            child: Text(
-                              customerName,
-                              style: TextStyle(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w600,
-                                color: ColorConstant.black,
-                              ),
-                            ),
-                          ),
-                          // Call button
-                          GestureDetector(
-                            onTap: () {
-                              // Handle call action
-                              Get.snackbar('Call', 'Calling $customerName...');
-                            },
-                            child: Container(
-                              width: 40.w,
-                              height: 40.w,
-                              decoration: BoxDecoration(
-                                color: ColorConstant.green.withValues(alpha: 0.1),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                Icons.phone,
-                                size: 20.sp,
-                                color: ColorConstant.green,
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                          // Message button
-                          GestureDetector(
-                            onTap: () {
-                              // Handle message action
-                              Get.snackbar('Message', 'Messaging $customerName...');
-                            },
-                            child: Container(
-                              width: 40.w,
-                              height: 40.w,
-                              decoration: BoxDecoration(
-                                color: ColorConstant.darkGrey.withValues(
-                                  alpha: 0.1,
+                                SizedBox(width: 12.w),
+                                // Name
+                                Expanded(
+                                  child: Text(
+                                    customerName,
+                                    style: TextStyle(
+                                      fontSize: 18.sp,
+                                      fontWeight: FontWeight.w700,
+                                      color: ColorConstant.black,
+                                    ),
+                                  ),
                                 ),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                Icons.message,
-                                size: 20.sp,
-                                color: ColorConstant.darkGrey,
-                              ),
+                                // Call button
+                                GestureDetector(
+                                  onTap: () {
+                                    // Handle call action
+                                    Get.snackbar('Call', 'Calling $customerName...');
+                                  },
+                                  child: Container(
+                                    width: 44.w,
+                                    height: 44.w,
+                                    decoration: BoxDecoration(
+                                      color: ColorConstant.green,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      Icons.phone,
+                                      size: 20.sp,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 12.w),
+                                // Message button
+                                GestureDetector(
+                                  onTap: () {
+                                    // Handle message action
+                                    Get.snackbar('Message', 'Messaging $customerName...');
+                                  },
+                                  child: Container(
+                                    width: 44.w,
+                                    height: 44.w,
+                                    decoration: BoxDecoration(
+                                      color: ColorConstant.brandColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      Icons.message,
+                                      size: 20.sp,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
+                            SizedBox(height: 20.h),
+                            // Divider
+                            Divider(height: 1, color: const Color(0xFFE0E0E0)),
+                            SizedBox(height: 20.h),
+                            // Phone Number
+                            _buildInfoRow(
+                              icon: Icons.phone_outlined,
+                              iconColor: ColorConstant.green,
+                              label: 'Phone Number',
+                              value: customerPhone,
+                            ),
+                            SizedBox(height: 16.h),
+                            // Delivery Address
+                            _buildInfoRow(
+                              icon: Icons.location_on_outlined,
+                              iconColor: ColorConstant.brandColor,
+                              label: 'Delivery Address',
+                              value: deliveryAddress,
+                            ),
+                            SizedBox(height: 16.h),
+                            // Member Since
+                            _buildInfoRow(
+                              icon: Icons.calendar_today_outlined,
+                              iconColor: ColorConstant.orange,
+                              label: 'Member Since',
+                              value: memberSinceText,
+                            ),
+                          ],
+                        ),
                       ),
-                      SizedBox(height: 24.h),
-                      // Customer details - Card format
-                      _buildCustomerInfoCard(
-                        icon: Icons.phone_outlined,
-                        iconColor: ColorConstant.green,
-                        label: 'Phone Number',
-                        value: customerPhone,
-                      ),
-                      SizedBox(height: 12.h),
-                      _buildCustomerInfoCard(
-                        icon: Icons.location_on_outlined,
-                        iconColor: ColorConstant.brandColor,
-                        label: 'Delivery Address',
-                        value: deliveryAddress,
-                      ),
-                      SizedBox(height: 12.h),
-                      _buildCustomerInfoCard(
-                        icon: Icons.calendar_today_outlined,
-                        iconColor: ColorConstant.orange,
-                        label: 'Member Since',
-                        value: memberSinceText,
-                      ),
-                      SizedBox(height: 20.h),
                     ],
                   ),
                 ),
@@ -1678,6 +1696,57 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildInfoRow({
+    required IconData icon,
+    required Color iconColor,
+    required String label,
+    required String value,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 36.w,
+          height: 36.w,
+          decoration: BoxDecoration(
+            color: iconColor.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(8.r),
+          ),
+          child: Icon(
+            icon,
+            size: 18.sp,
+            color: iconColor,
+          ),
+        ),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w500,
+                  color: ColorConstant.grey,
+                ),
+              ),
+              SizedBox(height: 4.h),
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                  color: ColorConstant.black,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
   
