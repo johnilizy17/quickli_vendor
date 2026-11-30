@@ -863,12 +863,27 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                     ],
                   ),
                   SizedBox(height: 24.h),
-                  // Customer details
-                  _buildCustomerInfoRow('Phone', customerPhone),
-                  SizedBox(height: 16.h),
-                  _buildCustomerInfoRow('Delivery Address', deliveryAddress),
-                  SizedBox(height: 16.h),
-                  _buildCustomerInfoRow('Member Since', memberSinceText),
+                  // Customer details - Card format
+                  _buildCustomerInfoCard(
+                    icon: Icons.phone_outlined,
+                    iconColor: ColorConstant.green,
+                    label: 'Phone Number',
+                    value: customerPhone,
+                  ),
+                  SizedBox(height: 12.h),
+                  _buildCustomerInfoCard(
+                    icon: Icons.location_on_outlined,
+                    iconColor: ColorConstant.brandColor,
+                    label: 'Delivery Address',
+                    value: deliveryAddress,
+                  ),
+                  SizedBox(height: 12.h),
+                  _buildCustomerInfoCard(
+                    icon: Icons.calendar_today_outlined,
+                    iconColor: ColorConstant.orange,
+                    label: 'Member Since',
+                    value: memberSinceText,
+                  ),
                   SizedBox(height: 20.h),
                 ],
               ),
@@ -1594,6 +1609,68 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildCustomerInfoCard({
+    required IconData icon,
+    required Color iconColor,
+    required String label,
+    required String value,
+  }) {
+    return Container(
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8F9FA),
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(
+          color: const Color(0xFFE8EAF6),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 40.w,
+            height: 40.w,
+            decoration: BoxDecoration(
+              color: iconColor.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: Icon(
+              icon,
+              size: 20.sp,
+              color: iconColor,
+            ),
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w500,
+                    color: ColorConstant.grey,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                    color: ColorConstant.black,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
   
