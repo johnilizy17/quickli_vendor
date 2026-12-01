@@ -91,7 +91,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
       ),
     );
   }
-  
+
   String _getShortOrderId() {
     final number = controller.orderNumber;
     if (number == null || number == 'N/A' || number.isEmpty) return 'N/A';
@@ -355,9 +355,9 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
     return amount
         .toStringAsFixed(0)
         .replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]},',
-    );
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (Match m) => '${m[1]},',
+        );
   }
 
   Widget _buildActionButtonsGrid() {
@@ -420,14 +420,14 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.symmetric(vertical: 14.h),
+        padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 14),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(10.r),
           border: Border.all(color: const Color(0xFFE8EAF6), width: 1),
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Text(emoji, style: TextStyle(fontSize: 16.sp)),
             SizedBox(width: 6.w),
@@ -449,7 +449,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
       ),
     );
   }
-  
+
   // Show order items bottom sheet
   void _showOrderItems() {
     Get.bottomSheet(
@@ -552,21 +552,22 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
       isScrollControlled: true,
     );
   }
-  
+
   Widget _buildOrderItem(Map<String, dynamic> item) {
     final name = item['name'] ?? item['productName'] ?? 'Unknown Item';
     final quantity = item['quantity'] ?? 1;
     final price = item['price'] ?? item['amount'] ?? 0;
     final variant = item['variant'];
     final note = item['note'] ?? item['specialInstructions'];
-    
+
     // Get image URL - try multiple possible fields
-    final imageUrl = item['image'] ?? 
-                     item['imageUrl'] ?? 
-                     item['productImage'] ?? 
-                     item['product']?['image'] ?? 
-                     item['product']?['imageUrl'];
-    
+    final imageUrl =
+        item['image'] ??
+        item['imageUrl'] ??
+        item['productImage'] ??
+        item['product']?['image'] ??
+        item['product']?['imageUrl'];
+
     return Container(
       margin: EdgeInsets.only(bottom: 16.h),
       child: Row(
@@ -689,7 +690,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
       ),
     );
   }
-  
+
   Widget _buildSummaryRow(String label, double amount, {bool isBold = false}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -713,7 +714,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
       ],
     );
   }
-  
+
   // Show customer info bottom sheet
   void _showCustomerInfo() {
     final customer = controller.order['customer'];
@@ -738,172 +739,164 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
             maxHeight: MediaQuery.of(Get.context!).size.height * 0.85,
           ),
           decoration: BoxDecoration(
-            color: const Color(0xFFF5F5F5),
+            color: ColorConstant.white,
             borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(20.r),
-              topRight: Radius.circular(20.r),
+              topLeft: Radius.circular(24.r),
+              topRight: Radius.circular(24.r),
             ),
           ),
-          child: Column(
+          padding: EdgeInsets.only(bottom:  16.h, left: 16.h, right:16.h, top:16.h),
+            child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Scrollable content with card
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.all(20.w),
-                  child: Container(
-                    padding: EdgeInsets.all(20.w),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16.r),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Header with title and close button
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Customer Information',
-                              style: TextStyle(
-                                fontSize: 18.sp,
-                                fontWeight: FontWeight.w700,
-                                color: ColorConstant.black,
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () => Get.back(),
-                              child: Container(
-                                padding: EdgeInsets.all(6.w),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF5F5F5),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.close,
-                                  size: 18.sp,
-                                  color: ColorConstant.black,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 20.h),
-                        // Customer avatar and name with action buttons
-                        Row(
-                          children: [
-                            // Avatar
-                            Container(
-                              width: 56.w,
-                              height: 56.w,
-                              decoration: BoxDecoration(
-                                color: ColorConstant.brandColor.withValues(
-                                  alpha: 0.1,
-                                ),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Center(
-                                child: Text(
-                                  initial,
-                                  style: TextStyle(
-                                    fontSize: 24.sp,
-                                    fontWeight: FontWeight.w700,
-                                    color: ColorConstant.brandColor,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 12.w),
-                            // Name
-                            Expanded(
-                              child: Text(
-                                customerName,
-                                style: TextStyle(
-                                  fontSize: 18.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color: ColorConstant.black,
-                                ),
-                              ),
-                            ),
-                            // Call button
-                            GestureDetector(
-                              onTap: () {
-                                Get.snackbar('Call', 'Calling $customerName...');
-                              },
-                              child: Container(
-                                width: 44.w,
-                                height: 44.w,
-                                decoration: BoxDecoration(
-                                  color: ColorConstant.green,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.phone,
-                                  size: 20.sp,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 12.w),
-                            // Message button
-                            GestureDetector(
-                              onTap: () {
-                                Get.snackbar('Message', 'Messaging $customerName...');
-                              },
-                              child: Container(
-                                width: 44.w,
-                                height: 44.w,
-                                decoration: BoxDecoration(
-                                  color: ColorConstant.brandColor,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.message,
-                                  size: 20.sp,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 20.h),
-                        // Divider
-                        Divider(height: 1, color: const Color(0xFFE0E0E0)),
-                        SizedBox(height: 20.h),
-                        // Phone Number
-                        _buildInfoRow(
-                          icon: Icons.phone_outlined,
-                          iconColor: ColorConstant.green,
-                          label: 'Phone',
-                          value: customerPhone,
-                        ),
-                        SizedBox(height: 16.h),
-                        // Delivery Address
-                        _buildInfoRow(
-                          icon: Icons.location_on_outlined,
-                          iconColor: ColorConstant.brandColor,
-                          label: 'Delivery Address',
-                          value: deliveryAddress,
-                        ),
-                        SizedBox(height: 16.h),
-                        // Member Since
-                        _buildInfoRow(
-                          icon: Icons.calendar_today_outlined,
-                          iconColor: ColorConstant.orange,
-                          label: 'Member Since',
-                          value: memberSinceText,
-                        ),
-                      ],
+              // Header with title and close button
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Customer Information',
+                    style: TextStyle(
+                      fontSize: 20.sp,
+                      fontWeight: FontWeight.w600,
+                      color: ColorConstant.samantic,
                     ),
                   ),
+                  GestureDetector(
+                    onTap: () => Get.back(),
+                    child: Container(
+                      padding: EdgeInsets.all(8.w),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF5F5F5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.close,
+                        size: 20.sp,
+                        color: ColorConstant.black,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 24.h),
+              // Info rows card
+              Container(
+                padding: EdgeInsets.all(16.w),
+                decoration: BoxDecoration(
+                  color: ColorConstant.white,
+                  borderRadius: BorderRadius.circular(12.r),
+                  border: Border.all(color: const Color(0xFFE0E0E0), width: 1),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        // Avatar
+                        Container(
+                          width: 56.w,
+                          height: 56.w,
+                          decoration: BoxDecoration(
+                            color: ColorConstant.brandColor.withValues(
+                              alpha: 0.15,
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: Text(
+                              initial,
+                              style: TextStyle(
+                                fontSize: 20.sp,
+                                fontWeight: FontWeight.w600,
+                                color: ColorConstant.brandColor,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 12.w),
+                        // Name
+                        Expanded(
+                          child: Text(
+                            customerName,
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w600,
+                              color: ColorConstant.black,
+                            ),
+                          ),
+                        ),
+                        // Call button
+                        GestureDetector(
+                          onTap: () {
+                            Get.snackbar('Call', 'Calling $customerName...');
+                          },
+                          child: Container(
+                            width: 40.w,
+                            height: 40.w,
+                            decoration: BoxDecoration(
+                              color: ColorConstant.greenCard,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.phone,
+                              size: 20.sp,
+                              color: ColorConstant.black,
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 12.w),
+                        // Message button
+                        GestureDetector(
+                          onTap: () {
+                            Get.snackbar(
+                              'Message',
+                              'Messaging $customerName...',
+                            );
+                          },
+                          child: Container(
+                            width: 40.w,
+                            height: 40.w,
+                            decoration: BoxDecoration(
+                              color: ColorConstant.blue,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.message,
+                              size: 20.sp,
+                              color: ColorConstant.black,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 24.h),
+
+                    // Card containing all info rows
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                      decoration: BoxDecoration(
+                        color: ColorConstant.white,
+                        borderRadius: BorderRadius.circular(12.r),
+                        border: Border.all(
+                          color: const Color(0xFFF0F0F0),
+                          width: 1,
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          _buildSimpleInfoRow('Phone', customerPhone),
+                          SizedBox(height: 10.h),
+                          Divider(height: 1, color: const Color(0xFFF0F0F0)),
+                          SizedBox(height: 10.h),
+                          _buildSimpleInfoRow('Delivery Address', deliveryAddress),
+                          SizedBox(height: 10.h),
+                          Divider(height: 1, color: const Color(0xFFF0F0F0)),
+                          SizedBox(height: 10.h),
+                          _buildSimpleInfoRow('Member Since', memberSinceText),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -916,6 +909,37 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
     );
   }
 
+  // Helper method to build simple info rows
+  Widget _buildSimpleInfoRow(String label, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 120.w,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w400,
+              color: ColorConstant.grey,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: TextStyle(
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w500,
+              color: ColorConstant.black,
+            ),
+            textAlign: TextAlign.right,
+          ),
+        ),
+      ],
+    );
+  }
+
   // Show rider info bottom sheet
   void _showRiderInfo() {
     final rider = controller.order['rider'];
@@ -923,14 +947,16 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
       Get.snackbar('Info', 'No rider assigned yet');
       return;
     }
-    
+
     final riderName = rider['name'] ?? rider['fullname'] ?? 'Unknown Rider';
     final riderPhone = rider['phone'] ?? rider['phoneNumber'] ?? 'N/A';
-    final plateNumber = rider['plateNumber'] ?? rider['vehiclePlateNumber'] ?? 'N/A';
+    final plateNumber =
+        rider['plateNumber'] ?? rider['vehiclePlateNumber'] ?? 'N/A';
     final rating = rider['rating'] ?? 0.0;
     final eta = rider['eta'] ?? controller.order['estimatedDeliveryTime'];
-    final assignedOrder = '#${controller.orderId.substring(0, controller.orderId.length > 8 ? 8 : controller.orderId.length).toUpperCase()}';
-    
+    final assignedOrder =
+        '#${controller.orderId.substring(0, controller.orderId.length > 8 ? 8 : controller.orderId.length).toUpperCase()}';
+
     // Format ETA
     String etaText = 'N/A';
     if (eta != null) {
@@ -950,16 +976,20 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
         etaText = 'N/A';
       }
     }
-    
+
     // Get rider initial
-    final initial = riderName.isNotEmpty ? riderName.substring(0, 1).toUpperCase() : 'R';
-    
+    final initial = riderName.isNotEmpty
+        ? riderName.substring(0, 1).toUpperCase()
+        : 'R';
+
     // Get rider location for map (mock data for now)
     final riderLat = rider['currentLocation']?['latitude'] ?? 0.0;
     final riderLng = rider['currentLocation']?['longitude'] ?? 0.0;
-    final destinationLat = controller.order['deliveryAddress']?['latitude'] ?? 0.0;
-    final destinationLng = controller.order['deliveryAddress']?['longitude'] ?? 0.0;
-    
+    final destinationLat =
+        controller.order['deliveryAddress']?['latitude'] ?? 0.0;
+    final destinationLng =
+        controller.order['deliveryAddress']?['longitude'] ?? 0.0;
+
     Get.bottomSheet(
       Container(
         decoration: BoxDecoration(
@@ -1228,7 +1258,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
       isScrollControlled: true,
     );
   }
-  
+
   Widget _buildRiderInfoRow(String label, String value, {Color? valueColor}) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1259,16 +1289,21 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
       ],
     );
   }
-  
+
   // Show payment info bottom sheet
   void _showPaymentInfo() {
     final payment = controller.order['payment'];
     final amountPaid = controller.totalAmount;
-    final paymentMethod = payment?['method'] ?? payment?['paymentMethod'] ?? 'Wallet';
-    final reference = payment?['reference'] ?? payment?['transactionReference'] ?? 'N/A';
-    final paidAt = payment?['paidAt'] ?? payment?['createdAt'] ?? controller.order['createdAt'];
+    final paymentMethod =
+        payment?['method'] ?? payment?['paymentMethod'] ?? 'Wallet';
+    final reference =
+        payment?['reference'] ?? payment?['transactionReference'] ?? 'N/A';
+    final paidAt =
+        payment?['paidAt'] ??
+        payment?['createdAt'] ??
+        controller.order['createdAt'];
     final paymentStatus = payment?['status'] ?? 'paid';
-    
+
     // Format paid at time
     String paidAtText = 'N/A';
     if (paidAt != null) {
@@ -1286,7 +1321,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
         paidAtText = 'N/A';
       }
     }
-    
+
     // Calculate breakdown
     final items = controller.items;
     double subtotal = 0;
@@ -1295,19 +1330,19 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
       final quantity = (item['quantity'] ?? 1).toInt();
       subtotal += price * quantity;
     }
-    
+
     final deliveryFee = controller.order['deliveryFee'] ?? 600;
     final total = subtotal + deliveryFee;
-    
+
     // Settlement calculation (15% platform fee)
     final platformFeePercent = 15;
     final platformFee = (subtotal * platformFeePercent / 100).round();
     final vendorEarnings = subtotal - platformFee;
-    
+
     // Settlement date - typically 7 days after delivery
     final settlementDate = DateTime.now().add(const Duration(days: 7));
     final settlementDateText = DateFormat('EEEE, HH:mm').format(settlementDate);
-    
+
     Get.bottomSheet(
       Container(
         decoration: BoxDecoration(
@@ -1373,52 +1408,54 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                    Text(
-                      'Amount Paid',
-                      style: TextStyle(
+                          Text(
+                            'Amount Paid',
+                            style: TextStyle(
                               fontSize: 11.sp,
-                        fontWeight: FontWeight.w400,
+                              fontWeight: FontWeight.w400,
                               color: ColorConstant.lighengrey,
-                      ),
-                    ),
-                    SizedBox(height: 8.h),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          '₦${_formatAmount(amountPaid)}',
-                          style: TextStyle(
+                            ),
+                          ),
+                          SizedBox(height: 8.h),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                '₦${_formatAmount(amountPaid)}',
+                                style: TextStyle(
                                   fontSize: 24.sp,
-                            fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w700,
                                   color: ColorConstant.blackGrey,
-                          ),
-                        ),
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12.w,
-                            vertical: 6.h,
-                          ),
-                          decoration: BoxDecoration(
+                                ),
+                              ),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 12.w,
+                                  vertical: 6.h,
+                                ),
+                                decoration: BoxDecoration(
                                   color: ColorConstant.green.withValues(
                                     alpha: 0.1,
                                   ),
-                            borderRadius: BorderRadius.circular(20.r),
+                                  borderRadius: BorderRadius.circular(20.r),
+                                ),
+                                child: Text(
+                                  paymentStatus == 'paid'
+                                      ? 'Paid'
+                                      : paymentStatus.toUpperCase(),
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: ColorConstant.green,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          child: Text(
-                            paymentStatus == 'paid' ? 'Paid' : paymentStatus.toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.w600,
-                              color: ColorConstant.green,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
                           Divider(height: 24.h, color: const Color(0xFFE0E0E0)),
                           _buildPaymentInfoRow(
                             'Order Number',
-                            controller.orderNumber,
+                            '#${controller.orderNumber}',
                           ),
                           SizedBox(height: 12.h),
                           _buildPaymentInfoRow(
@@ -1448,41 +1485,41 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Price Breakdown',
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w600,
-                            color: ColorConstant.black,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Price Breakdown',
+                                style: TextStyle(
+                                  fontSize: 16.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: ColorConstant.black,
+                                ),
+                              ),
+                              Icon(
+                                Icons.keyboard_arrow_up,
+                                size: 20.sp,
+                                color: ColorConstant.grey,
+                              ),
+                            ],
                           ),
-                        ),
-                        Icon(
-                          Icons.keyboard_arrow_up,
-                          size: 20.sp,
-                          color: ColorConstant.grey,
-                        ),
-                      ],
-                    ),
                           Divider(height: 24.h, color: const Color(0xFFE0E0E0)),
                           _buildPaymentInfoRow(
                             'Subtotal',
                             '₦${_formatAmount(subtotal.toInt())}',
                           ),
-                    SizedBox(height: 12.h),
+                          SizedBox(height: 12.h),
                           _buildPaymentInfoRow(
                             'Delivery Fee',
                             '₦${_formatAmount(deliveryFee)}',
                           ),
                           Divider(height: 24.h, color: const Color(0xFFE0E0E0)),
-                    _buildPaymentInfoRow(
-                      'Total',
-                      '₦${_formatAmount(total.toInt())}',
-                      labelBold: true,
+                          _buildPaymentInfoRow(
+                            'Total',
+                            '₦${_formatAmount(total.toInt())}',
+                            labelBold: true,
                             valueColor: const Color(0xFF6366F1),
-                    ),
+                          ),
                         ],
                       ),
                     ),
@@ -1502,36 +1539,36 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                    Text(
-                      'SETTLEMENT',
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w600,
-                        color: ColorConstant.grey,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
+                          Text(
+                            'SETTLEMENT',
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
+                              color: ColorConstant.grey,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
                           Divider(height: 24.h, color: const Color(0xFFE0E0E0)),
-                    _buildPaymentInfoRow(
-                      'Vendor Earnings',
-                      '₦${_formatAmount(vendorEarnings)}',
+                          _buildPaymentInfoRow(
+                            'Vendor Earnings',
+                            '₦${_formatAmount(vendorEarnings)}',
                             valueColor: const Color(0xFF6366F1),
-                    ),
-                    SizedBox(height: 12.h),
-                    _buildPaymentInfoRow(
-                      'Platform Fee ($platformFeePercent%)',
-                      '₦${_formatAmount(platformFee)}',
-                    ),
+                          ),
+                          SizedBox(height: 12.h),
+                          _buildPaymentInfoRow(
+                            'Platform Fee ($platformFeePercent%)',
+                            '₦${_formatAmount(platformFee)}',
+                          ),
                           Divider(height: 24.h, color: const Color(0xFFE0E0E0)),
-                    _buildPaymentInfoRow(
-                      'Payout Status',
-                      'Pending settlement',
-                      valueColor: ColorConstant.grey,
-                    ),
-                    SizedBox(height: 12.h),
-                    _buildPaymentInfoRow(
-                      'Settlement Date',
-                      settlementDateText,
+                          _buildPaymentInfoRow(
+                            'Payout Status',
+                            'Pending settlement',
+                            valueColor: ColorConstant.grey,
+                          ),
+                          SizedBox(height: 12.h),
+                          _buildPaymentInfoRow(
+                            'Settlement Date',
+                            settlementDateText,
                           ),
                         ],
                       ),
@@ -1549,7 +1586,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
       isScrollControlled: true,
     );
   }
-  
+
   String _getPaymentMethodDisplay(String method) {
     final methodLower = method.toLowerCase();
     if (methodLower.contains('wallet')) {
@@ -1563,7 +1600,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
     }
     return '💳 $method';
   }
-  
+
   Widget _buildPaymentInfoRow(
     String label,
     String value, {
@@ -1599,7 +1636,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
       ],
     );
   }
-  
+
   Widget _buildCustomerInfoRow(String label, String value) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1642,10 +1679,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
       decoration: BoxDecoration(
         color: const Color(0xFFF8F9FA),
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: const Color(0xFFE8EAF6),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xFFE8EAF6), width: 1),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1657,11 +1691,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
               color: iconColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10.r),
             ),
-            child: Icon(
-              icon,
-              size: 20.sp,
-              color: iconColor,
-            ),
+            child: Icon(icon, size: 20.sp, color: iconColor),
           ),
           SizedBox(width: 12.w),
           Expanded(
@@ -1702,20 +1732,6 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 36.w,
-          height: 36.w,
-          decoration: BoxDecoration(
-            color: iconColor.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(8.r),
-          ),
-          child: Icon(
-            icon,
-            size: 18.sp,
-            color: iconColor,
-          ),
-        ),
-        SizedBox(width: 12.w),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1729,21 +1745,21 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                 ),
               ),
               SizedBox(height: 4.h),
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: ColorConstant.black,
-                ),
-              ),
             ],
+          ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w600,
+            color: ColorConstant.black,
           ),
         ),
       ],
     );
   }
-  
+
   // Show timeline bottom sheet
   void _showTimeline() {
     Get.bottomSheet(
@@ -1826,14 +1842,14 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
       isScrollControlled: true,
     );
   }
-  
+
   Widget _buildTimelineItem(Map<String, dynamic> event, bool isLast) {
     final title = event['title'] ?? '';
     final actor = event['actor'];
     final description = event['description'] ?? '';
     final timestamp = event['timestamp'];
     final completed = event['completed'] ?? false;
-    
+
     // Format time
     String timeText = '—';
     if (timestamp != null) {
@@ -1851,7 +1867,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
         timeText = '—';
       }
     }
-    
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1865,8 +1881,8 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
                 height: 24.w,
                 decoration: BoxDecoration(
                   color: completed ? ColorConstant.green : Colors.white,
-                  border: completed 
-                      ? null 
+                  border: completed
+                      ? null
                       : Border.all(
                           color: ColorConstant.grey.withValues(alpha: 0.3),
                           width: 2,
@@ -1954,7 +1970,7 @@ class OrderDetailsView extends GetView<OrderDetailsController> {
     return GetBuilder<OrderDetailsController>(
       builder: (_) {
         final status = controller.status;
-        final canCompletePickup = status == 'ready' && controller.isPickupOrder;
+        final canCompletePickup = controller.canCompletePickup;
 
         if (status != 'awaiting' &&
             status != 'accepted' &&
